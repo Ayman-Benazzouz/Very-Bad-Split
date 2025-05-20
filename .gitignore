@@ -1,2 +1,8 @@
 .idea/
 *.Identifier
+src/Configuration/ConfigurationBaseDeDonnees.php
+/.vscode/
+/vendor/
+/composer.lock
+/reports/
+/.phpunit.cache/

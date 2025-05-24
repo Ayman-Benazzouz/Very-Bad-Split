@@ -3,7 +3,7 @@
         <div class="columns is-centered">
             <div class="column is-8 box has-background-black-ter">
                 <p class="is-size-2 has-text-centered has-text-white">Inscription</p>
-                <form action="controleurFrontal.php" method="post">
+                <form action="./inscription" method="post">
                     <div class="field is-horizontal">
                         <div class="field-body">
                             <div class="field">

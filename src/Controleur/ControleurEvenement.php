@@ -7,26 +7,23 @@ use App\VeryBadSplit\Lib\MessageFlash;
 use App\VeryBadSplit\Modele\DataObject\Depense;
 use App\VeryBadSplit\Modele\DataObject\Evenement;
 use App\VeryBadSplit\Modele\DataObject\Utilisateur;
-use App\VeryBadSplit\Modele\HTTP\Cookie;
 use App\VeryBadSplit\Modele\Repository\DepenseRepository;
 use App\VeryBadSplit\Modele\Repository\EvenementRepository;
 use App\VeryBadSplit\Modele\Repository\UtilisateurRepository;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Attribute\Route;
 
 class ControleurEvenement extends ControleurGenerique
 {
-    public static function afficherEvenement() : void
+    #[Route(path: '/evenement/{codeEvenement}', name:'afficherEvenement', methods:["GET"])]
+    public static function afficherEvenement($codeEvenement) : Response
     {
-        if(!self::issetAndNotNull(["codeEvenement"])) {
-            MessageFlash::ajouter("warning", "Code d'évenement manquant");
-            self::redirection("base", "accueil");
-        }
-        $code = $_REQUEST["codeEvenement"];
         $evenementRepository = new EvenementRepository();
 
-        $evenement = $evenementRepository->recupererParCodeSecret($code);
+        $evenement = $evenementRepository->recupererParCodeSecret($codeEvenement);
         if(!$evenement) {
             MessageFlash::ajouter("warning", "Evenement inexistant");
-            self::redirection("base", "accueil");
+            return self::redirection("accueil");
         }
 
         $dettes = [];
@@ -51,7 +48,7 @@ class ControleurEvenement extends ControleurGenerique
             }
         }
 
-        self::afficherVue('vueGenerale.php', [
+        return self::afficherVue('vueGenerale.php', [
             "pagetitle" => $evenement->getTitre(),
             "cheminVueBody" => "evenement/evenement.php",
             "evenement" => $evenement,
@@ -61,38 +58,41 @@ class ControleurEvenement extends ControleurGenerique
     }
 
 
-    public static function afficherListeMesEvenements() : void {
+    #[Route(path: '/mesevenements', name:'afficherListeMesEvenements', methods:["GET"])]
+    public static function afficherListeMesEvenements() : Response {
         if(!ConnexionUtilisateur::estConnecte()) {
-            self::redirection("utilisateur", "afficherFormulaireConnexion");
+            return self::redirection("afficherFormulaireConnexion");
         }
         $repository = new EvenementRepository();
         $login = ConnexionUtilisateur::getLoginUtilisateurConnecte();
         $evenements = $repository->recupererEvenementsUtilisateur($login);
-        self::afficherVue('vueGenerale.php', [
+        return self::afficherVue('vueGenerale.php', [
             "pagetitle" => "Liste des événements de $login",
             "cheminVueBody" => "evenement/listeEvenementsUtilisateur.php",
             "evenements" => $evenements
         ]);
     }
 
-    public static function afficherFormulaireCreationEvenement(): void {
+    #[Route(path: '/evenements/creer', name:'afficherFormulaireCreationEvenement', methods:["GET"])]
+    public static function afficherFormulaireCreationEvenement(): Response {
         if(!ConnexionUtilisateur::estConnecte()) {
-            self::redirection("utilisateur", "afficherFormulaireConnexion");
+            return self::redirection("afficherFormulaireConnexion");
         }
-        self::afficherVue('vueGenerale.php', [
+        return self::afficherVue('vueGenerale.php', [
             "pagetitle" => "Ajout d'un événement",
             "cheminVueBody" => "evenement/formulaireCreationEvenement.php",
         ]);
     }
 
-    public static function creerEvenement(): void {
+    #[Route(path: '/evenements/creer', name:'creerEvenement', methods:["POST"])]
+    public static function creerEvenement(): Response {
         if(!ConnexionUtilisateur::estConnecte()) {
-            self::redirection("utilisateur", "afficherFormulaireConnexion");
+            return self::redirection("afficherFormulaireConnexion");
         }
 
         if(!self::issetAndNotNull(["nomEvenement"])) {
             MessageFlash::ajouter("danger", "Le nom de l'événement est manquant");
-            self::redirection("evenement", "afficherFormulaireCreationEvenement");
+            return self::redirection("afficherFormulaireCreationEvenement");
         }
         /**
          * @var Utilisateur $utilisateur
@@ -124,121 +124,108 @@ class ControleurEvenement extends ControleurGenerique
         );
 
         if ($depenseRepository->ajouter($object)) {
-            self::redirection("evenement", "afficherEvenement", ["codeEvenement" => $object->getEvenement()->getCodeSecret()]);
+            return self::redirection("afficherEvenement", ["codeEvenement" => $object->getEvenement()->getCodeSecret()]);
         }
         else {
             MessageFlash::ajouter("warning", "Une erreur est survenue lors de la création de l'événement.");
-            self::redirection("utilisateur", "afficherFormulaireCreation");
+            return self::redirection("afficherFormulaireCreation");
         }
     }
 
-    public static function afficherFormulaireMiseAJourEvenement(): void {
+    #[Route(path: '/evenements/{idEvenement}/maj', name:'afficherFormulaireMiseAJourEvenement', methods:["GET"])]
+    public static function afficherFormulaireMiseAJourEvenement($idEvenement): Response {
         if(!ConnexionUtilisateur::estConnecte()) {
-            self::redirection("utilisateur", "afficherFormulaireConnexion");
-        }
-        if(!self::issetAndNotNull(["idEvenement"])) {
-            MessageFlash::ajouter("danger", "Identifiant d'événement manquant");
-            self::redirection("evenement", "afficherListeMesEvenements");
+            return self::redirection("afficherFormulaireConnexion");
         }
         $repository = new EvenementRepository();
 
-        $evenement = $repository->recuperer($_REQUEST["idEvenement"]);
+        $evenement = $repository->recuperer($idEvenement);
         if(!$evenement) {
             MessageFlash::ajouter("danger", "Evenement inexistant");
-            self::redirection("evenement", "afficherListeMesEvenements");
+            return self::redirection("afficherListeMesEvenements");
         }
         if(!$evenement->estMembre(ConnexionUtilisateur::getLoginUtilisateurConnecte())) {
             MessageFlash::ajouter("danger", "Vous n'avez pas de droits d'éditions sur cet evenement.");
-            self::redirection("evenement", "afficherEvenement", ["codeEvenement" => $evenement->getCodeSecret()]);
+            return self::redirection("afficherEvenement", ["codeEvenement" => $evenement->getCodeSecret()]);
         }
-        self::afficherVue('vueGenerale.php', [
+        return self::afficherVue('vueGenerale.php', [
             "pagetitle" => "Modification d'un événement",
             "cheminVueBody" => "evenement/formulaireMiseAJourEvenement.php",
             "evenement" => $evenement
         ]);
     }
 
-    public static function mettreAJourEvenement(): void {
+    #[Route(path: '/evenements/{idEvenement}/maj', name:'mettreAJourEvenement', methods:["POST"])]
+    public static function mettreAJourEvenement($idEvenement, $nomEvenement): Response {
         if(!ConnexionUtilisateur::estConnecte()) {
-            self::redirection("utilisateur", "afficherFormulaireConnexion");
-        }
-        if(!self::issetAndNotNull(["idEvenement"])) {
-            MessageFlash::ajouter("danger", "Identifiant d'événement manquant");
-            self::redirection("utilisateur", "afficherListeMesEvenements");
+            return self::redirection("afficherFormulaireConnexion");
         }
         $repository = new EvenementRepository();
 
-        /**
-         * @var Evenement $evenement
-         */
-        $evenement = $repository->recuperer($_REQUEST["idEvenement"]);
-        if(!$evenement) {
-            MessageFlash::ajouter("danger", "Evenement inexistant");
-            self::redirection("utilisateur", "afficherListeMesEvenements");
-        }
-        if(!$evenement->estMembre(ConnexionUtilisateur::getLoginUtilisateurConnecte())) {
-            MessageFlash::ajouter("danger", "Vous n'avez pas de droits d'éditions sur cet événement");
-        }
-        if(!self::issetAndNotNull(["nomEvenement"])) {
-            MessageFlash::ajouter("danger", "Nom de l'évenement manquant");
-            self::redirection("utilisateur", "afficherFormulaireMiseAJourEvenement", ["idEvenement" => $_REQUEST["idEvenement"]]);
-        }
-
-        $evenement->setTitre($_REQUEST["nomEvenement"]);
-        $repository->mettreAJour($evenement);
-        self::redirection("evenement", "afficherEvenement", ["codeEvenement" => $evenement->getCodeSecret()]);
-    }
-
-    public static function supprimerEvenement(): void {
-        if(!ConnexionUtilisateur::estConnecte()) {
-            self::redirection("utilisateur", "afficherFormulaireConnexion");
-        }
-        if(!self::issetAndNotNull(["idEvenement"])) {
-            MessageFlash::ajouter("danger", "Identifiant d'événement manquant");
-            self::redirection("evenement", "afficherListeMesEvenements");
-        }
-        $repository = new EvenementRepository();
-        $idEvenement = $_REQUEST["idEvenement"];
         /**
          * @var Evenement $evenement
          */
         $evenement = $repository->recuperer($idEvenement);
         if(!$evenement) {
             MessageFlash::ajouter("danger", "Evenement inexistant");
-            self::redirection("evenement", "afficherListeMesEvenements");
+            return self::redirection("afficherListeMesEvenements");
+        }
+        if(!$evenement->estMembre(ConnexionUtilisateur::getLoginUtilisateurConnecte())) {
+            MessageFlash::ajouter("danger", "Vous n'avez pas de droits d'éditions sur cet événement");
+        }
+        if(!self::issetAndNotNull(["nomEvenement"])) {
+            MessageFlash::ajouter("danger", "Nom de l'évenement manquant");
+            return self::redirection("afficherFormulaireMiseAJourEvenement", ["idEvenement" => $idEvenement]);
+        }
+
+        $evenement->setTitre($nomEvenement);
+        $repository->mettreAJour($evenement);
+        return self::redirection("afficherEvenement", ["codeEvenement" => $evenement->getCodeSecret()]);
+    }
+
+    #[Route(path: '/evenements/{idEvenement}/supprimer', name:'supprimerEvenement', methods:["POST"])]
+    public static function supprimerEvenement($idEvenement): Response {
+        if(!ConnexionUtilisateur::estConnecte()) {
+            return self::redirection("afficherFormulaireConnexion");
+        }
+        $repository = new EvenementRepository();
+        /**
+         * @var Evenement $evenement
+         */
+        $evenement = $repository->recuperer($idEvenement);
+        if(!$evenement) {
+            MessageFlash::ajouter("danger", "Evenement inexistant");
+            return self::redirection("afficherListeMesEvenements");
         }
         if(!$evenement->estProprietaire(ConnexionUtilisateur::getLoginUtilisateurConnecte())) {
             MessageFlash::ajouter("danger", "Vous n'êtes pas propriétaire de cet événement");
-            self::redirection("evenement", "afficherListeMesEvenements");
+            return self::redirection("afficherListeMesEvenements");
         }
 
         if($repository->compterNombreEvenementProprietaire(ConnexionUtilisateur::getLoginUtilisateurConnecte()) == 1) {
             MessageFlash::ajouter("danger", "Vous ne pouvez pas supprimer cet événement car cela entrainera la supression du compte");
-            self::redirection("evenement", "afficherListeMesEvenements");
+            return self::redirection("afficherListeMesEvenements");
         }
 
         $repository->supprimer($idEvenement);
         MessageFlash::ajouter("success", "Evenement supprimé");
-        self::redirection("evenement", "afficherListeMesEvenements");
+        return self::redirection("afficherListeMesEvenements");
     }
 
-    public static function afficherFormulaireAjoutMembre(): void {
+    #[Route(path: '/evenements/{idEvenement}/ajoutmembre', name:'afficherFormulaireAjoutMembre', methods:["GET"])]
+    public static function afficherFormulaireAjoutMembre($idEvenement): Response {
         if(!ConnexionUtilisateur::estConnecte()) {
-            self::redirection("utilisateur", "afficherFormulaireConnexion");
-        }
-        if(!self::issetAndNotNull(["idEvenement"])) {
-            MessageFlash::ajouter("danger", "Identifiant de l'événement manquant");
-            self::redirection("base", "accueil");
+            return self::redirection("afficherFormulaireConnexion");
         }
         $repository = new EvenementRepository();
-        $evenement = $repository->recuperer($_REQUEST["idEvenement"]);
+        $evenement = $repository->recuperer($idEvenement);
         if(!$evenement) {
             MessageFlash::ajouter("danger", "Evenement inexistant");
-            self::redirection("base", "accueil");
+            return self::redirection("accueil");
         }
         if(!$evenement->estProprietaire(ConnexionUtilisateur::getLoginUtilisateurConnecte())) {
             MessageFlash::ajouter("danger", "Vous n'êtes pas propriétaire de cet événement");
-            self::redirection("evenement", "afficherEvenement", ["codeEvenement" => $evenement->getCodeSecret()]);
+            return self::redirection("afficherEvenement", ["codeEvenement" => $evenement->getCodeSecret()]);
         }
 
         $utilisateurRepository = new UtilisateurRepository();
@@ -247,10 +234,10 @@ class ControleurEvenement extends ControleurGenerique
 
         if(empty($filtredUtilisateurs)) {
             MessageFlash::ajouter("warning", "Il n'est pas possible d'ajouter plus de membre à cet événement.");
-            self::redirection("evenement", "afficherEvenement", ["codeEvenement" => $evenement->getCodeSecret()]);
+            return self::redirection("afficherEvenement", ["codeEvenement" => $evenement->getCodeSecret()]);
         }
 
-        self::afficherVue('vueGenerale.php', [
+        return self::afficherVue('vueGenerale.php', [
             "pagetitle" => "Ajout d'un membre",
             "cheminVueBody" => "evenement/formulaireAjoutMembreEvenement.php",
             "evenement" => $evenement,
@@ -258,60 +245,54 @@ class ControleurEvenement extends ControleurGenerique
         ]);
     }
 
-    public static function ajouterMembre(): void {
+    #[Route(path: '/evenements/{idEvenement}/ajoutmembre/{login}', name:'ajouterMembre', methods:["POST"])]
+    public static function ajouterMembre($idEvenement, $login): Response {
         if(!ConnexionUtilisateur::estConnecte()) {
-            self::redirection("utilisateur", "afficherFormulaireConnexion");
-        }
-        if(!self::issetAndNotNull(["idEvenement"])) {
-            MessageFlash::ajouter("danger", "Identifiant de l'événement manquant");
-            self::redirection("base", "accueil");
+            return self::redirection("afficherFormulaireConnexion");
         }
         $repository = new EvenementRepository();
-        $evenement = $repository->recuperer($_REQUEST["idEvenement"]);
+        $evenement = $repository->recuperer($idEvenement);
         if(!$evenement) {
             MessageFlash::ajouter("danger", "Evenement inexistant");
-            self::redirection("base", "accueil");
+            return self::redirection("accueil");
         }
         if(!$evenement->estProprietaire(ConnexionUtilisateur::getLoginUtilisateurConnecte())) {
             MessageFlash::ajouter("danger", "Vous n'êtes pas propriétaire de cet événement");
-            self::redirection("evenement", "afficherEvenement", ["codeEvenement" => $evenement->getCodeSecret()]);
-        }
-        if(!self::issetAndNotNull(["login"])) {
-            MessageFlash::ajouter("danger", "Login du membre à ajouter manquant");
-            self::redirection("evenement", "afficherEvenement", ["codeEvenement" => $evenement->getCodeSecret()]);
+            return self::redirection("afficherEvenement", ["codeEvenement" => $evenement->getCodeSecret()]);
         }
 
         $utilisateurRepository = new UtilisateurRepository();
-        $utilisateur = $utilisateurRepository->recuperer($_REQUEST["login"]);
+        $utilisateur = $utilisateurRepository->recuperer($login);
         if(!$utilisateur) {
             MessageFlash::ajouter("danger", "Utlisateur inexistant");
-            self::redirection("evenement", "afficherEvenement", ["codeEvenement" => $evenement->getCodeSecret()]);
+            return self::redirection("afficherEvenement", ["codeEvenement" => $evenement->getCodeSecret()]);
         }
         if($evenement->estMembre($utilisateur->getLogin())) {
             MessageFlash::ajouter("warning", "Ce membre est déjà membre de l'événement");
-            self::redirection("evenement", "afficherEvenement", ["codeEvenement" => $evenement->getCodeSecret()]);
+            return self::redirection("afficherEvenement", ["codeEvenement" => $evenement->getCodeSecret()]);
         }
 
         $membres = $evenement->getMembres();
         $membres[] = $utilisateur;
         $evenement->setMembres($membres);
         $repository->mettreAJour($evenement);
-        self::redirection("evenement", "afficherEvenement", ["codeEvenement" => $evenement->getCodeSecret()]);
+        return self::redirection("afficherEvenement", ["codeEvenement" => $evenement->getCodeSecret()]);
     }
 
-    public static function quitterEvenement(): void {
+    #[Route(path: '/evenements/{idEvenement}/quitter', name:'quitterEvenement', methods:["POST"])]
+    public static function quitterEvenement(): Response {
         if(!ConnexionUtilisateur::estConnecte()) {
-            self::redirection("utilisateur", "afficherFormulaireConnexion");
+            return self::redirection("afficherFormulaireConnexion");
         }
         if(!self::issetAndNotNull(["idEvenement"])) {
             MessageFlash::ajouter("danger", "Identifiant de l'événement manquant");
-            self::redirection("base", "accueil");
+            return self::redirection("accueil");
         }
         $repository = new EvenementRepository();
         $evenement = $repository->recuperer($_REQUEST["idEvenement"]);
         if(!$evenement) {
             MessageFlash::ajouter("danger", "Evenement inexistant");
-            self::redirection("base", "accueil");
+            return self::redirection("accueil");
         }
 
         $utilisateurRepository = new UtilisateurRepository();
@@ -319,11 +300,11 @@ class ControleurEvenement extends ControleurGenerique
 
         if($evenement->estProprietaire($utilisateur->getLogin())) {
             MessageFlash::ajouter("danger", "Vous ne pouvez pas quitter cet événement");
-            self::redirection("evenement", "afficherListeMesEvenements");
+            return self::redirection("afficherListeMesEvenements");
         }
         if(!$evenement->estMembre(ConnexionUtilisateur::getLoginUtilisateurConnecte())) {
             MessageFlash::ajouter("danger", "Vous n'appartenez pas à cet événement");
-            self::redirection("evenement", "afficherListeMesEvenements");
+            return self::redirection("afficherListeMesEvenements");
         }
 
         $membres = array_filter($evenement->getMembres(), function ($u) use ($utilisateur) {return $u->getLogin() !== $utilisateur->getLogin();});
@@ -346,47 +327,41 @@ class ControleurEvenement extends ControleurGenerique
                 }
             }
         }
-        self::redirection("evenement", "afficherListeMesEvenements");
+        return self::redirection("afficherListeMesEvenements");
     }
 
-    public static function supprimerMembre(): void {
+    #[Route(path: '/evenements/{idEvenement}/supprimermembre/{login}', name:'supprimerMembre', methods:["POST"])]
+    public static function supprimerMembre($idEvenement, $login): Response {
         if(!ConnexionUtilisateur::estConnecte()) {
-            self::redirection("utilisateur", "afficherFormulaireConnexion");
+            return self::redirection("afficherFormulaireConnexion");
         }
-        if(!self::issetAndNotNull(["idEvenement"])) {
-            MessageFlash::ajouter("danger", "Identifiant de l'événement manquant");
-            self::redirection("base", "accueil");
-        }
+
         $repository = new EvenementRepository();
-        $evenement = $repository->recuperer($_REQUEST["idEvenement"]);
+        $evenement = $repository->recuperer($idEvenement);
         if(!$evenement) {
             MessageFlash::ajouter("danger", "Evenement inexistant");
-            self::redirection("base", "accueil");
+            return self::redirection("accueil");
         }
 
         if(!$evenement->estProprietaire(ConnexionUtilisateur::getLoginUtilisateurConnecte())) {
             MessageFlash::ajouter("danger", "Vous n'êtes pas propriétaire de cet événement");
-            self::redirection("evenement", "afficherEvenement", ["codeEvenement" => $evenement->getCodeSecret()]);
-        }
-        if(!self::issetAndNotNull(["login"])) {
-            MessageFlash::ajouter("danger", "Login du membre à supprimer manquant");
-            self::redirection("evenement", "afficherEvenement", ["codeEvenement" => $evenement->getCodeSecret()]);
+            return self::redirection("afficherEvenement", ["codeEvenement" => $evenement->getCodeSecret()]);
         }
 
         $utilisateurRepository = new UtilisateurRepository();
-        $utilisateur = $utilisateurRepository->recuperer($_REQUEST["login"]);
+        $utilisateur = $utilisateurRepository->recuperer($login);
 
         if(!$utilisateur) {
             MessageFlash::ajouter("danger", "Utlisateur inexistant");
-            self::redirection("evenement", "afficherEvenement", ["codeEvenement" => $evenement->getCodeSecret()]);
+            return self::redirection("afficherEvenement", ["codeEvenement" => $evenement->getCodeSecret()]);
         }
         if($evenement->estProprietaire($utilisateur->getLogin())) {
             MessageFlash::ajouter("danger", "Vous ne pouvez pas vous supprimer de cet événement.");
-            self::redirection("evenement", "afficherEvenement", ["codeEvenement" => $evenement->getCodeSecret()]);
+            return self::redirection("afficherEvenement", ["codeEvenement" => $evenement->getCodeSecret()]);
         }
         if(!$evenement->estMembre($utilisateur->getLogin())) {
             MessageFlash::ajouter("danger", "Cet utilisateur n'est pas membre de cet événemment.");
-            self::redirection("evenement", "afficherEvenement", ["codeEvenement" => $evenement->getCodeSecret()]);
+            return self::redirection("afficherEvenement", ["codeEvenement" => $evenement->getCodeSecret()]);
         }
 
         $membres = array_filter($evenement->getMembres(), function ($u) use ($utilisateur) {return $u->getLogin() !== $utilisateur->getLogin();});
@@ -409,6 +384,6 @@ class ControleurEvenement extends ControleurGenerique
                 }
             }
         }
-        self::redirection("evenement", "afficherEvenement", ["codeEvenement" => $evenement->getCodeSecret()]);
+        return self::redirection("afficherEvenement", ["codeEvenement" => $evenement->getCodeSecret()]);
     }
 }

@@ -8,7 +8,7 @@ use App\VeryBadSplit\Modele\HTTP\Cookie;
         <div class="columns is-centered">
             <div class="column is-6 box has-background-black-ter">
                 <p class="is-size-2 has-text-centered has-text-white-ter">Connexion</p>
-                <form action="controleurFrontal.php" method="post">
+                <form action="./connexion" method="post">
                     <div class="field">
                         <label class="label is-size-4" for="login">Nom d'utilisateur</label>
                         <div class="control has-icons-left">

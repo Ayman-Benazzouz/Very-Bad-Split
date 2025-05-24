@@ -20,6 +20,14 @@ abstract class ControleurGenerique {
         $corpsReponse = ob_get_clean();
         return new Response($corpsReponse);
     }
+
+    protected function afficherTwig(string $cheminVue, array $parametres = []): Response
+    {
+        /** @var Environment $twig */
+        $twig = Conteneur::recupererService("twig");
+        $corpsReponse = $twig->render($cheminVue, $parametres);
+        return new Response($corpsReponse);
+    }
     
     #[NoReturn]
     protected static function redirection(string $route, array $query = []) : RedirectResponse

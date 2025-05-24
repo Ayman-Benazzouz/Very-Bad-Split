@@ -9,10 +9,13 @@ use App\VeryBadSplit\Modele\Repository\DepenseRepository;
 use App\VeryBadSplit\Modele\Repository\EvenementRepository;
 use App\VeryBadSplit\Modele\Repository\UtilisateurRepository;
 use DateTime;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Attribute\Route;
 
 class ControleurDepense extends ControleurGenerique
 {
-    public static function afficherFormulaireCreationDepense(): void {
+    #[Route(path: '/depenses/creer', name:'afficherFormulaireCreationDepense', methods:["GET"])]
+    public static function afficherFormulaireCreationDepense(): Response {
         if(!ConnexionUtilisateur::estConnecte()) {
             self::redirection("utilisateur", "afficherFormulaireConnexion");
         }
@@ -38,7 +41,8 @@ class ControleurDepense extends ControleurGenerique
         ]);
     }
 
-    public static function creerDepense(): void {
+    #[Route(path: '/depenses/creer', name:'creerDepense', methods:["POST"])]
+    public static function creerDepense(): Response {
         if(!ConnexionUtilisateur::estConnecte()) {
             self::redirection("utilisateur", "afficherFormulaireConnexion");
         }
@@ -103,7 +107,8 @@ class ControleurDepense extends ControleurGenerique
         self::redirection("evenement", "afficherEvenement", ["codeEvenement" => $evenement->getCodeSecret()]);
     }
 
-    public static function afficherFormulaireMiseAJourDepense(): void {
+    #[Route(path: '/depenses/{idDepense}/maj', name:'afficherFormulaireMiseAJourDepense', methods:["GET"])]
+    public static function afficherFormulaireMiseAJourDepense($idDepense): Response {
         if(!ConnexionUtilisateur::estConnecte()) {
             self::redirection("utilisateur", "afficherFormulaireConnexion");
         }
@@ -129,7 +134,8 @@ class ControleurDepense extends ControleurGenerique
         ]);
     }
 
-    public static function mettreAJourDepense(): void {
+    #[Route(path: '/depenses/{idDepense}/maj', name:'mettreAJourDepense', methods:["POST"])]
+    public static function mettreAJourDepense($idDepense, $participants, $titre, $montant, $payeur): Response {
         if(!ConnexionUtilisateur::estConnecte()) {
             self::redirection("utilisateur", "afficherFormulaireConnexion");
         }
@@ -195,7 +201,8 @@ class ControleurDepense extends ControleurGenerique
         self::redirection("evenement", "afficherEvenement", ["codeEvenement" => $evenement->getCodeSecret()]);
     }
 
-    public static function supprimerDepense(): void {
+    #[Route(path: '/depenses/{idDepense}/supprimer', name:'supprimerDepense', methods:["POST"])]
+    public static function supprimerDepense($idDepense): Response {
         if(!ConnexionUtilisateur::estConnecte()) {
             self::redirection("utilisateur", "afficherFormulaireConnexion");
         }

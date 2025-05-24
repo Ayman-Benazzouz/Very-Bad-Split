@@ -15,23 +15,16 @@ abstract class ControleurGenerique {
     }
     
     #[NoReturn]
-    protected static function redirection(string $controleur = "", string $action = "", array $query = []) : void
+    protected static function redirection(string $route, array $query = []) : RedirectResponse
     {
-        $queryString = [];
-        if ($action != "") {
-            $queryString[] = "action=$action";
-        }
-        if ($controleur != "") {
-            $queryString[] = "controleur=$controleur";
-        }
-        foreach ($query as $name => $value) {
-            $name = rawurlencode($name);
-            $value = rawurlencode($value);
-            $queryString[] = "$name=$value";
-        }
-        $url = "Location: ./controleurFrontal.php?" . join("&", $queryString);
-        header($url);
-        exit();
+        $generateurUrl = Conteneur::recupererService("generateurUrl");
+
+        $url = $generateurUrl->generate($route, $query);
+
+        $header = "Location: $url";
+        header($header);
+
+        return new RedirectResponse($url);
     }
 
     public static function afficherErreur($messageErreur = ""): void

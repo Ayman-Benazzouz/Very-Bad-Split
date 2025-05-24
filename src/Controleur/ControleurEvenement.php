@@ -66,9 +66,7 @@ class ControleurEvenement extends ControleurGenerique
         $repository = new EvenementRepository();
         $login = ConnexionUtilisateur::getLoginUtilisateurConnecte();
         $evenements = $repository->recupererEvenementsUtilisateur($login);
-        return self::afficherVue('vueGenerale.php', [
-            "pagetitle" => "Liste des événements de $login",
-            "cheminVueBody" => "evenement/listeEvenementsUtilisateur.php",
+        return self::afficherTwig('evenement/listeEvenementsUtilisateur.html.twig', [
             "evenements" => $evenements
         ]);
     }

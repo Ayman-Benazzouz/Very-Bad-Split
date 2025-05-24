@@ -2,7 +2,9 @@
 
 namespace App\VeryBadSplit\Controleur;
 
+use App\VeryBadSplit\Lib\ConnexionUtilisateur;
 use App\VeryBadSplit\Lib\Conteneur;
+use App\VeryBadSplit\Lib\MessageFlash;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\UrlHelper;
@@ -18,6 +20,7 @@ use Symfony\Component\Routing\Loader\AttributeDirectoryLoader;
 use App\VeryBadSplit\Lib\AttributeRouteControllerLoader;
 use Twig\Environment;
 use Twig\Loader\FilesystemLoader;
+use Twig\TwigFunction;
 
 class RouteurURL
 {
@@ -45,6 +48,14 @@ class RouteurURL
         Conteneur::ajouterService("twig", $twig);
         Conteneur::ajouterService("generateurUrl", $generateurUrl);
         Conteneur::ajouterService("assistantUrl", $assistantUrl);
+
+        $callable = $generateurUrl->generate(...);
+        $twig->addFunction(new TwigFunction("route", $callable));
+        $callable = $assistantUrl->getAbsoluteUrl(...);
+        $twig->addFunction(new TwigFunction("asset", $callable));
+
+        $twig->addGlobal('loginUtilisateurConnecte', ConnexionUtilisateur::getLoginUtilisateurConnecte());
+        $twig->addGlobal('messagesFlash', new MessageFlash());
 
         try {
             $associateurUrl = new UrlMatcher($routes, $contexteRequete);

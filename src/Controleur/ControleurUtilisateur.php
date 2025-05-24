@@ -245,10 +245,7 @@ class ControleurUtilisateur extends ControleurGenerique
         if(ConnexionUtilisateur::estConnecte()) {
             return self::redirection("afficherListeMesEvenements");
         }
-        return self::afficherVue('vueGenerale.php', [
-            "pagetitle" => "Formulaire de connexion",
-            "cheminVueBody" => "utilisateur/formulaireConnexion.php"
-        ]);
+        return self::afficherTwig("utilisateur/formulaireConnexion.html.twig");
     }
 
     #[Route(path: '/connexion', name:'connecter', methods:["POST"])]

@@ -34,9 +34,7 @@ class ControleurDepense extends ControleurGenerique
             MessageFlash::ajouter("danger", "Vous n'avez pas de droits d'éditions sur cet événement");
             return self::redirection("afficherEvenement", ["codeEvenement" => $evenement->getCodeSecret()]);
         }
-        return self::afficherVue('vueGenerale.php', [
-            "pagetitle" => "Ajout d'une dépense",
-            "cheminVueBody" => "depense/formulaireCreationDepense.php",
+        return self::afficherTwig('depense/formulaireCreationDepense.html.twig', [
             "evenement" => $evenement,
         ]);
     }
@@ -124,67 +122,70 @@ class ControleurDepense extends ControleurGenerique
             MessageFlash::ajouter("danger", "Vous n'avez pas de droits d'éditions sur cet événement");
             return self::redirection("afficherEvenement", ["codeEvenement" => $evenement->getCodeSecret()]);
         }
-        return self::afficherVue('vueGenerale.php', [
-            "pagetitle" => "Edition d'une dépense",
-            "cheminVueBody" => "depense/formulaireMiseAJourDepense.php",
+        return self::afficherTwig('depense/formulaireMiseAJourDepense.html.twig', [
             "depense" => $depense
         ]);
     }
 
     #[Route(path: '/depenses/{idDepense}/maj', name:'mettreAJourDepense', methods:["POST"])]
-    public static function mettreAJourDepense($idDepense, $participants, $titre, $montant, $payeur): Response {
-        if(!ConnexionUtilisateur::estConnecte()) {
+    public static function mettreAJourDepense($idDepense): Response {
+        if (!ConnexionUtilisateur::estConnecte()) {
             return self::redirection("afficherFormulaireConnexion");
         }
 
         $depensesRepository = new DepenseRepository();
         $depense = $depensesRepository->recuperer($idDepense);
-        if(!$depense) {
+        if (!$depense) {
             MessageFlash::ajouter("warning", "Dépense inexistante");
             return self::redirection("accueil");
         }
-        $evenement = $depense->getEvenement();
 
-        if(!$evenement->estMembre(ConnexionUtilisateur::getLoginUtilisateurConnecte())) {
+        $evenement = $depense->getEvenement();
+        if (!$evenement->estMembre(ConnexionUtilisateur::getLoginUtilisateurConnecte())) {
             MessageFlash::ajouter("danger", "Vous n'avez pas de droits d'éditions sur cet événement");
             return self::redirection("afficherEvenement", ["codeEvenement" => $evenement->getCodeSecret()]);
         }
 
-        if(!self::issetAndNotNull(["titre", "montant", "payeur", "participants"])) {
+        $titre = $_POST['titre'] ?? null;
+        $montant = $_POST['montant'] ?? null;
+        $payeur = $_POST['payeur'] ?? null;
+        $participants = $_POST['participants'] ?? null;
+
+        if (!$titre || !$montant || !$payeur || !$participants) {
             MessageFlash::ajouter("danger", "Attributs manquants");
             return self::redirection("afficherFormulaireMiseAJourDepense", ["idDepense" => $idDepense]);
         }
-        if(empty($participants)) {
+
+        if (empty($participants)) {
             MessageFlash::ajouter("danger", "Il faut au moins un participant.");
             return self::redirection("afficherFormulaireMiseAJourDepense", ["idDepense" => $idDepense]);
         }
 
         $depense->setTitre($titre);
-        $depense->setMontant($montant);
-
+        $depense->setMontant(floatval($montant));
 
         $utilisateurRepository = new UtilisateurRepository();
 
-        $payeur = $utilisateurRepository->recuperer($payeur);
-        if(!$payeur) {
+        $payeurUtilisateur = $utilisateurRepository->recuperer($payeur);
+        if (!$payeurUtilisateur) {
             MessageFlash::ajouter("danger", "Le payeur n'existe pas");
             return self::redirection("afficherFormulaireMiseAJourDepense", ["idDepense" => $idDepense]);
         }
 
-        if(!$evenement->estMembre($payeur->getLogin())) {
+        if (!$evenement->estMembre($payeurUtilisateur->getLogin())) {
             MessageFlash::ajouter("danger", "Le payeur n'est pas membre de l'événement.");
             return self::redirection("afficherFormulaireMiseAJourDepense", ["idDepense" => $idDepense]);
         }
-        $depense->setPayeur($payeur);
+        $depense->setPayeur($payeurUtilisateur);
 
         $nouveauParticipants = [];
         foreach ($participants as $loginParticipant) {
             $utilisateur = $utilisateurRepository->recuperer($loginParticipant);
-            if(!$utilisateur) {
+            if (!$utilisateur) {
                 MessageFlash::ajouter("danger", "Un des membres affecté à la dépense n'existe pas");
                 return self::redirection("afficherFormulaireMiseAJourDepense", ["idDepense" => $idDepense]);
             }
-            if(!$evenement->estMembre($utilisateur->getLogin())) {
+            if (!$evenement->estMembre($utilisateur->getLogin())) {
                 MessageFlash::ajouter("danger", "Un des membres affecté à la dépense n'est pas membre de l'événement.");
                 return self::redirection("afficherFormulaireMiseAJourDepense", ["idDepense" => $idDepense]);
             }
@@ -192,6 +193,8 @@ class ControleurDepense extends ControleurGenerique
         }
         $depense->setParticipants($nouveauParticipants);
         $depensesRepository->mettreAJour($depense);
+
+        MessageFlash::ajouter("success", "La dépense a été mise à jour avec succès");
         return self::redirection("afficherEvenement", ["codeEvenement" => $evenement->getCodeSecret()]);
     }
 

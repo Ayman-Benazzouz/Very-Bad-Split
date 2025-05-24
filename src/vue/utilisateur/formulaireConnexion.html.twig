@@ -1,36 +1,42 @@
-<div class="hero-body pt-0 mt-0">
-    <div class="container">
-        <div class="columns is-centered">
-            <div class="column is-6 box has-background-black-ter">
-                <p class="is-size-2 has-text-centered has-text-white-ter">Connexion</p>
-                <form action="controleurFrontal.php" method="post">
-                    <div class="field">
-                        <label class="label is-size-4" for="login">Nom d'utilisateur</label>
-                        <div class="control has-icons-left">
-                            <input id="login" name="login" class="input is-large" type="text" placeholder="rlebreton" value="{{ app.cookies.login|default('') }}" required>
-                            <span class="icon is-left"><ion-icon name="person"></ion-icon></span>
+{% extends "base.html.twig" %}
+
+{% block page_title %}Formulaire de connexion{% endblock %}
+
+{% block page_content %}
+    <div class="hero-body pt-0 mt-0">
+        <div class="container">
+            <div class="columns is-centered">
+                <div class="column is-6 box has-background-black-ter">
+                    <p class="is-size-2 has-text-centered has-text-white-ter">Connexion</p>
+                    <form action="{{ route("connecter") }}" method="post">
+                        <div class="field">
+                            <label class="label is-size-4" for="login">Nom d'utilisateur</label>
+                            <div class="control has-icons-left">
+                                <input id="login" name="login" class="input is-large" type="text" placeholder="rlebreton" value="" required>
+                                <span class="icon is-left"><ion-icon name="person"></ion-icon></span>
+                            </div>
                         </div>
-                    </div>
-                    <div class="field">
-                        <label class="label is-size-4" for="password">Mot de passe</label>
-                        <div class="control has-icons-left">
-                            <input id="password" name="mdp" class="input is-large" type="password" placeholder="********" value="{{ app.cookies.mdp|default('') }}" required>
-                            <span class="icon is-small is-left"><ion-icon name="key"></ion-icon></span>
+                        <div class="field">
+                            <label class="label is-size-4" for="password">Mot de passe</label>
+                            <div class="control has-icons-left">
+                                <input id="password" name="mdp" class="input is-large" type="password" placeholder="********" value="" required>
+                                <span class="icon is-small is-left"><ion-icon name="key"></ion-icon></span>
+                            </div>
                         </div>
-                    </div>
-                    <div id="connexionOubli">
-                        <a href="controleurFrontal.php?action=afficherFormulaireRecuperationCompte&controleur=utilisateur">Login et/ou mot de passe oubliés ?</a>
-                    </div>
-                    <input type="hidden" name="action" value="connecter">
-                    <input type="hidden" name="controleur" value="utilisateur">
-                    <div class="buttons is-centered">
-                        <button class="button has-background-black is-size-4">
-                            <span class="icon is-left"><ion-icon name="log-in"></ion-icon></span>
-                            <span>Connexion</span>
-                        </button>
-                    </div>
-                </form>
+                        <div id="connexionOubli">
+                            <a href="{{ route("afficherFormulaireRecuperationCompte") }}">Login et/ou mot de passe oubliés ?</a>
+                        </div>
+                        <input type="hidden" name="action" value="connecter">
+                        <input type="hidden" name="controleur" value="utilisateur">
+                        <div class="buttons is-centered">
+                            <button class="button has-background-black is-size-4">
+                                <span class="icon is-left"><ion-icon name="log-in"></ion-icon></span>
+                                <span>Connexion</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
             </div>
         </div>
     </div>
-</div>
+{% endblock %}

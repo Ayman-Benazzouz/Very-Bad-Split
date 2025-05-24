@@ -12,10 +12,14 @@ use App\VeryBadSplit\Modele\HTTP\Cookie;
 use App\VeryBadSplit\Modele\Repository\DepenseRepository;
 use App\VeryBadSplit\Modele\Repository\EvenementRepository;
 use App\VeryBadSplit\Modele\Repository\UtilisateurRepository;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Attribute\Route;
 
 class ControleurUtilisateur extends ControleurGenerique
 {
-    public static function afficherDetail(): void
+
+    #[Route(path: '/detail', name:'afficherDetail', methods:["GET"])]
+    public static function afficherDetail(): Response
     {
         if(!ConnexionUtilisateur::estConnecte()) {
             self::redirection("utilisateur", "afficherFormulaireConnexion");
@@ -28,7 +32,8 @@ class ControleurUtilisateur extends ControleurGenerique
         ]);
     }
 
-    public static function afficherFormulaireCreation(): void
+    #[Route(path: '/inscription', name:'afficherFormulaireCreation', methods:["GET"])]
+    public static function afficherFormulaireCreation(): Response
     {
         if(ConnexionUtilisateur::estConnecte()) {
             self::redirection("evenement", "afficherListeMesEvenements");
@@ -39,7 +44,8 @@ class ControleurUtilisateur extends ControleurGenerique
         ]);
     }
 
-    public static function creerDepuisFormulaire(): void
+    #[Route(path: '/inscription', name:'creerDepuisFormulaire', methods:["POST"])]
+    public static function creerDepuisFormulaire(): Response
     {
         if(ConnexionUtilisateur::estConnecte()) {
             self::redirection("evenement", "afficherListeMesEvenements");
@@ -110,7 +116,8 @@ class ControleurUtilisateur extends ControleurGenerique
         }
     }
 
-    public static function afficherFormulaireMiseAJour(): void
+    #[Route(path: '/maj', name:'afficherFormulaireMiseAJour', methods:["GET"])]
+    public static function afficherFormulaireMiseAJour(): Response
     {
         if(!ConnexionUtilisateur::estConnecte()) {
             self::redirection("utilisateur", "afficherFormulaireConnexion");
@@ -125,7 +132,8 @@ class ControleurUtilisateur extends ControleurGenerique
         ]);
     }
 
-    public static function mettreAJour(): void
+    #[Route(path: '/maj', name:'mettreAJour', methods:["POST"])]
+    public static function mettreAJour(): Response
     {
         $x = ConnexionUtilisateur::tel();
         if(!ConnexionUtilisateur::estConnecte()) {
@@ -186,7 +194,8 @@ class ControleurUtilisateur extends ControleurGenerique
         }
     }
 
-    public static function supprimer(): void
+    #[Route(path: '/supprimer', name:'supprimer', methods:["POST"])]
+    public static function supprimer(): Response
     {
         if(!ConnexionUtilisateur::estConnecte()) {
             self::redirection("utilisateur", "afficherFormulaireConnexion");
@@ -230,7 +239,8 @@ class ControleurUtilisateur extends ControleurGenerique
         self::redirection("utilisateur", "afficherFormulaireConnexion");
     }
 
-    public static function afficherFormulaireConnexion(): void
+    #[Route(path: '/connexion', name:'afficherFormulaireConnexion', methods:["GET"])]
+    public static function afficherFormulaireConnexion(): Response
     {
         if(ConnexionUtilisateur::estConnecte()) {
             self::redirection("evenement", "afficherListeMesEvenements");
@@ -241,7 +251,8 @@ class ControleurUtilisateur extends ControleurGenerique
         ]);
     }
 
-    public static function connecter(): void
+    #[Route(path: '/connexion', name:'connecter', methods:["POST"])]
+    public static function connecter(): Response
     {
         if(ConnexionUtilisateur::estConnecte()) {
             self::redirection("evenement", "afficherListeMesEvenements");
@@ -270,7 +281,8 @@ class ControleurUtilisateur extends ControleurGenerique
         self::redirection("evenement", "afficherListeMesEvenements");
     }
 
-    public static function deconnecter(): void
+    #[Route(path: '/deconnexion', name:'deconnecter', methods:["GET"])]
+    public static function deconnecter(): Response
     {
         if (!ConnexionUtilisateur::estConnecte()) {
             MessageFlash::ajouter("danger", "Utilisateur non connecté.");
@@ -280,7 +292,8 @@ class ControleurUtilisateur extends ControleurGenerique
         self::redirection("base", "accueil");
     }
 
-    public static function afficherFormulaireRecuperationCompte(): void {
+    #[Route(path: '/recuperer', name:'afficherFormulaireRecuperationCompte', methods:["GET"])]
+    public static function afficherFormulaireRecuperationCompte(): Response {
         if(ConnexionUtilisateur::estConnecte()) {
             self::redirection("evenement", "afficherListeMesEvenements");
         }
@@ -290,7 +303,8 @@ class ControleurUtilisateur extends ControleurGenerique
         ]);
     }
 
-    public static function recupererCompte(): void {
+    #[Route(path: '/recuperer', name:'recupererCompte', methods:["POST"])]
+    public static function recupererCompte(): Response {
         if(ConnexionUtilisateur::estConnecte()) {
             self::redirection("evenement", "afficherListeMesEvenements");
         }

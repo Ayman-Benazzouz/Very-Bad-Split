@@ -286,6 +286,7 @@ class ControleurUtilisateur extends ControleurGenerique
             return self::redirection("accueil");
         }
         ConnexionUtilisateur::deconnecter();
+        MessageFlash::ajouter("success", "Vous avez bien été deconnecté");
         return self::redirection("accueil");
     }
 

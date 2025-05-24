@@ -10,6 +10,8 @@ use App\VeryBadSplit\Modele\DataObject\Utilisateur;
 use App\VeryBadSplit\Modele\Repository\DepenseRepository;
 use App\VeryBadSplit\Modele\Repository\EvenementRepository;
 use App\VeryBadSplit\Modele\Repository\UtilisateurRepository;
+use App\VeryBadSplit\Service\EvenementService;
+use App\VeryBadSplit\Service\Exception\ServiceException;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
@@ -63,9 +65,8 @@ class ControleurEvenement extends ControleurGenerique
         if(!ConnexionUtilisateur::estConnecte()) {
             return self::redirection("afficherFormulaireConnexion");
         }
-        $repository = new EvenementRepository();
         $login = ConnexionUtilisateur::getLoginUtilisateurConnecte();
-        $evenements = $repository->recupererEvenementsUtilisateur($login);
+        $evenements = (new EvenementService())->recupererEvenementParLogin($login);
         return self::afficherTwig('evenement/listeEvenementsUtilisateur.html.twig', [
             "evenements" => $evenements
         ]);
@@ -84,50 +85,20 @@ class ControleurEvenement extends ControleurGenerique
 
     #[Route(path: '/evenements/creer', name:'creerEvenement', methods:["POST"])]
     public static function creerEvenement(): Response {
-        if(!ConnexionUtilisateur::estConnecte()) {
-            return self::redirection("afficherFormulaireConnexion");
-        }
+        $nomEvenement = $_REQUEST["nomEvenement"];
+        $login = ConnexionUtilisateur::getLoginUtilisateurConnecte();
 
-        if(!self::issetAndNotNull(["nomEvenement"])) {
-            MessageFlash::ajouter("danger", "Le nom de l'événement est manquant");
+        try {
+            $depense = (new EvenementService())->creerEvenement($nomEvenement, $login);
+        } catch (ServiceException $e) {
+            MessageFlash::ajouter("error", $e->getMessage());
             return self::redirection("afficherFormulaireCreationEvenement");
         }
-        /**
-         * @var Utilisateur $utilisateur
-         */
-        $utilisateurRepository = new UtilisateurRepository();
-        $utilisateur = $utilisateurRepository->recuperer(ConnexionUtilisateur::getLoginUtilisateurConnecte());
 
-        $evenementRepository = new EvenementRepository();
-        $idEvenement = $evenementRepository->getNextId();
-
-        $depenseRepository = new DepenseRepository();
-        $idDepense = $depenseRepository->getNextId();
-
-        $object = new Depense(
-            id: $idDepense,
-            titre: "Exemple de dépense",
-            date: new \DateTime(),
-            montant: 50,
-            payeur: $utilisateur,
-            evenement: new Evenement(
-                id: $idEvenement,
-                codeSecret: hash("sha256", $_REQUEST["login"].$idEvenement),
-                titre: $_REQUEST["nomEvenement"],
-                date: new \DateTime(),
-                proprietaire: $utilisateur,
-                membres: [$utilisateur]
-            ),
-            participants: [$utilisateur]
-        );
-
-        if ($depenseRepository->ajouter($object)) {
-            return self::redirection("afficherEvenement", ["codeEvenement" => $object->getEvenement()->getCodeSecret()]);
-        }
-        else {
-            MessageFlash::ajouter("warning", "Une erreur est survenue lors de la création de l'événement.");
-            return self::redirection("afficherFormulaireCreation");
-        }
+        MessageFlash::ajouter("success", "L'événement a bien été crée !");
+        return self::redirection("afficherEvenement", [
+            "codeEvenement" => $depense->getEvenement()->getCodeSecret()
+        ]);
     }
 
     #[Route(path: '/evenements/{idEvenement}/maj', name:'afficherFormulaireMiseAJourEvenement', methods:["GET"])]

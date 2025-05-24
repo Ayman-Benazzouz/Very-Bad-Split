@@ -9,9 +9,6 @@ class ControleurBase extends ControleurGenerique
 {
     #[Route(path: '/', name:'accueil', methods:["GET"])]
     public static function accueil() : Response {
-        return self::afficherVue('vueGenerale.php', [
-            "pagetitle" => "Accueil",
-            "cheminVueBody" => "base/accueil.php"
-        ]);
+        return self::afficherTwig('base/accueil.html.twig');
     }
 }

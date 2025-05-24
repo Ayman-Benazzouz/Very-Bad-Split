@@ -1,0 +1,61 @@
+<?php
+
+namespace App\VeryBadSplit\Service;
+
+use App\VeryBadSplit\Modele\DataObject\Depense;
+use App\VeryBadSplit\Modele\DataObject\Evenement;
+use App\VeryBadSplit\Modele\Repository\DepenseRepository;
+use App\VeryBadSplit\Modele\Repository\EvenementRepository;
+use App\VeryBadSplit\Modele\Repository\UtilisateurRepository;
+use App\VeryBadSplit\Service\Exception\ServiceException;
+use Symfony\Component\HttpFoundation\Response;
+
+class EvenementService
+{
+    public function recupererEvenementParId($idEvenement, $autoriserNull = true) : ?Evenement {
+        $evenement = (new EvenementRepository())->recuperer($idEvenement);
+        if(!$autoriserNull && $evenement == null) {
+            throw new ServiceException("L'evenement n’existe pas !", Response::HTTP_NOT_FOUND);
+        }
+        return $evenement;
+    }
+
+    public function recupererEvenementParLogin($login) : array {
+        return (new EvenementRepository())->recupererEvenementsUtilisateur($login);
+    }
+
+    public function creerEvenement($nomEvenement, $login): Depense {
+        if(!isset($nomEvenement)) {
+            throw new ServiceException("Le nom de l'événement est manquant");
+        }
+        if(!isset($login)) {
+            throw new ServiceException("Vous devez être connecté pour effectuer cette action.");
+        }
+
+        $utilisateur = (new UtilisateurRepository())->recuperer($login);
+        $idEvenement = (new EvenementRepository())->getNextId();
+        $idDepense = (new DepenseRepository())->getNextId();
+
+        $object = new Depense(
+            id: $idDepense,
+            titre: "Exemple de dépense",
+            date: new \DateTime(),
+            montant: 50,
+            payeur: $utilisateur,
+            evenement: new Evenement(
+                id: $idEvenement,
+                codeSecret: hash("sha256", $login.$idEvenement),
+                titre: $nomEvenement,
+                date: new \DateTime(),
+                proprietaire: $utilisateur,
+                membres: [$utilisateur]
+            ),
+            participants: [$utilisateur]
+        );
+
+        if (!(new DepenseRepository())->ajouter($object)) {
+            throw new ServiceException("Une erreur est survenue lors de la création de l'événement.");
+        }
+        return $object;
+    }
+}

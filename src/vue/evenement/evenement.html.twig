@@ -1,0 +1,130 @@
+<div class="hero-body pt-0 mt-5 is-align-items-stretch">
+    <div class="container box has-background-black-ter">
+        <div class="columns is-centered">
+            <div class="column is-10">
+                <div class="container">
+                    <div class="has-text-white-ter has-text-centered">
+                        <div class="is-size-2">
+                            <span>{{ evenement.getTitre()|e }}</span>
+                        </div>
+                        <div>
+                            <span class="icon"><ion-icon name="time"></ion-icon></span>
+                            <span>Date : {{ evenement.getDate().format('d/m/Y')|e }}</span>
+                            <span class="icon"><ion-icon name="card"></ion-icon></span>
+                            <span>Coût total : {{ coutTotal|number_format(2, '.', ' ')|e }}€</span>
+                        </div>
+                        <div class="buttons is-centered mt-2">
+                            {% if evenement.estMembre(app.user.login) %}
+                                <a class="button is-link" href="controleurFrontal.php?action=afficherFormulaireMiseAJourEvenement&controleur=evenement&idEvenement={{ evenement.getId()|url_encode }}">
+                                    <span class="icon is-left"><ion-icon name="pencil"></ion-icon></span>
+                                    <span>Editer</span>
+                                </a>
+                                {% if evenement.estProprietaire(app.user.login) %}
+                                    <a class="button is-danger" href="controleurFrontal.php?action=supprimerEvenement&controleur=evenement&idEvenement={{ evenement.getId()|url_encode }}">
+                                        <span class="icon is-left"><ion-icon name="trash"></ion-icon></span>
+                                        <span>Supprimer</span>
+                                    </a>
+                                {% else %}
+                                    <a class="button is-danger" href="controleurFrontal.php?action=quitterEvenement&controleur=evenement&idEvenement={{ evenement.getId()|url_encode }}">
+                                        <span class="icon is-left"><ion-icon name="person-remove"></ion-icon></span>
+                                        <span>Quitter</span>
+                                    </a>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="columns">
+                        <div class="column is-half">
+                            <div class="has-text-centered">
+                                <p class="is-size-4"><strong>Dépenses</strong></p>
+                                {% if evenement.estMembre(app.user.login) %}
+                                    <a class="button has-background-black has-text-white-ter is-size-4" href="controleurFrontal.php?action=afficherFormulaireCreationDepense&controleur=depense&idEvenement={{ evenement.getId()|url_encode }}">
+                                        <span class="icon is-left"><ion-icon name="add-circle"></ion-icon></span>
+                                        <span>Ajouter une dépense</span>
+                                    </a>
+                                {% endif %}
+                            </div>
+                            <div class="mt-5 is-overflow-y-auto scrollable-list pr-3">
+                                {% for depense in evenement.getDepenses() %}
+                                    <div class="box media">
+                                        <div class="media-content">
+                                            <div class="is-size-4">
+                                                <span><strong>{{ depense.getTitre()|e }}</strong></span>
+                                            </div>
+                                            <div class="has-text-left is-size-5">
+                                                <span class="icon is-left"><ion-icon name="time"></ion-icon></span>
+                                                <span>Le {{ depense.getDate().format('d/m/Y')|e }}</span>
+                                            </div>
+                                            <div class="has-text-left is-size-5">
+                                                <span class="icon is-left"><ion-icon name="card"></ion-icon></span>
+                                                <span>{{ depense.getMontant()|number_format(2, '.', ' ')|e }}€ payé par {{ depense.getPayeur().getPrenom()|e }} {{ depense.getPayeur().getNom()|e }}</span>
+                                            </div>
+                                            <div class="has-text-left is-size-5 mt-2">
+                                                <span class="icon is-left"><ion-icon name="person"></ion-icon></span>
+                                                {% for participant in depense.getParticipants() %}
+                                                    <span class="liste-membre-item">{{ participant.getPrenom()[0]|e }}{{ participant.getNom()[0]|e }}</span>
+                                                {% endfor %}
+                                            </div>
+                                        </div>
+                                        <div class="media-right">
+                                            {% if evenement.estMembre(app.user.login) %}
+                                                <a class="icon-container" href="controleurFrontal.php?action=afficherFormulaireMiseAJourDepense&controleur=depense&idDepense={{ depense.getId()|url_encode }}">
+                                                    <span class="icon pb-3"><ion-icon name="pencil"></ion-icon></span>
+                                                </a>
+                                                <a class="delete" href="controleurFrontal.php?action=supprimerDepense&controleur=depense&idDepense={{ depense.getId()|url_encode }}"></a>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <div class="column is-half">
+                            <div>
+                                <div class="has-text-centered">
+                                    <p class="is-size-4"><strong>Membres</strong></p>
+                                    {% if evenement.estMembre(app.user.login) %}
+                                        {% if evenement.estProprietaire(app.user.login) %}
+                                            <a class="button has-background-black has-text-white-ter is-size-4" href="controleurFrontal.php?action=afficherFormulaireAjoutMembre&controleur=evenement&idEvenement={{ evenement.getId()|url_encode }}">
+                                                <span class="icon is-left"><ion-icon name="person-add"></ion-icon></span>
+                                                <span>Ajouter un membre</span>
+                                            </a>
+                                        {% else %}
+                                            <button disabled class="button has-background-black has-text-white-ter is-size-4">
+                                                <span class="icon is-left"><ion-icon name="person-add"></ion-icon></span>
+                                                <span>Ajouter un membre</span>
+                                            </button>
+                                        {% endif %}
+                                    {% endif %}
+                                </div>
+                                <div class="mt-5 has-background-black-ter is-overflow-y-auto scrollable-list pr-3">
+                                    {% for membre in evenement.getMembres() %}
+                                        <div class="box media">
+                                            <div class="media-content">
+                                                <div class="is-size-4 is-wrapped">
+                                                    <span><strong>{{ membre.getPrenom()|e }} {{ membre.getNom()|e }}</strong></span>
+                                                </div>
+                                                {% for dette in dettes[membre.getLogin()] %}
+                                                    {% if dette.montant|number_format(2, '.', ' ') > 0 %}
+                                                        <div class="has-text-left is-size-5">
+                                                            <span class="icon is-left"><ion-icon name="card"></ion-icon></span>
+                                                            <span>Doit {{ dette.montant|number_format(2, '.', ' ')|e }}€ à {{ dette.membre.getPrenom()|e }} {{ dette.membre.getNom()|e }}</span>
+                                                        </div>
+                                                    {% endif %}
+                                                {% endfor %}
+                                            </div>
+                                            <div class="media-right">
+                                                {% if evenement.estProprietaire(app.user.login) and evenement.getProprietaire().getLogin() != membre.getLogin() %}
+                                                    <a class="delete" href="controleurFrontal.php?action=supprimerMembre&controleur=evenement&idEvenement={{ evenement.getId()|url_encode }}&login={{ membre.getLogin()|url_encode }}"></a>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

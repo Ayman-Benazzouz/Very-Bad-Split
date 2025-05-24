@@ -2,16 +2,23 @@
 
 namespace App\VeryBadSplit\Controleur;
 
+use App\VeryBadSplit\Lib\Conteneur;
 use App\VeryBadSplit\Lib\MessageFlash;
+use Symfony\Component\HttpFoundation\RedirectResponse;
+use Symfony\Component\HttpFoundation\Response;
 use JetBrains\PhpStorm\NoReturn;
+use Twig\Environment;
 
 abstract class ControleurGenerique {
 
-    protected static function afficherVue(string $cheminVue, array $parametres = []): void
+    protected static function afficherVue(string $cheminVue, array $parametres = []): Response
     {
         extract($parametres);
         $messagesFlash = MessageFlash::lireTousMessages();
+        ob_start();
         require __DIR__ . "/../vue/$cheminVue";
+        $corpsReponse = ob_get_clean();
+        return new Response($corpsReponse);
     }
     
     #[NoReturn]
@@ -27,13 +34,16 @@ abstract class ControleurGenerique {
         return new RedirectResponse($url);
     }
 
-    public static function afficherErreur($messageErreur = ""): void
+    public static function afficherErreur($messageErreur = "", $statusCode = 400): Response
     {
-        self::afficherVue('vueGenerale.php', [
+        $reponse = self::afficherVue('vueGenerale.php', [
             "pagetitle" => "Problème",
             "cheminVueBody" => "erreur.php",
             "messageErreur" => $messageErreur
         ]);
+
+        $reponse->setStatusCode($statusCode);
+        return $reponse;
     }
 
     public static function issetAndNotNull(array $requestParams) : bool {

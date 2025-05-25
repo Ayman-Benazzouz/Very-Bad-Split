@@ -2,6 +2,7 @@
 
 namespace App\VeryBadSplit\Service;
 
+use App\VeryBadSplit\Lib\ConnexionUtilisateur;
 use App\VeryBadSplit\Modele\DataObject\Depense;
 use App\VeryBadSplit\Modele\DataObject\Evenement;
 use App\VeryBadSplit\Modele\Repository\DepenseRepository;
@@ -105,5 +106,26 @@ class EvenementService
             "coutTotal" => $coutTotal,
             "dettes" => $dettes
         ];
+    }
+
+    public function mettreAJourEvenement($idEvenement, $nomEvenement): string {
+        if (!isset($nomEvenement)) {
+            throw new ServiceException("Nom de l'événement manquant");
+        }
+
+        $repository = new EvenementRepository();
+        $evenement = $repository->recuperer($idEvenement);
+
+        if (!isset($evenement)) {
+            throw new ServiceException("Événement inexistant");
+        }
+        if (!$evenement->estMembre(ConnexionUtilisateur::getLoginUtilisateurConnecte())) {
+            throw new ServiceException("Vous n'avez pas de droits d'édition sur cet événement");
+        }
+
+        $evenement->setTitre($nomEvenement);
+        $repository->mettreAJour($evenement);
+
+        return $evenement->getCodeSecret();
     }
 }

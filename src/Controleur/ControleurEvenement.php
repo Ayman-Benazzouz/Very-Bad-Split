@@ -103,29 +103,15 @@ class ControleurEvenement extends ControleurGenerique
 
         $nomEvenement = $_POST['nomEvenement'] ?? null;
 
-        if (!$nomEvenement) {
-            MessageFlash::ajouter("danger", "Nom de l'événement manquant");
-            return self::redirection("afficherFormulaireMiseAJourEvenement", ["idEvenement" => $idEvenement]);
+        try {
+            $codeSecret = (new EvenementService())->mettreAJourEvenement($idEvenement, $nomEvenement);
+        } catch (ServiceException $e) {
+            MessageFlash::ajouter("error", $e->getMessage());
+            return self::redirection("accueil");
         }
-
-        $repository = new EvenementRepository();
-        $evenement = $repository->recuperer($idEvenement);
-
-        if (!$evenement) {
-            MessageFlash::ajouter("danger", "Événement inexistant");
-            return self::redirection("afficherListeMesEvenements");
-        }
-
-        if (!$evenement->estMembre(ConnexionUtilisateur::getLoginUtilisateurConnecte())) {
-            MessageFlash::ajouter("danger", "Vous n'avez pas de droits d'édition sur cet événement");
-            return self::redirection("afficherEvenement", ["codeEvenement" => $evenement->getCodeSecret()]);
-        }
-
-        $evenement->setTitre($nomEvenement);
-        $repository->mettreAJour($evenement);
 
         MessageFlash::ajouter("success", "L'événement a été mis à jour avec succès");
-        return self::redirection("afficherEvenement", ["codeEvenement" => $evenement->getCodeSecret()]);
+        return self::redirection("afficherEvenement", ["codeEvenement" => $codeSecret]);
     }
 
     #[Route(path: '/evenements/{idEvenement}/supprimer', name:'supprimerEvenement', methods:["POST"])]

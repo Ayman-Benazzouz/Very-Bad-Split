@@ -23,6 +23,14 @@ class UtilisateurService
         return $utilisateur;
     }
 
+    public function recupererUtilisateursParEmail($mailUtilisateur, $autoriserNull = true) : ?array {
+        $utilisateurs = (new UtilisateurRepository())->recupererParEmail($mailUtilisateur);
+        if(!$autoriserNull && empty($utilisateurs)) {
+            throw new ServiceException("Aucun compte associé à cette adresse email", Response::HTTP_NOT_FOUND);
+        }
+        return $utilisateurs;
+    }
+
     public function creerUtilisateur($login, $prenom, $nom, $mdp, $mdp2, $email) : void {
         if (!isset($login, $prenom, $nom, $mdp, $mdp2, $email)) {
             throw new ServiceException("Login, nom, prenom, email ou mot de passe manquant.");

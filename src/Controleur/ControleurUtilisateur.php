@@ -191,16 +191,16 @@ class ControleurUtilisateur extends ControleurGenerique
         if(ConnexionUtilisateur::estConnecte()) {
             return self::redirection("afficherListeMesEvenements");
         }
-        if (!self::issetAndNotNull(["email"])) {
-            MessageFlash::ajouter("warning", "Adresse email manquante");
+
+        $email = $_REQUEST("email") ?? null;
+
+        try {
+            $utilisateurs = (new UtilisateurService())->recupererUtilisateursParEmail($email, false);
+        } catch (ServiceException $e) {
+            MessageFlash::ajouter("error", $e->getMessage());
             return self::redirection("afficherFormulaireRecuperationCompte");
         }
-        $repository = new UtilisateurRepository();
-        $utilisateurs = $repository->recupererParEmail($_REQUEST["email"]);
-        if(empty($utilisateurs)) {
-            MessageFlash::ajouter("warning", "Aucun compte associé à cette adresse email");
-            return self::redirection("afficherFormulaireRecuperationCompte");
-        }
+
         return self::afficherVue('vueGenerale.php', [
             "pagetitle" => "Récupérer mon compte",
             "cheminVueBody" => "utilisateur/resultatRecuperationCompte.php",

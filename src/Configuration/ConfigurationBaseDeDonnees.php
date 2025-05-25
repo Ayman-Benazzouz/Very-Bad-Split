@@ -2,34 +2,44 @@
 
 namespace App\VeryBadSplit\Configuration;
 
-class ConfigurationBaseDeDonnees {
+use PDO;
 
-    static private array $configurationBaseDeDonnees = array(
-        'nomHote' => 'A complèter',
-        'nomBaseDeDonnees' => 'A complèter',
-        'port' => 'A complèter',
-        'login' => 'A complèter',
-        'motDePasse' => 'A complèter'
-    );
+class ConfigurationBaseDeDonnees
+{
 
-    static public function getLogin() : string {
-        return ConfigurationBaseDeDonnees::$configurationBaseDeDonnees['login'];
+    private static string $login = "A complèter";
+    private static string $motDePasse = "A complèter";
+
+    /** À l'IUT, vous avez une base de données nommée comme votre login
+     * @var string
+     */
+    private static string $nomBDD = "A complèter";
+    private static string $hostname = "webinfo.iutmontp.univ-montp2.fr";
+
+
+    /** À l'IUT, le port de MySQL est particulier : 3316
+     * Ailleurs, on utilise le port par défaut : 3306
+     * @var string
+     */
+    private static string  $port = '3316';
+
+    public static function getLogin() : string {
+        return ConfigurationBaseDeDonnees::$login;
     }
 
-    static public function getNomBaseDeDonnees() : string {
-        return ConfigurationBaseDeDonnees::$configurationBaseDeDonnees['nomBaseDeDonnees'];
+    public static function getMotDePasse() : string {
+        return ConfigurationBaseDeDonnees::$motDePasse;
     }
 
-    static public function getPort() : string {
-        return ConfigurationBaseDeDonnees::$configurationBaseDeDonnees['port'];
+    public static function getDSN() : string{
+        return "mysql:host=" . ConfigurationBaseDeDonnees::$hostname . ";port=" . ConfigurationBaseDeDonnees::$port . ";dbname=" . ConfigurationBaseDeDonnees::$nomBDD;
     }
 
-    static public function getNomHote() : string {
-        return ConfigurationBaseDeDonnees::$configurationBaseDeDonnees['nomHote'];
+    public static function getOptions() : array {
+        // Option pour que toutes les chaines de caractères
+        // en entrée et sortie de MySql soit dans le codage UTF-8
+        return array(
+            PDO::MYSQL_ATTR_INIT_COMMAND => "SET NAMES utf8"
+        );
     }
-
-    static public function getMotDePasse() : string {
-        return ConfigurationBaseDeDonnees::$configurationBaseDeDonnees['motDePasse'];
-    }
-
 }

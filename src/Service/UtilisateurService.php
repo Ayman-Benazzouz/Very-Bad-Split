@@ -77,4 +77,39 @@ class UtilisateurService
             throw new ServiceException("Une erreur est survenue lors de la création de l'utilisateur.");
         }
     }
+
+    public function mettreAJour($login, $prenom, $nom, $mdpActuel, $mdp, $mdp2, $email): void
+    {
+        if (!isset($login, $nom, $prenom, $mdpActuel, $mdp, $mdp2, $email)) {
+            throw new ServiceException("danger", "Login, nom, prenom, email, mot de passe actuel ou nouveaux mots de passes manquants.");
+        }
+
+        $utilisateurRepository = new UtilisateurRepository();
+        $utilisateur = $utilisateurRepository->recuperer($login);
+
+        if(!$utilisateur) {
+            throw new ServiceException("L'utilisateur n'existe pas");
+        }
+        if (!filter_var($_REQUEST["email"], FILTER_VALIDATE_EMAIL)) {
+            throw new ServiceException("Email non valide");
+        }
+        if($mdp !== $mdp2) {
+            throw new ServiceException("warning", "Mots de passe distincts.");
+        }
+
+        $utilisateur->setNom($nom);
+        $utilisateur->setPrenom($prenom);
+        $utilisateur->setEmail($email);
+        $utilisateur->setMdpHache(MotDePasse::hacher($mdp));
+        $utilisateur->setMdp($mdp);
+        $utilisateurRepository->mettreAJour($utilisateur);
+
+        $evenementRepository = new EvenementRepository();
+        foreach ($evenementRepository->recupererEvenementsUtilisateur($login) as $evenement) {
+            $membres = array_filter($evenement->getMembres(), function ($u) use ($login) {return $u->getLogin() !== $login;});
+            $membres[] = $utilisateur;
+            $evenement->setMembres($membres);
+            $evenementRepository->mettreAJour($evenement);
+        }
+    }
 }

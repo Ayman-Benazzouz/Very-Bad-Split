@@ -52,18 +52,21 @@ class ControleurUtilisateur extends ControleurGenerique
         if(ConnexionUtilisateur::estConnecte()) {
             return self::redirection("afficherListeMesEvenements");
         }
+
         $login = $_REQUEST["login"] ?? null;
         $prenom = $_REQUEST["prenom"] ?? null;
         $nom = $_REQUEST["nom"] ?? null;
         $mdp = $_REQUEST["mdp"] ?? null;
         $mdp2 = $_REQUEST["mdp2"] ?? null;
         $email = $_REQUEST["email"] ?? null;
+
         try {
             (new UtilisateurService())->creerUtilisateur($login, $prenom, $nom, $mdp, $mdp2, $email);
         } catch (ServiceException $e) {
             MessageFlash::ajouter("error", $e->getMessage());
             return self::redirection("afficherFormulaireCreation");
         }
+
         MessageFlash::ajouter("success", "L'utilisateur a bien été créé !");
         return self::redirection("afficherFormulaireConnexion");
     }
@@ -75,8 +78,7 @@ class ControleurUtilisateur extends ControleurGenerique
             return self::redirection("afficherFormulaireConnexion");
         }
         $login = ConnexionUtilisateur::getLoginUtilisateurConnecte();
-        $repository = new UtilisateurRepository();
-        $utilisateur = $repository->recuperer($login);
+        $utilisateur = (new UtilisateurService())->recupererUtilisateurParLogin($login);
         return self::afficherVue('vueGenerale.php', [
             "pagetitle" => "Mise à jour du profil",
             "cheminVueBody" => "utilisateur/formulaireMiseAJour.php",
@@ -87,63 +89,27 @@ class ControleurUtilisateur extends ControleurGenerique
     #[Route(path: '/maj', name:'mettreAJour', methods:["POST"])]
     public static function mettreAJour(): Response
     {
-        $x = ConnexionUtilisateur::tel();
-        if(!ConnexionUtilisateur::estConnecte()) {
+        // $x = ConnexionUtilisateur::tel();
+        if (!ConnexionUtilisateur::estConnecte()) {
             return self::redirection("afficherFormulaireConnexion");
         }
-        if (ControleurUtilisateur::issetAndNotNull(["login", "prenom", "nom", "mdpActuel", "email"])) {
-            $login = $_REQUEST['login'];
-            $repository = new UtilisateurRepository();
 
-            $utilisateur = $repository->recuperer($login);
+        $login = $_REQUEST("login") ?? null;
+        $prenom = $_REQUEST("prenom") ?? null;
+        $nom = $_REQUEST("nom") ?? null;
+        $mdpActuel = $_REQUEST("mdpActuel") ?? null;
+        $mdp = $_REQUEST("mdp") ?? null;
+        $mdp2 = $_REQUEST("mdp2") ?? null;
+        $email = $_REQUEST("email") ?? null;
 
-            if(!$utilisateur) {
-                MessageFlash::ajouter("danger", "L'utilisateur n'existe pas");
-                return self::redirection("afficherFormulaireMiseAJour");
-            }
-
-            if (!filter_var($_REQUEST["email"], FILTER_VALIDATE_EMAIL)) {
-                MessageFlash::ajouter("warning", "Email non valide");
-                return self::redirection("afficherFormulaireMiseAJour");
-            }
-
-            if(self::issetAndNotNull(["mdp"]) || self::issetAndNotNull(["mdp2"])) {
-                if(!self::issetAndNotNull(["mdp", "mdp2"])) {
-                    MessageFlash::ajouter("warning", "Pour modifier votre mot de passe, vous devez saisir les 2 champs correspondants.");
-                    return self::redirection("afficherFormulaireMiseAJour");
-                }
-                else if ($_REQUEST["mdp"] !== $_REQUEST["mdp2"]) {
-                    MessageFlash::ajouter("warning", "Mots de passe distincts.");
-                    return self::redirection("afficherFormulaireMiseAJour");
-                }
-            }
-
-            $utilisateur->setNom($_REQUEST["nom"]);
-            $utilisateur->setPrenom($_REQUEST["prenom"]);
-            $utilisateur->setEmail($_REQUEST["email"]);
-
-            if(self::issetAndNotNull(["mdp", "mdp2"])) {
-                $utilisateur->setMdpHache(MotDePasse::hacher($_REQUEST["mdp"]));
-                $utilisateur->setMdp($_REQUEST["mdp"]);
-                Cookie::enregistrer("mdp", $_REQUEST["mdp"]);
-            }
-
-            $repository->mettreAJour($utilisateur);
-
-            $evenementRepository = new EvenementRepository();
-            foreach ($evenementRepository->recupererEvenementsUtilisateur($login) as $evenement) {
-                $membres = array_filter($evenement->getMembres(), function ($u) use ($login) {return $u->getLogin() !== $login;});
-                $membres[] = $utilisateur;
-                $evenement->setMembres($membres);
-                $evenementRepository->mettreAJour($evenement);
-            }
-
-            MessageFlash::ajouter("success", "L'utilisateur a bien été modifié !");
-            return self::redirection("afficherDetail");
-        } else {
-            MessageFlash::ajouter("danger", "Login, nom, prenom, email ou mot de passe actuel manquant.");
+        try {
+            (new UtilisateurService())->mettreAJour($login, $prenom, $nom, $mdpActuel, $mdp, $mdp2, $email);
+        } catch (ServiceException $e) {
+            MessageFlash::ajouter("error", $e->getMessage());
             return self::redirection("afficherFormulaireMiseAJour");
         }
+        MessageFlash::ajouter("success", "L'utilisateur a bien été mis à jour");
+        return self::redirection("afficherDetail");
     }
 
     #[Route(path: '/supprimer', name:'supprimer', methods:["POST"])]

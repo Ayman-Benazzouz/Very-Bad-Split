@@ -26,7 +26,7 @@ class ControleurUtilisateur extends ControleurGenerique
         if(!ConnexionUtilisateur::estConnecte()) {
             return self::redirection("afficherFormulaireConnexion");
         }
-        $utilisateur = (new UtilisateurRepository())->recuperer(ConnexionUtilisateur::getLoginUtilisateurConnecte());
+        $utilisateur = (new UtilisateurService())->recupererUtilisateurParLogin(ConnexionUtilisateur::getLoginUtilisateurConnecte());
         return self::afficherVue('vueGenerale.php', [
             "utilisateur" => $utilisateur,
             "pagetitle" => "Détails du compte",
@@ -147,28 +147,20 @@ class ControleurUtilisateur extends ControleurGenerique
         if(ConnexionUtilisateur::estConnecte()) {
             return self::redirection("afficherListeMesEvenements");
         }
-        if (!self::issetAndNotNull(["login", "mdp"])) {
-            MessageFlash::ajouter("danger", "Login ou mot de passe manquant.");
-            return self::redirection("afficherFormulaireConnexion");
-        }
-        $utilisateurRepository = new UtilisateurRepository();
-        /** @var Utilisateur $utilisateur */
-        $utilisateur = $utilisateurRepository->recuperer($_REQUEST["login"]);
 
-        if ($utilisateur == null) {
-            MessageFlash::ajouter("danger", "Login inconnu.");
-            return self::redirection("afficherFormulaireConnexion");
-        }
+        $login = ConnexionUtilisateur::getLoginUtilisateurConnecte();
+        $mdp = $_REQUEST("mdp") ?? null;
 
-        if (!MotDePasse::verifier($_REQUEST["mdp"], $utilisateur->getMdpHache())) {
-            MessageFlash::ajouter("danger", "Mot de passe incorrect.");
+        try {
+            (new UtilisateurService())->verifierConnexionUtilisateur($login, $mdp);
+            ConnexionUtilisateur::connecter($login);
+        }catch (ServiceException $e) {
+            MessageFlash::ajouter("error", $e->getMessage());
             return self::redirection("afficherFormulaireConnexion");
         }
 
-        ConnexionUtilisateur::connecter($utilisateur->getLogin());
-        Cookie::enregistrer("login", $_REQUEST["login"]);
-        Cookie::enregistrer("mdp", $_REQUEST["mdp"]);
-        return self::redirection("connecter");
+        MessageFlash::ajouter("success", "L'utilisateur a bien été connecté");
+        return self::redirection("afficherListeMesEvenements");
     }
 
     #[Route(path: '/deconnexion', name:'deconnecter', methods:["GET"])]

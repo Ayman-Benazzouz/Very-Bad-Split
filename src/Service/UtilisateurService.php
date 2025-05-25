@@ -145,4 +145,18 @@ class UtilisateurService
         (new UtilisateurRepository())->supprimer($login);
         ConnexionUtilisateur::deconnecter();
     }
+
+    public function verifierConnexionUtilisateur($login, $mdp): void
+    {
+        if (!isset($login, $mdp)) {
+            throw new ServiceException("Login ou mot de passe manquant.");
+        }
+        $utilisateurRepository = new UtilisateurRepository();
+        /** @var Utilisateur $utilisateur */
+        $utilisateur = $utilisateurRepository->recuperer($login);
+
+        if ($utilisateur == null || !MotDePasse::verifier($mdp, $utilisateur->getMdpHache())) {
+            throw new ServiceException("Login ou mot de passe incorrect.");
+        }
+    }
 }

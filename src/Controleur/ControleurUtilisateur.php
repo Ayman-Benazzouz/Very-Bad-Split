@@ -4,14 +4,6 @@ namespace App\VeryBadSplit\Controleur;
 
 use App\VeryBadSplit\Lib\ConnexionUtilisateur;
 use App\VeryBadSplit\Lib\MessageFlash;
-use App\VeryBadSplit\Lib\MotDePasse;
-use App\VeryBadSplit\Modele\DataObject\Depense;
-use App\VeryBadSplit\Modele\DataObject\Evenement;
-use App\VeryBadSplit\Modele\DataObject\Utilisateur;
-use App\VeryBadSplit\Modele\HTTP\Cookie;
-use App\VeryBadSplit\Modele\Repository\DepenseRepository;
-use App\VeryBadSplit\Modele\Repository\EvenementRepository;
-use App\VeryBadSplit\Modele\Repository\UtilisateurRepository;
 use App\VeryBadSplit\Service\Exception\ServiceException;
 use App\VeryBadSplit\Service\UtilisateurService;
 use Symfony\Component\HttpFoundation\Response;
@@ -94,13 +86,13 @@ class ControleurUtilisateur extends ControleurGenerique
             return self::redirection("afficherFormulaireConnexion");
         }
 
-        $login = $_REQUEST("login") ?? null;
-        $prenom = $_REQUEST("prenom") ?? null;
-        $nom = $_REQUEST("nom") ?? null;
-        $mdpActuel = $_REQUEST("mdpActuel") ?? null;
-        $mdp = $_REQUEST("mdp") ?? null;
-        $mdp2 = $_REQUEST("mdp2") ?? null;
-        $email = $_REQUEST("email") ?? null;
+        $login = $_REQUEST["login"] ?? null;
+        $prenom = $_REQUEST["prenom"] ?? null;
+        $nom = $_REQUEST["nom"] ?? null;
+        $mdpActuel = $_REQUEST["mdpActuel"] ?? null;
+        $mdp = $_REQUEST["mdp"] ?? null;
+        $mdp2 = $_REQUEST["mdp2"] ?? null;
+        $email = $_REQUEST["email"] ?? null;
 
         try {
             (new UtilisateurService())->mettreAJour($login, $prenom, $nom, $mdpActuel, $mdp, $mdp2, $email);
@@ -148,8 +140,8 @@ class ControleurUtilisateur extends ControleurGenerique
             return self::redirection("afficherListeMesEvenements");
         }
 
-        $login = ConnexionUtilisateur::getLoginUtilisateurConnecte();
-        $mdp = $_REQUEST("mdp") ?? null;
+        $login = $_REQUEST["login"] ?? null;
+        $mdp = $_REQUEST["mdp"] ?? null;
 
         try {
             (new UtilisateurService())->verifierConnexionUtilisateur($login, $mdp);
@@ -192,7 +184,7 @@ class ControleurUtilisateur extends ControleurGenerique
             return self::redirection("afficherListeMesEvenements");
         }
 
-        $email = $_REQUEST("email") ?? null;
+        $email = $_REQUEST["email"] ?? null;
 
         try {
             $utilisateurs = (new UtilisateurService())->recupererUtilisateursParEmail($email, false);

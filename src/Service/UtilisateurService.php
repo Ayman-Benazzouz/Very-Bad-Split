@@ -81,7 +81,7 @@ class UtilisateurService
     public function mettreAJour($login, $prenom, $nom, $mdpActuel, $mdp, $mdp2, $email): void
     {
         if (!isset($login, $nom, $prenom, $mdpActuel, $mdp, $mdp2, $email)) {
-            throw new ServiceException("danger", "Login, nom, prenom, email, mot de passe actuel ou nouveaux mots de passes manquants.");
+            throw new ServiceException("Login, nom, prenom, email, mot de passe actuel ou nouveaux mots de passes manquants.");
         }
 
         $utilisateurRepository = new UtilisateurRepository();
@@ -94,7 +94,7 @@ class UtilisateurService
             throw new ServiceException("Email non valide");
         }
         if($mdp !== $mdp2) {
-            throw new ServiceException("warning", "Mots de passe distincts.");
+            throw new ServiceException("Mots de passe distincts.");
         }
 
         $utilisateur->setNom($nom);
@@ -111,5 +111,38 @@ class UtilisateurService
             $evenement->setMembres($membres);
             $evenementRepository->mettreAJour($evenement);
         }
+    }
+
+    public function supprimer($login) : void {
+        if (!isset($login)) {
+            throw new ServiceException("Login manquant");
+        }
+
+        $evenementRepository = new EvenementRepository();
+        foreach ($evenementRepository->recupererEvenementsUtilisateur($login) as $evenement) {
+            $membres = array_filter($evenement->getMembres(), function ($u) use ($login) {return $u->getLogin() !== $login;});
+            $evenement->setMembres($membres);
+            $evenementRepository->mettreAJour($evenement);
+        }
+
+        $depenseRepository = new DepenseRepository();
+        foreach ($depenseRepository->recupererDepensesPayeesOuParticipeUtilisateur($login) as $depense) {
+            if ($depense->estPayeur($login)) {
+                $depenseRepository->supprimer($depense->getId());
+            }
+            else if ($depense->estParticipant($login)) {
+                $participants = array_filter($depense->getParticipants(), function ($u) use ($login) {return $u->getLogin() !== $login;});
+                if (empty($participants)) {
+                    $depenseRepository->supprimer($depense->getId());
+                }
+                else {
+                    $depense->setParticipants($participants);
+                    $depenseRepository->mettreAJour($depense);
+                }
+            }
+        }
+
+        (new UtilisateurRepository())->supprimer($login);
+        ConnexionUtilisateur::deconnecter();
     }
 }

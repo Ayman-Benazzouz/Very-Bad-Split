@@ -118,43 +118,18 @@ class ControleurUtilisateur extends ControleurGenerique
         if(!ConnexionUtilisateur::estConnecte()) {
             return self::redirection("afficherFormulaireConnexion");
         }
-        if (!self::issetAndNotNull(["login"])) {
-            MessageFlash::ajouter("warning", "Login manquant");
-            return self::redirection("afficherDetail");
-        }
+
         $login = $_REQUEST["login"];
 
-        $evenementRepository = new EvenementRepository();
-        foreach ($evenementRepository->recupererEvenementsUtilisateur($login) as $evenement) {
-            $membres = array_filter($evenement->getMembres(), function ($u) use ($login) {return $u->getLogin() !== $login;});
-            $evenement->setMembres($membres);
-            $evenementRepository->mettreAJour($evenement);
+        try {
+            (new UtilisateurService())->supprimer($login);
+        } catch (ServiceException $e) {
+            MessageFlash::ajouter("error", $e->getMessage());
+            return self::redirection("afficherDetail");
         }
 
-        $depensesRepository = new DepenseRepository();
-        foreach ($depensesRepository->recupererDepensesPayeesOuParticipeUtilisateur($login) as $depense) {
-            if($depense->estPayeur($login)) {
-                $depensesRepository->supprimer($depense->getId());
-            }
-            else if($depense->estParticipant($login)) {
-                $participants = array_filter($depense->getParticipants(), function ($u) use ($login) {return $u->getLogin() !== $login;});
-                if(empty($participants)) {
-                    $depensesRepository->supprimer($depense->getId());
-                }
-                else {
-                    $depense->setParticipants($participants);
-                    $depensesRepository->mettreAJour($depense);
-                }
-            }
-        }
-
-        $repository = new UtilisateurRepository();
-        $repository->supprimer($login);
-        Cookie::supprimer("login");
-        Cookie::supprimer("mdp");
-        ConnexionUtilisateur::deconnecter();
         MessageFlash::ajouter("success", "Votre compte a bien été supprimé!");
-        return self::redirection("afficherFormulaireConnexion");
+        return self::redirection("accueil");
     }
 
     #[Route(path: '/connexion', name:'afficherFormulaireConnexion', methods:["GET"])]

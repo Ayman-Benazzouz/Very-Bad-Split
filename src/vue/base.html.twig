@@ -37,9 +37,10 @@
             </div>
         </nav>
         <div id="flashes-container" class="container">
-            {% for type in ['success', 'info', 'warning', 'danger'] %}
+            {% for type in ['success', 'error'] %}
+                {% set bulmaType = type == 'error' ? 'danger' : type %}
                 {% for messageFlash in messagesFlash.lireMessages(type) %}
-                    <div class="flash notification mt-5 is-{{ type }}">
+                    <div class="flash notification mt-5 is-{{ bulmaType }}">
                         <button class="delete"></button>
                         <p class="is-size-4">{{ messageFlash }}</p>
                     </div>

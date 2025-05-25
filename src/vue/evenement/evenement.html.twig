@@ -69,7 +69,7 @@
                                                 <div class="has-text-left is-size-5 mt-2">
                                                     <span class="icon is-left"><ion-icon name="person"></ion-icon></span>
                                                     {% for participant in depense.participants %}
-                                                        <span class="liste-membre-item">{{ participant.prenom|e }}{{ participant.nom|e }}</span>
+                                                        <span class="liste-membre-item">{{ participant.prenom|upper|first|e }}{{ participant.nom|upper|first|e }}</span>
                                                     {% endfor %}
                                                 </div>
                                             </div>

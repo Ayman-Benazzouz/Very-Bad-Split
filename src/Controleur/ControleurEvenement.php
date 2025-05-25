@@ -4,9 +4,7 @@ namespace App\VeryBadSplit\Controleur;
 
 use App\VeryBadSplit\Lib\ConnexionUtilisateur;
 use App\VeryBadSplit\Lib\MessageFlash;
-use App\VeryBadSplit\Modele\DataObject\Depense;
 use App\VeryBadSplit\Modele\DataObject\Evenement;
-use App\VeryBadSplit\Modele\DataObject\Utilisateur;
 use App\VeryBadSplit\Modele\Repository\DepenseRepository;
 use App\VeryBadSplit\Modele\Repository\EvenementRepository;
 use App\VeryBadSplit\Modele\Repository\UtilisateurRepository;
@@ -20,43 +18,17 @@ class ControleurEvenement extends ControleurGenerique
     #[Route(path: '/evenement/{codeEvenement}', name:'afficherEvenement', methods:["GET"])]
     public static function afficherEvenement($codeEvenement): Response
     {
-        $evenementRepository = new EvenementRepository();
-        $evenement = $evenementRepository->recupererParCodeSecret($codeEvenement);
-
-        if (!$evenement) {
-            MessageFlash::ajouter("warning", "Evenement inexistant");
+        try {
+            $donnees = (new EvenementService())->recupererDonneesEvenement($codeEvenement);
+        } catch (ServiceException $e) {
+            MessageFlash::ajouter("error", $e->getMessage());
             return self::redirection("accueil");
         }
 
-        $dettes = [];
-        $coutTotal = 0;
-
-        foreach ($evenement->getMembres() as $membre) {
-            $dettes[$membre->getLogin()] = [];
-            foreach ($evenement->getMembres() as $membreBis) {
-                if ($membre->getLogin() !== $membreBis->getLogin()) {
-                    $dettes[$membre->getLogin()][$membreBis->getLogin()] = ["membre" => $membreBis, "montant" => 0];
-                }
-            }
-        }
-
-        foreach ($evenement->getDepenses() as $depense) {
-            $coutTotal += $depense->getMontant();
-            $payeur = $depense->getPayeur();
-            $participants = $depense->getParticipants();
-            $montantAPayerParPersonne = $depense->getMontant() / count($participants);
-
-            foreach ($participants as $participant) {
-                if ($participant->getLogin() !== $payeur->getLogin()) {
-                    $dettes[$participant->getLogin()][$payeur->getLogin()]["montant"] += $montantAPayerParPersonne;
-                }
-            }
-        }
-
         return self::afficherTwig('evenement/evenement.html.twig', [
-            "evenement" => $evenement,
-            "coutTotal" => $coutTotal,
-            "dettes" => $dettes,
+            "evenement" => $donnees["evenement"],
+            "coutTotal" => $donnees["coutTotal"],
+            "dettes" => $donnees["dettes"],
             "utilisateurConnecte" => ConnexionUtilisateur::getLoginUtilisateurConnecte()
 
         ]);

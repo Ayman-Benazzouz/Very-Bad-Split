@@ -20,6 +20,14 @@ class EvenementService
         return $evenement;
     }
 
+    public function recupererEvenementParCode($codeEvenement, $autoriserNull = true) : ?Evenement {
+        $evenement = (new EvenementRepository())->recupererParCodeSecret($codeEvenement);
+        if(!$autoriserNull && $evenement == null) {
+            throw new ServiceException("L'evenement n’existe pas !", Response::HTTP_NOT_FOUND);
+        }
+        return $evenement;
+    }
+
     public function recupererEvenementParLogin($login) : array {
         return (new EvenementRepository())->recupererEvenementsUtilisateur($login);
     }
@@ -57,5 +65,45 @@ class EvenementService
             throw new ServiceException("Une erreur est survenue lors de la création de l'événement.");
         }
         return $object;
+    }
+
+    public function recupererDonneesEvenement($codeEvenement): array
+    {
+        $evenement = $this->recupererEvenementParCode($codeEvenement);
+
+        if (!isset($evenement)) {
+            throw new ServiceException("Evenement inexistant");
+        }
+
+        $dettes = [];
+        $coutTotal = 0;
+
+        foreach ($evenement->getMembres() as $membre) {
+            $dettes[$membre->getLogin()] = [];
+            foreach ($evenement->getMembres() as $membreBis) {
+                if ($membre->getLogin() !== $membreBis->getLogin()) {
+                    $dettes[$membre->getLogin()][$membreBis->getLogin()] = ["membre" => $membreBis, "montant" => 0];
+                }
+            }
+        }
+
+        foreach ($evenement->getDepenses() as $depense) {
+            $coutTotal += $depense->getMontant();
+            $payeur = $depense->getPayeur();
+            $participants = $depense->getParticipants();
+            $montantAPayerParPersonne = $depense->getMontant() / count($participants);
+
+            foreach ($participants as $participant) {
+                if ($participant->getLogin() !== $payeur->getLogin()) {
+                    $dettes[$participant->getLogin()][$payeur->getLogin()]["montant"] += $montantAPayerParPersonne;
+                }
+            }
+        }
+
+        return [
+            "evenement" => $evenement,
+            "coutTotal" => $coutTotal,
+            "dettes" => $dettes
+        ];
     }
 }

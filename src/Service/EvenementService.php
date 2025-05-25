@@ -128,4 +128,21 @@ class EvenementService
 
         return $evenement->getCodeSecret();
     }
+
+    public function supprimerEvenement($idEvenement): void {
+        $repository = new EvenementRepository();
+        $evenement = $repository->recuperer($idEvenement);
+
+        if(!isset($evenement)) {
+            throw new ServiceException("Evenement inexistant");
+        }
+        if(!$evenement->estProprietaire(ConnexionUtilisateur::getLoginUtilisateurConnecte())) {
+            throw new ServiceException("Vous n'êtes pas propriétaire de cet événement");
+        }
+        if($repository->compterNombreEvenementProprietaire(ConnexionUtilisateur::getLoginUtilisateurConnecte()) == 1) {
+            throw new ServiceException("Vous ne pouvez pas supprimer cet événement car cela entrainera la supression du compte");
+        }
+
+        $repository->supprimer($idEvenement);
+    }
 }

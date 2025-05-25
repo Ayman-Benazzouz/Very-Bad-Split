@@ -119,26 +119,14 @@ class ControleurEvenement extends ControleurGenerique
         if(!ConnexionUtilisateur::estConnecte()) {
             return self::redirection("afficherFormulaireConnexion");
         }
-        $repository = new EvenementRepository();
-        /**
-         * @var Evenement $evenement
-         */
-        $evenement = $repository->recuperer($idEvenement);
-        if(!$evenement) {
-            MessageFlash::ajouter("danger", "Evenement inexistant");
-            return self::redirection("afficherListeMesEvenements");
-        }
-        if(!$evenement->estProprietaire(ConnexionUtilisateur::getLoginUtilisateurConnecte())) {
-            MessageFlash::ajouter("danger", "Vous n'êtes pas propriétaire de cet événement");
-            return self::redirection("afficherListeMesEvenements");
+
+        try {
+            (new EvenementService())->supprimerEvenement($idEvenement);
+        } catch (ServiceException $e) {
+            MessageFlash::ajouter("error", $e->getMessage());
+            return self::redirection("accueil");
         }
 
-        if($repository->compterNombreEvenementProprietaire(ConnexionUtilisateur::getLoginUtilisateurConnecte()) == 1) {
-            MessageFlash::ajouter("danger", "Vous ne pouvez pas supprimer cet événement car cela entrainera la supression du compte");
-            return self::redirection("afficherListeMesEvenements");
-        }
-
-        $repository->supprimer($idEvenement);
         MessageFlash::ajouter("success", "Evenement supprimé");
         return self::redirection("afficherListeMesEvenements");
     }

@@ -78,16 +78,17 @@ class ControleurEvenement extends ControleurGenerique
         if(!ConnexionUtilisateur::estConnecte()) {
             return self::redirection("afficherFormulaireConnexion");
         }
-        $repository = new EvenementRepository();
 
-        $evenement = $repository->recuperer($idEvenement);
-        if(!$evenement) {
-            MessageFlash::ajouter("danger", "Evenement inexistant");
-            return self::redirection("afficherListeMesEvenements");
+        try {
+            $evenement = (new EvenementService())->recupererEvenementParId($idEvenement);
+        } catch (ServiceException $e) {
+            MessageFlash::ajouter("error", $e->getMessage());
+            return self::redirection("accueil");
         }
+
         if(!$evenement->estMembre(ConnexionUtilisateur::getLoginUtilisateurConnecte())) {
             MessageFlash::ajouter("danger", "Vous n'avez pas de droits d'éditions sur cet evenement.");
-            return self::redirection("afficherEvenement", ["codeEvenement" => $evenement->getCodeSecret()]);
+            return self::redirection("accueil");
         }
         return self::afficherTwig('evenement/formulaireMiseAJourEvenement.html.twig', [
             "evenement" => $evenement

@@ -12,6 +12,8 @@ use App\VeryBadSplit\Modele\HTTP\Cookie;
 use App\VeryBadSplit\Modele\Repository\DepenseRepository;
 use App\VeryBadSplit\Modele\Repository\EvenementRepository;
 use App\VeryBadSplit\Modele\Repository\UtilisateurRepository;
+use App\VeryBadSplit\Service\Exception\ServiceException;
+use App\VeryBadSplit\Service\UtilisateurService;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
@@ -50,70 +52,20 @@ class ControleurUtilisateur extends ControleurGenerique
         if(ConnexionUtilisateur::estConnecte()) {
             return self::redirection("afficherListeMesEvenements");
         }
-        if (self::issetAndNotNull(["login", "prenom", "nom", "mdp", "mdp2", "email"])) {
-            if ($_REQUEST["mdp"] !== $_REQUEST["mdp2"]) {
-                MessageFlash::ajouter("warning", "Mots de passe distincts.");
-                return self::redirection("afficherFormulaireCreation");
-            }
-            if (!filter_var($_REQUEST["email"], FILTER_VALIDATE_EMAIL)) {
-                MessageFlash::ajouter("warning", "Email non valide");
-                return self::redirection("afficherFormulaireCreation");
-            }
-
-            $utilisateurRepository = new UtilisateurRepository();
-
-            $checkUtilisateur = $utilisateurRepository->recuperer($_REQUEST["login"]);
-            if($checkUtilisateur) {
-                MessageFlash::ajouter("warning", "Le login est déjà pris.");
-                return self::redirection("afficherFormulaireCreation");
-            }
-
-            $utilisateur = new Utilisateur(
-                login: $_REQUEST["login"],
-                nom: $_REQUEST["nom"],
-                prenom: $_REQUEST["prenom"],
-                email: $_REQUEST["email"],
-                mdpHache: MotDePasse::hacher($_REQUEST["mdp"]),
-                mdp: $_REQUEST["mdp"]
-            );
-
-            $evenementRepository = new EvenementRepository();
-            $idEvenement = $evenementRepository->getNextId();
-
-            $depenseRepository = new DepenseRepository();
-            $idDepense = $depenseRepository->getNextId();
-
-            $object = new Depense(
-                id: $idDepense,
-                titre: "Exemple de dépense",
-                date: new \DateTime(),
-                montant: 50,
-                payeur: $utilisateur,
-                evenement: new Evenement(
-                    id: $idEvenement,
-                    codeSecret: hash("sha256", $_REQUEST["login"].$idEvenement),
-                    titre: "Evenement d'exemple",
-                    date: new \DateTime(),
-                    proprietaire: $utilisateur,
-                    membres: [$utilisateur]
-                ),
-                participants: [$utilisateur]
-            );
-
-            if ($depenseRepository->ajouter($object)) {
-                Cookie::enregistrer("login", $_REQUEST["login"]);
-                Cookie::enregistrer("mdp", $_REQUEST["mdp"]);
-                MessageFlash::ajouter("success", "L'utilisateur a bien été créé !");
-                return self::redirection("afficherFormulaireConnexion");
-            }
-            else {
-                MessageFlash::ajouter("warning", "Une erreur est survenue lors de la création de l'utilisateur.");
-                return self::redirection("afficherFormulaireCreation");
-            }
-        } else {
-            MessageFlash::ajouter("danger", "Login, nom, prenom, email ou mot de passe manquant.");
+        $login = $_REQUEST["login"] ?? null;
+        $prenom = $_REQUEST["prenom"] ?? null;
+        $nom = $_REQUEST["nom"] ?? null;
+        $mdp = $_REQUEST["mdp"] ?? null;
+        $mdp2 = $_REQUEST["mdp2"] ?? null;
+        $email = $_REQUEST["email"] ?? null;
+        try {
+            (new UtilisateurService())->creerUtilisateur($login, $prenom, $nom, $mdp, $mdp2, $email);
+        } catch (ServiceException $e) {
+            MessageFlash::ajouter("error", $e->getMessage());
             return self::redirection("afficherFormulaireCreation");
         }
+        MessageFlash::ajouter("success", "L'utilisateur a bien été créé !");
+        return self::redirection("afficherFormulaireConnexion");
     }
 
     #[Route(path: '/maj', name:'afficherFormulaireMiseAJour', methods:["GET"])]

@@ -165,8 +165,6 @@ class ControleurEvenement extends ControleurGenerique
         return self::redirection("afficherEvenement", ["codeEvenement" => $evenement->getCodeSecret()]);
     }
 
-    #[Route(path: '/evenements/{idEvenement}/quitter', name:'quitterEvenement', methods:["POST"])]
-    public static function quitterEvenement(): Response {
     #[Route(path: '/evenements/{idEvenement}/supprimerMembre/{login}', name:'supprimerMembre', methods:["POST"])]
     public static function supprimerMembre($idEvenement, $login): Response {
         if(!ConnexionUtilisateur::estConnecte()) {
@@ -184,109 +182,20 @@ class ControleurEvenement extends ControleurGenerique
         return self::redirection("afficherEvenement", ["codeEvenement" => $evenement->getCodeSecret()]);
     }
 
+    #[Route(path: '/evenements/{idEvenement}/quitter', name:'quitterEvenement', methods:["GET"])]
+    public static function quitterEvenement($idEvenement): Response {
         if(!ConnexionUtilisateur::estConnecte()) {
             return self::redirection("afficherFormulaireConnexion");
         }
-        if(!self::issetAndNotNull(["idEvenement"])) {
-            MessageFlash::ajouter("danger", "Identifiant de l'événement manquant");
-            return self::redirection("accueil");
-        }
-        $repository = new EvenementRepository();
-        $evenement = $repository->recuperer($_REQUEST["idEvenement"]);
-        if(!$evenement) {
-            MessageFlash::ajouter("danger", "Evenement inexistant");
+
+        try {
+            (new EvenementService())->quitterEvenement($idEvenement);
+        } catch (ServiceException $e) {
+            MessageFlash::ajouter("error", $e->getMessage());
             return self::redirection("accueil");
         }
 
-        $utilisateurRepository = new UtilisateurRepository();
-        $utilisateur = $utilisateurRepository->recuperer(ConnexionUtilisateur::getLoginUtilisateurConnecte());
-
-        if($evenement->estProprietaire($utilisateur->getLogin())) {
-            MessageFlash::ajouter("danger", "Vous ne pouvez pas quitter cet événement");
-            return self::redirection("afficherListeMesEvenements");
-        }
-        if(!$evenement->estMembre(ConnexionUtilisateur::getLoginUtilisateurConnecte())) {
-            MessageFlash::ajouter("danger", "Vous n'appartenez pas à cet événement");
-            return self::redirection("afficherListeMesEvenements");
-        }
-
-        $membres = array_filter($evenement->getMembres(), function ($u) use ($utilisateur) {return $u->getLogin() !== $utilisateur->getLogin();});
-        $evenement->setMembres($membres);
-        $repository->mettreAJour($evenement);
-        $depensesRepository = new DepenseRepository();
-        $login = ConnexionUtilisateur::getLoginUtilisateurConnecte();
-        foreach ($evenement->getDepenses() as $depense) {
-            if($depense->estPayeur($login)) {
-                $depensesRepository->supprimer($depense->getId());
-            }
-            else if($depense->estParticipant($login)) {
-                $participants = array_filter($depense->getParticipants(), function ($u) use ($login) {return $u->getLogin() !== $login;});
-                if(empty($participants)) {
-                    $depensesRepository->supprimer($depense->getId());
-                }
-                else {
-                    $depense->setParticipants($participants);
-                    $depensesRepository->mettreAJour($depense);
-                }
-            }
-        }
+        MessageFlash::ajouter("success", "Vous avez quitté l'événement");
         return self::redirection("afficherListeMesEvenements");
-    }
-
-    #[Route(path: '/evenements/{idEvenement}/supprimerMembre/{login}', name:'supprimerMembre', methods:["POST"])]
-    public static function supprimerMembre($idEvenement, $login): Response {
-        if(!ConnexionUtilisateur::estConnecte()) {
-            return self::redirection("afficherFormulaireConnexion");
-        }
-
-        $repository = new EvenementRepository();
-        $evenement = $repository->recuperer($idEvenement);
-        if(!$evenement) {
-            MessageFlash::ajouter("danger", "Evenement inexistant");
-            return self::redirection("accueil");
-        }
-
-        if(!$evenement->estProprietaire(ConnexionUtilisateur::getLoginUtilisateurConnecte())) {
-            MessageFlash::ajouter("danger", "Vous n'êtes pas propriétaire de cet événement");
-            return self::redirection("afficherEvenement", ["codeEvenement" => $evenement->getCodeSecret()]);
-        }
-
-        $utilisateurRepository = new UtilisateurRepository();
-        $utilisateur = $utilisateurRepository->recuperer($login);
-
-        if(!$utilisateur) {
-            MessageFlash::ajouter("danger", "Utlisateur inexistant");
-            return self::redirection("afficherEvenement", ["codeEvenement" => $evenement->getCodeSecret()]);
-        }
-        if($evenement->estProprietaire($utilisateur->getLogin())) {
-            MessageFlash::ajouter("danger", "Vous ne pouvez pas vous supprimer de cet événement.");
-            return self::redirection("afficherEvenement", ["codeEvenement" => $evenement->getCodeSecret()]);
-        }
-        if(!$evenement->estMembre($utilisateur->getLogin())) {
-            MessageFlash::ajouter("danger", "Cet utilisateur n'est pas membre de cet événemment.");
-            return self::redirection("afficherEvenement", ["codeEvenement" => $evenement->getCodeSecret()]);
-        }
-
-        $membres = array_filter($evenement->getMembres(), function ($u) use ($utilisateur) {return $u->getLogin() !== $utilisateur->getLogin();});
-        $evenement->setMembres($membres);
-        $repository->mettreAJour($evenement);
-
-        $depensesRepository = new DepenseRepository();
-        foreach ($evenement->getDepenses() as $depense) {
-            if($depense->estPayeur($utilisateur->getLogin())) {
-                $depensesRepository->supprimer($depense->getId());
-            }
-            else if($depense->estParticipant($utilisateur->getLogin())) {
-                $participants = array_filter($depense->getParticipants(), function ($u) use ($utilisateur) {return $u->getLogin() !== $utilisateur->getLogin();});
-                if(empty($participants)) {
-                    $depensesRepository->supprimer($depense->getId());
-                }
-                else {
-                    $depense->setParticipants($participants);
-                    $depensesRepository->mettreAJour($depense);
-                }
-            }
-        }
-        return self::redirection("afficherEvenement", ["codeEvenement" => $evenement->getCodeSecret()]);
     }
 }

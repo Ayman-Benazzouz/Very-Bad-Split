@@ -250,4 +250,46 @@ class EvenementService
         }
         return $evenement;
     }
+
+    public function quitterEvenement($idEvenement): void {
+        if(!isset($idEvenement)) {
+            throw new ServiceException("Identifiant de l'événement manquant");
+        }
+        $repository = new EvenementRepository();
+        $evenement = $repository->recuperer($idEvenement);
+        if(!isset($evenement)) {
+            throw new ServiceException("Evenement inexistant");
+        }
+
+        $utilisateurRepository = new UtilisateurRepository();
+        $utilisateur = $utilisateurRepository->recuperer(ConnexionUtilisateur::getLoginUtilisateurConnecte());
+
+        if($evenement->estProprietaire($utilisateur->getLogin())) {
+            throw new ServiceException("Vous ne pouvez pas quitter cet événement");
+        }
+        if(!$evenement->estMembre(ConnexionUtilisateur::getLoginUtilisateurConnecte())) {
+            throw new ServiceException("Vous n'appartenez pas à cet événement");
+        }
+
+        $membres = array_filter($evenement->getMembres(), function ($u) use ($utilisateur) {return $u->getLogin() !== $utilisateur->getLogin();});
+        $evenement->setMembres($membres);
+        $repository->mettreAJour($evenement);
+        $depensesRepository = new DepenseRepository();
+        $login = ConnexionUtilisateur::getLoginUtilisateurConnecte();
+        foreach ($evenement->getDepenses() as $depense) {
+            if($depense->estPayeur($login)) {
+                $depensesRepository->supprimer($depense->getId());
+            }
+            else if($depense->estParticipant($login)) {
+                $participants = array_filter($depense->getParticipants(), function ($u) use ($login) {return $u->getLogin() !== $login;});
+                if(empty($participants)) {
+                    $depensesRepository->supprimer($depense->getId());
+                }
+                else {
+                    $depense->setParticipants($participants);
+                    $depensesRepository->mettreAJour($depense);
+                }
+            }
+        }
+    }
 }

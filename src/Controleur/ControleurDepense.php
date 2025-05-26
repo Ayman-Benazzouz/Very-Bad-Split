@@ -105,7 +105,7 @@ class ControleurDepense extends ControleurGenerique
         return self::redirection("afficherEvenement", ["codeEvenement" => $evenement->getCodeSecret()]);
     }
 
-    #[Route(path: '/depenses/{idDepense}/maj', name:'afficherFormulaireMiseAJourDepense', methods:["GET"])]
+    #[Route(path: '/depenses/{idDepense}/miseAJour', name:'afficherFormulaireMiseAJourDepense', methods:["GET"])]
     public static function afficherFormulaireMiseAJourDepense($idDepense): Response {
         if(!ConnexionUtilisateur::estConnecte()) {
             return self::redirection("afficherFormulaireConnexion");
@@ -127,7 +127,7 @@ class ControleurDepense extends ControleurGenerique
         ]);
     }
 
-    #[Route(path: '/depenses/{idDepense}/maj', name:'mettreAJourDepense', methods:["POST"])]
+    #[Route(path: '/depenses/{idDepense}/miseAJour', name:'mettreAJourDepense', methods:["POST"])]
     public static function mettreAJourDepense($idDepense): Response {
         if (!ConnexionUtilisateur::estConnecte()) {
             return self::redirection("afficherFormulaireConnexion");

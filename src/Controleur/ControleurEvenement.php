@@ -35,7 +35,7 @@ class ControleurEvenement extends ControleurGenerique
     }
 
 
-    #[Route(path: '/mesevenements', name:'afficherListeMesEvenements', methods:["GET"])]
+    #[Route(path: '/mesEvenements', name:'afficherListeMesEvenements', methods:["GET"])]
     public static function afficherListeMesEvenements() : Response {
         if(!ConnexionUtilisateur::estConnecte()) {
             return self::redirection("afficherFormulaireConnexion");
@@ -73,7 +73,7 @@ class ControleurEvenement extends ControleurGenerique
         ]);
     }
 
-    #[Route(path: '/evenements/{idEvenement}/maj', name:'afficherFormulaireMiseAJourEvenement', methods:["GET"])]
+    #[Route(path: '/evenements/{idEvenement}/miseAJour', name:'afficherFormulaireMiseAJourEvenement', methods:["GET"])]
     public static function afficherFormulaireMiseAJourEvenement($idEvenement): Response {
         if(!ConnexionUtilisateur::estConnecte()) {
             return self::redirection("afficherFormulaireConnexion");
@@ -95,7 +95,7 @@ class ControleurEvenement extends ControleurGenerique
         ]);
     }
 
-    #[Route(path: '/evenements/{idEvenement}/maj', name:'mettreAJourEvenement', methods:["POST"])]
+    #[Route(path: '/evenements/{idEvenement}/miseAJour', name:'mettreAJourEvenement', methods:["POST"])]
     public static function mettreAJourEvenement($idEvenement): Response {
         if (!ConnexionUtilisateur::estConnecte()) {
             return self::redirection("afficherFormulaireConnexion");
@@ -131,7 +131,7 @@ class ControleurEvenement extends ControleurGenerique
         return self::redirection("afficherListeMesEvenements");
     }
 
-    #[Route(path: '/evenements/{idEvenement}/ajoutmembre', name:'afficherFormulaireAjoutMembre', methods:["GET"])]
+    #[Route(path: '/evenements/{idEvenement}/ajoutMembre', name:'afficherFormulaireAjoutMembre', methods:["GET"])]
     public static function afficherFormulaireAjoutMembre($idEvenement): Response {
         if(!ConnexionUtilisateur::estConnecte()) {
             return self::redirection("afficherFormulaireConnexion");
@@ -162,7 +162,7 @@ class ControleurEvenement extends ControleurGenerique
         ]);
     }
 
-    #[Route(path: '/evenements/{idEvenement}/ajoutmembre', name:'ajouterMembre', methods:["POST"])]
+    #[Route(path: '/evenements/{idEvenement}/ajoutMembre', name:'ajouterMembre', methods:["POST"])]
     public static function ajouterMembre($idEvenement): Response {
         if (!ConnexionUtilisateur::estConnecte()) {
             return self::redirection("afficherFormulaireConnexion");
@@ -261,7 +261,7 @@ class ControleurEvenement extends ControleurGenerique
         return self::redirection("afficherListeMesEvenements");
     }
 
-    #[Route(path: '/evenements/{idEvenement}/supprimermembre/{login}', name:'supprimerMembre', methods:["POST"])]
+    #[Route(path: '/evenements/{idEvenement}/supprimerMembre/{login}', name:'supprimerMembre', methods:["POST"])]
     public static function supprimerMembre($idEvenement, $login): Response {
         if(!ConnexionUtilisateur::estConnecte()) {
             return self::redirection("afficherFormulaireConnexion");

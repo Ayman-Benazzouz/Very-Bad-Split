@@ -12,7 +12,7 @@ use Symfony\Component\Routing\Attribute\Route;
 class ControleurUtilisateur extends ControleurGenerique
 {
 
-    #[Route(path: '/detail', name:'afficherDetail', methods:["GET"])]
+    #[Route(path: '/utilisateurs/detail', name:'afficherDetail', methods:["GET"])]
     public static function afficherDetail(): Response
     {
         if(!ConnexionUtilisateur::estConnecte()) {
@@ -26,7 +26,7 @@ class ControleurUtilisateur extends ControleurGenerique
         ]);
     }
 
-    #[Route(path: '/inscription', name:'afficherFormulaireCreation', methods:["GET"])]
+    #[Route(path: '/utilisateurs/inscription', name:'afficherFormulaireCreation', methods:["GET"])]
     public static function afficherFormulaireCreation(): Response
     {
         if(ConnexionUtilisateur::estConnecte()) {
@@ -38,7 +38,7 @@ class ControleurUtilisateur extends ControleurGenerique
         ]);
     }
 
-    #[Route(path: '/inscription', name:'creerDepuisFormulaire', methods:["POST"])]
+    #[Route(path: '/utilisateurs/inscription', name:'creerDepuisFormulaire', methods:["POST"])]
     public static function creerDepuisFormulaire(): Response
     {
         if(ConnexionUtilisateur::estConnecte()) {
@@ -63,7 +63,7 @@ class ControleurUtilisateur extends ControleurGenerique
         return self::redirection("afficherFormulaireConnexion");
     }
 
-    #[Route(path: '/maj', name:'afficherFormulaireMiseAJour', methods:["GET"])]
+    #[Route(path: '/utilisateurs/miseAJour', name:'afficherFormulaireMiseAJour', methods:["GET"])]
     public static function afficherFormulaireMiseAJour(): Response
     {
         if(!ConnexionUtilisateur::estConnecte()) {
@@ -78,7 +78,7 @@ class ControleurUtilisateur extends ControleurGenerique
         ]);
     }
 
-    #[Route(path: '/maj', name:'mettreAJour', methods:["POST"])]
+    #[Route(path: '/utilisateurs/miseAJour', name:'mettreAJour', methods:["POST"])]
     public static function mettreAJour(): Response
     {
         // $x = ConnexionUtilisateur::tel();
@@ -104,7 +104,7 @@ class ControleurUtilisateur extends ControleurGenerique
         return self::redirection("afficherDetail");
     }
 
-    #[Route(path: '/supprimer', name:'supprimer', methods:["POST"])]
+    #[Route(path: '/utilisateurs/supprimer', name:'supprimer', methods:["POST"])]
     public static function supprimer(): Response
     {
         if(!ConnexionUtilisateur::estConnecte()) {
@@ -124,7 +124,7 @@ class ControleurUtilisateur extends ControleurGenerique
         return self::redirection("accueil");
     }
 
-    #[Route(path: '/connexion', name:'afficherFormulaireConnexion', methods:["GET"])]
+    #[Route(path: '/utilisateurs/connexion', name:'afficherFormulaireConnexion', methods:["GET"])]
     public static function afficherFormulaireConnexion(): Response
     {
         if(ConnexionUtilisateur::estConnecte()) {
@@ -133,7 +133,7 @@ class ControleurUtilisateur extends ControleurGenerique
         return self::afficherTwig("utilisateur/formulaireConnexion.html.twig");
     }
 
-    #[Route(path: '/connexion', name:'connecter', methods:["POST"])]
+    #[Route(path: '/utilisateurs/connexion', name:'connecter', methods:["POST"])]
     public static function connecter(): Response
     {
         if(ConnexionUtilisateur::estConnecte()) {
@@ -155,7 +155,7 @@ class ControleurUtilisateur extends ControleurGenerique
         return self::redirection("afficherListeMesEvenements");
     }
 
-    #[Route(path: '/deconnexion', name:'deconnecter', methods:["GET"])]
+    #[Route(path: '/utilisateurs/deconnexion', name:'deconnecter', methods:["GET"])]
     public static function deconnecter(): Response
     {
         if (!ConnexionUtilisateur::estConnecte()) {
@@ -167,7 +167,7 @@ class ControleurUtilisateur extends ControleurGenerique
         return self::redirection("accueil");
     }
 
-    #[Route(path: '/recuperer', name:'afficherFormulaireRecuperationCompte', methods:["GET"])]
+    #[Route(path: '/utilisateurs/recuperer', name:'afficherFormulaireRecuperationCompte', methods:["GET"])]
     public static function afficherFormulaireRecuperationCompte(): Response {
         if(ConnexionUtilisateur::estConnecte()) {
             return self::redirection("afficherListeMesEvenements");
@@ -178,7 +178,7 @@ class ControleurUtilisateur extends ControleurGenerique
         ]);
     }
 
-    #[Route(path: '/recuperer', name:'recupererCompte', methods:["POST"])]
+    #[Route(path: '/utilisateurs/recuperer', name:'recupererCompte', methods:["POST"])]
     public static function recupererCompte(): Response {
         if(ConnexionUtilisateur::estConnecte()) {
             return self::redirection("afficherListeMesEvenements");

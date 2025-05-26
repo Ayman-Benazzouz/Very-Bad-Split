@@ -121,4 +121,23 @@ class DepenseService
         $depensesRepository->mettreAJour($depense);
         return $depense;
     }
+
+    public function supprimerDepense($idDepense): Depense {
+        $depensesRepository = new DepenseRepository();
+        $depense = $depensesRepository->recuperer($idDepense);
+        if(!isset($depense)) {
+            throw new ServiceException("Dépense inexistante");
+        }
+
+        $evenement = $depense->getEvenement();
+        if(!$evenement->estMembre(ConnexionUtilisateur::getLoginUtilisateurConnecte())) {
+            throw new ServiceException("Vous n'avez pas de droits d'éditions sur cet événement");
+        }
+
+        if($depensesRepository->compterNombreDepensesEvenement($evenement->getId()) == 1) {
+            throw new ServiceException("Vous ne pouvez pas supprimer cette dépense car cela entrainera la supression de l'événement");
+        }
+        $depensesRepository->supprimer($idDepense);
+        return $depense;
+    }
 }

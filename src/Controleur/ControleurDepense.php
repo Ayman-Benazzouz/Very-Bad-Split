@@ -114,24 +114,14 @@ class ControleurDepense extends ControleurGenerique
             return self::redirection("afficherFormulaireConnexion");
         }
 
-        $depensesRepository = new DepenseRepository();
-        $depense = $depensesRepository->recuperer($idDepense);
-        if(!$depense) {
-            MessageFlash::ajouter("danger", "Dépense inexistante");
+        try {
+            $depense = (new DepenseService())->supprimerDepense($idDepense);
+        } catch (ServiceException $e) {
+            MessageFlash::ajouter("error", $e->getMessage());
             return self::redirection("accueil");
         }
 
-        $evenement = $depense->getEvenement();
-        if(!$evenement->estMembre(ConnexionUtilisateur::getLoginUtilisateurConnecte())) {
-            MessageFlash::ajouter("danger", "Vous n'avez pas de droits d'éditions sur cet événement");
-            return self::redirection("afficherEvenement", ["codeEvenement" => $evenement->getCodeSecret()]);
-        }
-
-        if($depensesRepository->compterNombreDepensesEvenement($evenement->getId()) == 1) {
-            MessageFlash::ajouter("danger", "Vous ne pouvez pas supprimer cette dépense car cela entrainera la supression de l'événement");
-            return self::redirection("afficherEvenement", ["codeEvenement" => $evenement->getCodeSecret()]);
-        }
-        $depensesRepository->supprimer($idDepense);
-        return self::redirection("afficherEvenement", ["codeEvenement" => $evenement->getCodeSecret()]);
+        MessageFlash::ajouter("success", "La dépense a été supprimée avec succès");
+        return self::redirection("afficherEvenement", ["codeEvenement" => $depense->getEvenement()->getCodeSecret()]);
     }
 }

@@ -73,4 +73,52 @@ class DepenseService
         $depenseRepository->ajouter($depense);
         return $depense;
     }
+
+    public function mettreAJourDepense($idDepense, $titre, $montant, $payeur, $participants): Depense {
+        $depensesRepository = new DepenseRepository();
+        $depense = $depensesRepository->recuperer($idDepense);
+        if (!isset($depense)) {
+            throw new ServiceException("Dépense inexistante");
+        }
+
+        $evenement = $depense->getEvenement();
+        if (!$evenement->estMembre(ConnexionUtilisateur::getLoginUtilisateurConnecte())) {
+            throw new ServiceException("Vous n'avez pas de droits d'éditions sur cet événement");
+        }
+        if (!isset($titre, $montant, $payeur, $participants)) {
+            throw new ServiceException("Attributs manquants");
+        }
+        if (empty($participants)) {
+            throw new ServiceException("Il faut au moins un participant.");
+        }
+
+        $depense->setTitre($titre);
+        $depense->setMontant(floatval($montant));
+
+        $utilisateurRepository = new UtilisateurRepository();
+
+        $payeurUtilisateur = $utilisateurRepository->recuperer($payeur);
+        if (!isset($payeurUtilisateur)) {
+            throw new ServiceException("Le payeur n'existe pas");
+        }
+        if (!$evenement->estMembre($payeurUtilisateur->getLogin())) {
+            throw new ServiceException("Le payeur n'est pas membre de l'événement.");
+        }
+        $depense->setPayeur($payeurUtilisateur);
+
+        $nouveauParticipants = [];
+        foreach ($participants as $loginParticipant) {
+            $utilisateur = $utilisateurRepository->recuperer($loginParticipant);
+            if (!$utilisateur) {
+                throw new ServiceException("Un des membres affecté à la dépense n'existe pas");
+            }
+            if (!$evenement->estMembre($utilisateur->getLogin())) {
+                throw new ServiceException("Un des membres affecté à la dépense n'est pas membre de l'événement.");
+            }
+            $nouveauParticipants[] = $utilisateur;
+        }
+        $depense->setParticipants($nouveauParticipants);
+        $depensesRepository->mettreAJour($depense);
+        return $depense;
+    }
 }

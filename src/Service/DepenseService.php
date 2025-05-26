@@ -1,0 +1,67 @@
+<?php
+
+namespace App\VeryBadSplit\Service;
+
+use App\VeryBadSplit\Lib\ConnexionUtilisateur;
+use App\VeryBadSplit\Modele\DataObject\Depense;
+use App\VeryBadSplit\Modele\Repository\DepenseRepository;
+use App\VeryBadSplit\Modele\Repository\EvenementRepository;
+use App\VeryBadSplit\Modele\Repository\UtilisateurRepository;
+use App\VeryBadSplit\Service\Exception\ServiceException;
+use DateTime;
+
+class DepenseService
+{
+    public static function creerDepense($idEvenement, $titre, $montant, $payeur, $participants): Depense {
+        if(!isset($idEvenement)) {
+            throw new ServiceException("Identifiant d'événement manquant");
+        }
+        $evenementRepository = new EvenementRepository();
+        $evenement = $evenementRepository->recuperer($idEvenement);
+        if(!isset($evenement)) {
+            throw new ServiceException("Evenement inexistant");
+        }
+        if(!isset($titre, $montant, $payeur, $participants)) {
+            throw new ServiceException("Attributs manquants");
+        }
+        if(empty($participants)) {
+            throw new ServiceException("Il faut au moins un participant.");
+        }
+        if(!$evenement->estMembre(ConnexionUtilisateur::getLoginUtilisateurConnecte())) {
+            throw new ServiceException("Vous n'avez pas de droits d'éditions sur cet événement");
+        }
+        $nouveauParticipants = [];
+        $utilisateurRepository = new UtilisateurRepository();
+
+        $payeur = $utilisateurRepository->recuperer($payeur);
+        if(!isset($payeur)) {
+            throw new ServiceException("Le payeur n'existe pas");
+        }
+        if(!$evenement->estMembre($payeur->getLogin())) {
+            throw new ServiceException("Le payeur n'est pas membre de l'événement.");
+        }
+
+        foreach ($participants as $loginParticipant) {
+            $utilisateur = $utilisateurRepository->recuperer($loginParticipant);
+            if(!$utilisateur) {
+                throw new ServiceException("Un des membres affecté à la dépense n'existe pas");
+            }
+            if(!$evenement->estMembre($utilisateur->getLogin())) {
+                throw new ServiceException("Un des membres affecté à la dépense n'est pas membre de l'événement.");
+            }
+            $nouveauParticipants[] = $utilisateur;
+        }
+        $depenseRepository = new DepenseRepository();
+        $depense = new Depense(
+            id: $depenseRepository->getNextId(),
+            titre: $titre,
+            date: new DateTime(),
+            montant: floatval($montant),
+            payeur: $payeur,
+            evenement: $evenement,
+            participants: $nouveauParticipants
+        );
+        $depenseRepository->ajouter($depense);
+        return $depense;
+    }
+}

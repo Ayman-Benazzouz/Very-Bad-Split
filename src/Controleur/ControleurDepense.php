@@ -8,6 +8,9 @@ use App\VeryBadSplit\Modele\DataObject\Depense;
 use App\VeryBadSplit\Modele\Repository\DepenseRepository;
 use App\VeryBadSplit\Modele\Repository\EvenementRepository;
 use App\VeryBadSplit\Modele\Repository\UtilisateurRepository;
+use App\VeryBadSplit\Service\DepenseService;
+use App\VeryBadSplit\Service\EvenementService;
+use App\VeryBadSplit\Service\Exception\ServiceException;
 use DateTime;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -19,17 +22,16 @@ class ControleurDepense extends ControleurGenerique
         if(!ConnexionUtilisateur::estConnecte()) {
             return self::redirection("afficherFormulaireConnexion");
         }
-        if(!self::issetAndNotNull(["idEvenement"])) {
-            MessageFlash::ajouter("warning", "Identifiant d'événement manquant");
-            return self::redirection("afficherListeMesEvenements");
-        }
-        $evenementRepository = new EvenementRepository();
 
-        $evenement = $evenementRepository->recuperer($_REQUEST["idEvenement"]);
-        if(!$evenement) {
-            MessageFlash::ajouter("warning", "Evenement inexistant");
+        $idEvenement = $_REQUEST["idEvenement"];
+
+        try {
+            $evenement = (new EvenementService())->recupererEvenementParId($idEvenement, false);
+        } catch (ServiceException $e) {
+            MessageFlash::ajouter("error", $e->getMessage());
             return self::redirection("afficherListeMesEvenements");
         }
+
         if(!$evenement->estMembre(ConnexionUtilisateur::getLoginUtilisateurConnecte())) {
             MessageFlash::ajouter("danger", "Vous n'avez pas de droits d'éditions sur cet événement");
             return self::redirection("afficherEvenement", ["codeEvenement" => $evenement->getCodeSecret()]);
@@ -44,65 +46,21 @@ class ControleurDepense extends ControleurGenerique
         if(!ConnexionUtilisateur::estConnecte()) {
             return self::redirection("afficherFormulaireConnexion");
         }
-        if(!self::issetAndNotNull(["idEvenement"])) {
-            MessageFlash::ajouter("warning", "Identifiant d'événement manquant");
+
+        $idEvenement = $_REQUEST["idEvenement"] ?? null;
+        $titre = $_REQUEST["titre"] ?? null;
+        $montant = $_REQUEST["montant"] ?? null;
+        $payeur = $_REQUEST["payeur"] ?? null;
+        $participants = $_REQUEST["participants"] ?? null;
+
+        try {
+            $depense = (new DepenseService())->creerDepense($idEvenement, $titre, $montant, $payeur, $participants);
+        } catch (ServiceException $e) {
+            MessageFlash::ajouter("error", $e->getMessage());
             return self::redirection("accueil");
         }
-        $evenementRepository = new EvenementRepository();
-        $evenement = $evenementRepository->recuperer($_REQUEST["idEvenement"]);
-        if(!$evenement) {
-            MessageFlash::ajouter("warning", "Evenement inexistant");
-            return self::redirection("accueil");
-        }
-        if(!self::issetAndNotNull(["titre", "montant", "payeur", "participants"])) {
-            MessageFlash::ajouter("danger", "Attributs manquants");
-            return self::redirection("afficherFormulaireCreationDepense", ["idEvenement" => $_REQUEST["idEvenement"]]);
-        }
-        if(empty($_REQUEST["participants"])) {
-            MessageFlash::ajouter("danger", "Il faut au moins un participant.");
-            return self::redirection("afficherFormulaireCreationDepense", ["idEvenement" => $_REQUEST["idEvenement"]]);
-        }
-        if(!$evenement->estMembre(ConnexionUtilisateur::getLoginUtilisateurConnecte())) {
-            MessageFlash::ajouter("danger", "Vous n'avez pas de droits d'éditions sur cet événement");
-            return self::redirection("afficherEvenement", ["codeEvenement" => $evenement->getCodeSecret()]);
-        }
-        $participants = [];
-        $utilisateurRepository = new UtilisateurRepository();
 
-        $payeur = $utilisateurRepository->recuperer($_REQUEST["payeur"]);
-        if(!$payeur) {
-            MessageFlash::ajouter("danger", "Le payeur n'existe pas");
-            return self::redirection("afficherFormulaireCreationDepense", ["idEvenement" => $_REQUEST["idEvenement"]]);
-        }
-        if(!$evenement->estMembre($payeur->getLogin())) {
-            MessageFlash::ajouter("danger", "Le payeur n'est pas membre de l'événement.");
-            return self::redirection("afficherFormulaireCreationDepense", ["idEvenement" => $_REQUEST["idEvenement"]]);
-        }
-
-        foreach ($_REQUEST["participants"] as $loginParticipant) {
-            $utilisateur = $utilisateurRepository->recuperer($loginParticipant);
-            if(!$utilisateur) {
-                MessageFlash::ajouter("danger", "Un des membres affecté à la dépense n'existe pas");
-                return self::redirection("afficherFormulaireCreationDepense", ["idEvenement" => $_REQUEST["idEvenement"]]);
-            }
-            if(!$evenement->estMembre($utilisateur->getLogin())) {
-                MessageFlash::ajouter("danger", "Un des membres affecté à la dépense n'est pas membre de l'événement.");
-                return self::redirection("afficherFormulaireCreationDepense", ["idEvenement" => $_REQUEST["idEvenement"]]);
-            }
-            $participants[] = $utilisateur;
-        }
-        $depenseRepository = new DepenseRepository();
-        $depense = new Depense(
-            id: $depenseRepository->getNextId(),
-            titre: $_REQUEST["titre"],
-            date: new DateTime(),
-            montant: floatval($_REQUEST["montant"]),
-            payeur: $payeur,
-            evenement: $evenement,
-            participants: $participants
-        );
-        $depenseRepository->ajouter($depense);
-        return self::redirection("afficherEvenement", ["codeEvenement" => $evenement->getCodeSecret()]);
+        return self::redirection("afficherEvenement", ["codeEvenement" => $depense->getEvenement()->getCodeSecret()]);
     }
 
     #[Route(path: '/depenses/{idDepense}/miseAJour', name:'afficherFormulaireMiseAJourDepense', methods:["GET"])]

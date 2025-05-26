@@ -145,4 +145,28 @@ class EvenementService
 
         $repository->supprimer($idEvenement);
     }
+
+    public function recupererDonneesAjoutMembre($idEvenement): array {
+        $repository = new EvenementRepository();
+        $evenement = $repository->recuperer($idEvenement);
+        if(!isset($evenement)) {
+            throw new ServiceException("Evenement inexistant");
+        }
+        if(!$evenement->estProprietaire(ConnexionUtilisateur::getLoginUtilisateurConnecte())) {
+            throw new ServiceException("Vous n'êtes pas propriétaire de cet événement");
+        }
+
+        $utilisateurRepository = new UtilisateurRepository();
+        $utilisateurs = $utilisateurRepository->recupererUtilisateursOrdonnesPrenomNom();
+        $filtredUtilisateurs = array_filter($utilisateurs, function ($u) use ($evenement) {return !$evenement->estMembre($u->getLogin());});
+
+        if(empty($filtredUtilisateurs)) {
+            throw new ServiceException("Il n'est pas possible d'ajouter plus de membre à cet événement.");
+        }
+
+        return [
+            "evenement" => $evenement,
+            "utilisateurs" => $filtredUtilisateurs
+        ];
+    }
 }

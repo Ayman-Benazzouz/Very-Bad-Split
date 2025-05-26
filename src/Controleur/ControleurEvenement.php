@@ -136,29 +136,17 @@ class ControleurEvenement extends ControleurGenerique
         if(!ConnexionUtilisateur::estConnecte()) {
             return self::redirection("afficherFormulaireConnexion");
         }
-        $repository = new EvenementRepository();
-        $evenement = $repository->recuperer($idEvenement);
-        if(!$evenement) {
-            MessageFlash::ajouter("danger", "Evenement inexistant");
+
+        try {
+            $donnees = (new EvenementService())->recupererDonneesAjoutMembre($idEvenement);
+        } catch (ServiceException $e) {
+            MessageFlash::ajouter("error", $e->getMessage());
             return self::redirection("accueil");
-        }
-        if(!$evenement->estProprietaire(ConnexionUtilisateur::getLoginUtilisateurConnecte())) {
-            MessageFlash::ajouter("danger", "Vous n'êtes pas propriétaire de cet événement");
-            return self::redirection("afficherEvenement", ["codeEvenement" => $evenement->getCodeSecret()]);
-        }
-
-        $utilisateurRepository = new UtilisateurRepository();
-        $utilisateurs = $utilisateurRepository->recupererUtilisateursOrdonnesPrenomNom();
-        $filtredUtilisateurs = array_filter($utilisateurs, function ($u) use ($evenement) {return !$evenement->estMembre($u->getLogin());});
-
-        if(empty($filtredUtilisateurs)) {
-            MessageFlash::ajouter("warning", "Il n'est pas possible d'ajouter plus de membre à cet événement.");
-            return self::redirection("afficherEvenement", ["codeEvenement" => $evenement->getCodeSecret()]);
         }
 
         return self::afficherTwig('evenement/formulaireAjoutMembreEvenement.html.twig', [
-            "evenement" => $evenement,
-            "utilisateurs" => $filtredUtilisateurs
+            "evenement" => $donnees["evenement"],
+            "utilisateurs" => $donnees["utilisateurs"]
         ]);
     }
 

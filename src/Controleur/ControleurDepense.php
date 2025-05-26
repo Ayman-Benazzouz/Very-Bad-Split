@@ -69,12 +69,13 @@ class ControleurDepense extends ControleurGenerique
             return self::redirection("afficherFormulaireConnexion");
         }
 
-        $depensesRepository = new DepenseRepository();
-        $depense = $depensesRepository->recuperer($idDepense);
-        if(!$depense) {
-            MessageFlash::ajouter("warning", "Dépense inexistante");
+        try {
+            $depense = (new DepenseService())->recupererDepenseParId($idDepense, false);
+        } catch (ServiceException $e) {
+            MessageFlash::ajouter("error", $e->getMessage());
             return self::redirection("accueil");
         }
+
         $evenement = $depense->getEvenement();
         if(!$evenement->estMembre(ConnexionUtilisateur::getLoginUtilisateurConnecte())) {
             MessageFlash::ajouter("danger", "Vous n'avez pas de droits d'éditions sur cet événement");

@@ -9,10 +9,19 @@ use App\VeryBadSplit\Modele\Repository\EvenementRepository;
 use App\VeryBadSplit\Modele\Repository\UtilisateurRepository;
 use App\VeryBadSplit\Service\Exception\ServiceException;
 use DateTime;
+use Symfony\Component\HttpFoundation\Response;
 
 class DepenseService
 {
-    public static function creerDepense($idEvenement, $titre, $montant, $payeur, $participants): Depense {
+    public function recupererDepenseParId($idDepense, $autoriserNull = true) : ?Depense {
+        $depense = (new DepenseRepository())->recuperer($idDepense);
+        if(!$autoriserNull && $depense == null) {
+            throw new ServiceException("La dépense n’existe pas !", Response::HTTP_NOT_FOUND);
+        }
+        return $depense;
+    }
+
+    public function creerDepense($idEvenement, $titre, $montant, $payeur, $participants): Depense {
         if(!isset($idEvenement)) {
             throw new ServiceException("Identifiant d'événement manquant");
         }

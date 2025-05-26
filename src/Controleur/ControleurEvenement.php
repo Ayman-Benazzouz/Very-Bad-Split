@@ -168,33 +168,14 @@ class ControleurEvenement extends ControleurGenerique
 
         if (!$evenement) {
             MessageFlash::ajouter("danger", "Événement inexistant");
+        try {
+            $evenement = (new EvenementService())->ajouterMembre($idEvenement, $login);
+        } catch (ServiceException $e) {
+            MessageFlash::ajouter("error", $e->getMessage());
             return self::redirection("accueil");
         }
 
-        if (!$evenement->estProprietaire(ConnexionUtilisateur::getLoginUtilisateurConnecte())) {
-            MessageFlash::ajouter("danger", "Vous n'êtes pas propriétaire de cet événement");
-            return self::redirection("afficherEvenement", ["codeEvenement" => $evenement->getCodeSecret()]);
-        }
-
-        $utilisateurRepository = new UtilisateurRepository();
-        $utilisateur = $utilisateurRepository->recuperer($login);
-
-        if (!$utilisateur) {
-            MessageFlash::ajouter("danger", "Utilisateur inexistant");
-            return self::redirection("afficherEvenement", ["codeEvenement" => $evenement->getCodeSecret()]);
-        }
-
-        if ($evenement->estMembre($utilisateur->getLogin())) {
-            MessageFlash::ajouter("warning", "Cet utilisateur est déjà membre de l'événement");
-            return self::redirection("afficherEvenement", ["codeEvenement" => $evenement->getCodeSecret()]);
-        }
-
-        $membres = $evenement->getMembres();
-        $membres[] = $utilisateur;
-        $evenement->setMembres($membres);
-        $repository->mettreAJour($evenement);
-
-        MessageFlash::ajouter("success", "Utilisateur ajouté avec succès");
+        MessageFlash::ajouter("success", "Le membre a bien été ajouté");
         return self::redirection("afficherEvenement", ["codeEvenement" => $evenement->getCodeSecret()]);
     }
 

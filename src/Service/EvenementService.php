@@ -203,4 +203,51 @@ class EvenementService
         $repository->mettreAJour($evenement);
         return $evenement;
     }
+
+    public function supprimerMembre($idEvenement, $login): Evenement {
+        $repository = new EvenementRepository();
+        $evenement = $repository->recuperer($idEvenement);
+        if(!isset($evenement)) {
+            throw new ServiceException("Evenement inexistant");
+        }
+
+        if(!$evenement->estProprietaire(ConnexionUtilisateur::getLoginUtilisateurConnecte())) {
+            throw new ServiceException("Vous n'êtes pas propriétaire de cet événement");
+        }
+
+        $utilisateurRepository = new UtilisateurRepository();
+        $utilisateur = $utilisateurRepository->recuperer($login);
+
+        if(!isset($utilisateur)) {
+            throw new ServiceException("Utlisateur inexistant");
+        }
+        if($evenement->estProprietaire($utilisateur->getLogin())) {
+            throw new ServiceException("Vous ne pouvez pas vous supprimer de cet événement.");
+        }
+        if(!$evenement->estMembre($utilisateur->getLogin())) {
+            throw new ServiceException("Cet utilisateur n'est pas membre de cet événemment.");
+        }
+
+        $membres = array_filter($evenement->getMembres(), function ($u) use ($utilisateur) {return $u->getLogin() !== $utilisateur->getLogin();});
+        $evenement->setMembres($membres);
+        $repository->mettreAJour($evenement);
+
+        $depensesRepository = new DepenseRepository();
+        foreach ($evenement->getDepenses() as $depense) {
+            if($depense->estPayeur($utilisateur->getLogin())) {
+                $depensesRepository->supprimer($depense->getId());
+            }
+            else if($depense->estParticipant($utilisateur->getLogin())) {
+                $participants = array_filter($depense->getParticipants(), function ($u) use ($utilisateur) {return $u->getLogin() !== $utilisateur->getLogin();});
+                if(empty($participants)) {
+                    $depensesRepository->supprimer($depense->getId());
+                }
+                else {
+                    $depense->setParticipants($participants);
+                    $depensesRepository->mettreAJour($depense);
+                }
+            }
+        }
+        return $evenement;
+    }
 }

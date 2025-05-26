@@ -4,10 +4,6 @@ namespace App\VeryBadSplit\Controleur;
 
 use App\VeryBadSplit\Lib\ConnexionUtilisateur;
 use App\VeryBadSplit\Lib\MessageFlash;
-use App\VeryBadSplit\Modele\DataObject\Evenement;
-use App\VeryBadSplit\Modele\Repository\DepenseRepository;
-use App\VeryBadSplit\Modele\Repository\EvenementRepository;
-use App\VeryBadSplit\Modele\Repository\UtilisateurRepository;
 use App\VeryBadSplit\Service\EvenementService;
 use App\VeryBadSplit\Service\Exception\ServiceException;
 use Symfony\Component\HttpFoundation\Response;
@@ -158,16 +154,6 @@ class ControleurEvenement extends ControleurGenerique
 
         $login = $_POST['login'] ?? null;
 
-        if (!$login) {
-            MessageFlash::ajouter("danger", "Utilisateur manquant");
-            return self::redirection("afficherEvenement", ["codeEvenement" => $idEvenement]);
-        }
-
-        $repository = new EvenementRepository();
-        $evenement = $repository->recuperer($idEvenement);
-
-        if (!$evenement) {
-            MessageFlash::ajouter("danger", "Événement inexistant");
         try {
             $evenement = (new EvenementService())->ajouterMembre($idEvenement, $login);
         } catch (ServiceException $e) {
@@ -181,6 +167,23 @@ class ControleurEvenement extends ControleurGenerique
 
     #[Route(path: '/evenements/{idEvenement}/quitter', name:'quitterEvenement', methods:["POST"])]
     public static function quitterEvenement(): Response {
+    #[Route(path: '/evenements/{idEvenement}/supprimerMembre/{login}', name:'supprimerMembre', methods:["POST"])]
+    public static function supprimerMembre($idEvenement, $login): Response {
+        if(!ConnexionUtilisateur::estConnecte()) {
+            return self::redirection("afficherFormulaireConnexion");
+        }
+
+        try {
+            $evenement = (new EvenementService())->supprimerMembre($idEvenement, $login);
+        } catch (ServiceException $e) {
+            MessageFlash::ajouter("error", $e->getMessage());
+            return self::redirection("accueil");
+        }
+
+        MessageFlash::ajouter("success", "Le membre a bien été supprimé");
+        return self::redirection("afficherEvenement", ["codeEvenement" => $evenement->getCodeSecret()]);
+    }
+
         if(!ConnexionUtilisateur::estConnecte()) {
             return self::redirection("afficherFormulaireConnexion");
         }

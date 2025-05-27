@@ -33,7 +33,7 @@ class UtilisateurService
 
     public function creerUtilisateur($login, $prenom, $nom, $mdp, $mdp2, $email) : void {
         if (!isset($login, $prenom, $nom, $mdp, $mdp2, $email)) {
-            throw new ServiceException("Login, nom, prenom, email ou mot de passe manquant.");
+            throw new ServiceException("Login, prenom, nom, email ou mot de passe manquant.");
         }
         if ($mdp !== $mdp2) {
             throw new ServiceException("Mots de passe distincts.");
@@ -98,7 +98,7 @@ class UtilisateurService
         if(!$utilisateur) {
             throw new ServiceException("L'utilisateur n'existe pas");
         }
-        if (!filter_var($_REQUEST["email"], FILTER_VALIDATE_EMAIL)) {
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
             throw new ServiceException("Email non valide");
         }
         if($mdp !== $mdp2) {

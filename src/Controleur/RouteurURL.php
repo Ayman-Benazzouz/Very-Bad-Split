@@ -2,17 +2,9 @@
 
 namespace App\VeryBadSplit\Controleur;
 
-use App\VeryBadSplit\Configuration\ConfigurationBDD;
 use App\VeryBadSplit\Lib\ConnexionUtilisateur;
 use App\VeryBadSplit\Lib\Conteneur;
 use App\VeryBadSplit\Lib\MessageFlash;
-use App\VeryBadSplit\Modele\Repository\ConnexionBaseDeDonnees;
-use App\VeryBadSplit\Modele\Repository\DepenseRepository;
-use App\VeryBadSplit\Modele\Repository\EvenementRepository;
-use App\VeryBadSplit\Modele\Repository\UtilisateurRepository;
-use App\VeryBadSplit\Service\DepenseService;
-use App\VeryBadSplit\Service\EvenementService;
-use App\VeryBadSplit\Service\UtilisateurService;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\UrlHelper;
@@ -23,11 +15,10 @@ use Symfony\Component\Routing\Generator\UrlGenerator;
 use Symfony\Component\Routing\RequestContext;
 use Symfony\Component\Routing\Matcher\UrlMatcher;
 use Symfony\Component\HttpKernel\Controller\ArgumentResolver;
-use Symfony\Component\HttpKernel\Controller\ControllerResolver;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\Routing\Loader\AttributeDirectoryLoader;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
-use Symfony\Component\DependencyInjection\Reference;
+use Symfony\Component\DependencyInjection\Loader\YamlFileLoader;
 use App\VeryBadSplit\Lib\AttributeRouteControllerLoader;
 use Twig\Environment;
 use Twig\Loader\FilesystemLoader;
@@ -38,37 +29,10 @@ class RouteurURL
     public static function traiterRequete() {
         $conteneur = new ContainerBuilder();
 
-        $conteneur->register(ConfigurationBDD::class, ConfigurationBDD::class);
-
-        $connexionBaseReference = $conteneur->register(ConnexionBaseDeDonnees::class, ConnexionBaseDeDonnees::class);
-        $connexionBaseReference->setArguments([new Reference(ConfigurationBDD::class)]);
-
-        $utilisateurRepositoryReference = $conteneur->register(UtilisateurRepository::class, UtilisateurRepository::class);
-        $utilisateurRepositoryReference->setArguments([new Reference(ConnexionBaseDeDonnees::class)]);
-
-        $evenementRepositoryReference = $conteneur->register(EvenementRepository::class, EvenementRepository::class);
-        $evenementRepositoryReference->setArguments([new Reference(ConnexionBaseDeDonnees::class)]);
-
-        $depenseRepositoryReference = $conteneur->register(DepenseRepository::class, DepenseRepository::class);
-        $depenseRepositoryReference->setArguments([new Reference(ConnexionBaseDeDonnees::class)]);
-
-        $utilisateurServiceReference = $conteneur->register(UtilisateurService::class, UtilisateurService::class);
-        $utilisateurServiceReference->setArguments([new Reference(DepenseRepository::class), new Reference(EvenementRepository::class), new Reference(UtilisateurRepository::class)]);
-
-        $evenementServiceReference = $conteneur->register(EvenementService::class, EvenementService::class);
-        $evenementServiceReference->setArguments([new Reference(DepenseRepository::class), new Reference(EvenementRepository::class), new Reference(UtilisateurRepository::class)]);
-
-        $depenseServiceReference = $conteneur->register(DepenseService::class, DepenseService::class);
-        $depenseServiceReference->setArguments([new Reference(DepenseRepository::class), new Reference(EvenementRepository::class), new Reference(UtilisateurRepository::class)]);
-
-        $utilisateurControleurReference = $conteneur->register(ControleurUtilisateur::class, ControleurUtilisateur::class);
-        $utilisateurControleurReference->setArguments([new Reference(UtilisateurService::class)]);
-
-        $evenementControleurReference = $conteneur->register(ControleurEvenement::class, ControleurEvenement::class);
-        $evenementControleurReference->setArguments([new Reference(EvenementService::class)]);
-
-        $depenseControleurReference = $conteneur->register(ControleurDepense::class, ControleurDepense::class);
-        $depenseControleurReference->setArguments([new Reference(DepenseService::class)]);
+        //On indique au FileLocator de chercher à partir du dossier de configuration
+        $loader = new YamlFileLoader($conteneur, new FileLocator(__DIR__."/../Configuration"));
+        //On remplit le conteneur avec les données fournies dans le fichier de configuration
+        $loader->load("conteneur.yml");
 
         $requete = Request::createFromGlobals();
 

@@ -4,7 +4,7 @@ namespace App\VeryBadSplit\Configuration;
 
 use PDO;
 
-class ConfigurationBaseDeDonnees
+class ConfigurationBDD implements ConfigurationBDDInterface
 {
 
     private static string $login = "A complèter";
@@ -24,15 +24,15 @@ class ConfigurationBaseDeDonnees
     private static string  $port = '3316';
 
     public static function getLogin() : string {
-        return ConfigurationBaseDeDonnees::$login;
+        return ConfigurationBDD::$login;
     }
 
     public static function getMotDePasse() : string {
-        return ConfigurationBaseDeDonnees::$motDePasse;
+        return ConfigurationBDD::$motDePasse;
     }
 
     public static function getDSN() : string{
-        return "mysql:host=" . ConfigurationBaseDeDonnees::$hostname . ";port=" . ConfigurationBaseDeDonnees::$port . ";dbname=" . ConfigurationBaseDeDonnees::$nomBDD;
+        return "mysql:host=" . ConfigurationBDD::$hostname . ";port=" . ConfigurationBDD::$port . ";dbname=" . ConfigurationBDD::$nomBDD;
     }
 
     public static function getOptions() : array {

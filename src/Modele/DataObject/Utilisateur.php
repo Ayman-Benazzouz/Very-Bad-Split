@@ -12,7 +12,6 @@ class Utilisateur implements JsonSerializable
         private ?string $prenom = null,
         private ?string $email = null,
         private ?string $mdpHache = null,
-        private ?string $mdp = null
     )
     {
     }
@@ -60,16 +59,6 @@ class Utilisateur implements JsonSerializable
     public function setMdpHache(?string $mdpHache): void
     {
         $this->mdpHache = $mdpHache;
-    }
-
-    public function getMdp(): ?string
-    {
-        return $this->mdp;
-    }
-
-    public function setMdp(?string $mdp): void
-    {
-        $this->mdp = $mdp;
     }
 
     public static function construireUtilisateursDepuisListe(?array $liste): array

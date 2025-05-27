@@ -5,23 +5,26 @@ namespace App\VeryBadSplit\Controleur;
 use App\VeryBadSplit\Lib\ConnexionUtilisateur;
 use App\VeryBadSplit\Lib\MessageFlash;
 use App\VeryBadSplit\Service\EvenementService;
+use App\VeryBadSplit\Service\EvenementServiceInterface;
 use App\VeryBadSplit\Service\Exception\ServiceException;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
 class ControleurEvenement extends ControleurGenerique
 {
+    public function __construct(private EvenementServiceInterface $evenementService) {}
+
     #[Route(path: '/evenement/{codeEvenement}', name:'afficherEvenement', methods:["GET"])]
-    public static function afficherEvenement($codeEvenement): Response
+    public function afficherEvenement($codeEvenement): Response
     {
         try {
-            $donnees = (new EvenementService())->recupererDonneesEvenement($codeEvenement);
+            $donnees = $this->evenementService->recupererDonneesEvenement($codeEvenement);
         } catch (ServiceException $e) {
             MessageFlash::ajouter("error", $e->getMessage());
-            return self::redirection("accueil");
+            return $this->redirection("accueil");
         }
 
-        return self::afficherTwig('evenement/evenement.html.twig', [
+        return $this->afficherTwig('evenement/evenement.html.twig', [
             "evenement" => $donnees["evenement"],
             "coutTotal" => $donnees["coutTotal"],
             "dettes" => $donnees["dettes"],
@@ -32,170 +35,170 @@ class ControleurEvenement extends ControleurGenerique
 
 
     #[Route(path: '/mesEvenements', name:'afficherListeMesEvenements', methods:["GET"])]
-    public static function afficherListeMesEvenements() : Response {
+    public function afficherListeMesEvenements() : Response {
         if(!ConnexionUtilisateur::estConnecte()) {
-            return self::redirection("afficherFormulaireConnexion");
+            return $this->redirection("afficherFormulaireConnexion");
         }
         $login = ConnexionUtilisateur::getLoginUtilisateurConnecte();
-        $evenements = (new EvenementService())->recupererEvenementParLogin($login);
-        return self::afficherTwig('evenement/listeEvenementsUtilisateur.html.twig', [
+        $evenements = $this->evenementService->recupererEvenementParLogin($login);
+        return $this->afficherTwig('evenement/listeEvenementsUtilisateur.html.twig', [
             "evenements" => $evenements
         ]);
     }
 
     #[Route(path: '/evenements/creer', name:'afficherFormulaireCreationEvenement', methods:["GET"])]
-    public static function afficherFormulaireCreationEvenement(): Response {
+    public function afficherFormulaireCreationEvenement(): Response {
         if(!ConnexionUtilisateur::estConnecte()) {
-            return self::redirection("afficherFormulaireConnexion");
+            return $this->redirection("afficherFormulaireConnexion");
         }
-        return self::afficherTwig('evenement/formulaireCreationEvenement.html.twig');
+        return $this->afficherTwig('evenement/formulaireCreationEvenement.html.twig');
     }
 
     #[Route(path: '/evenements/creer', name:'creerEvenement', methods:["POST"])]
-    public static function creerEvenement(): Response {
+    public function creerEvenement(): Response {
         $nomEvenement = $_REQUEST["nomEvenement"];
         $login = ConnexionUtilisateur::getLoginUtilisateurConnecte();
 
         try {
-            $depense = (new EvenementService())->creerEvenement($nomEvenement, $login);
+            $depense = $this->evenementService->creerEvenement($nomEvenement, $login);
         } catch (ServiceException $e) {
             MessageFlash::ajouter("error", $e->getMessage());
-            return self::redirection("afficherFormulaireCreationEvenement");
+            return $this->redirection("afficherFormulaireCreationEvenement");
         }
 
         MessageFlash::ajouter("success", "L'événement a bien été crée !");
-        return self::redirection("afficherEvenement", [
+        return $this->redirection("afficherEvenement", [
             "codeEvenement" => $depense->getEvenement()->getCodeSecret()
         ]);
     }
 
     #[Route(path: '/evenements/{idEvenement}/miseAJour', name:'afficherFormulaireMiseAJourEvenement', methods:["GET"])]
-    public static function afficherFormulaireMiseAJourEvenement($idEvenement): Response {
+    public function afficherFormulaireMiseAJourEvenement($idEvenement): Response {
         if(!ConnexionUtilisateur::estConnecte()) {
-            return self::redirection("afficherFormulaireConnexion");
+            return $this->redirection("afficherFormulaireConnexion");
         }
 
         try {
-            $evenement = (new EvenementService())->recupererEvenementParId($idEvenement);
+            $evenement = $this->evenementService->recupererEvenementParId($idEvenement);
         } catch (ServiceException $e) {
             MessageFlash::ajouter("error", $e->getMessage());
-            return self::redirection("accueil");
+            return $this->redirection("accueil");
         }
 
         if(!$evenement->estMembre(ConnexionUtilisateur::getLoginUtilisateurConnecte())) {
             MessageFlash::ajouter("danger", "Vous n'avez pas de droits d'éditions sur cet evenement.");
-            return self::redirection("accueil");
+            return $this->redirection("accueil");
         }
-        return self::afficherTwig('evenement/formulaireMiseAJourEvenement.html.twig', [
+        return $this->afficherTwig('evenement/formulaireMiseAJourEvenement.html.twig', [
             "evenement" => $evenement
         ]);
     }
 
     #[Route(path: '/evenements/{idEvenement}/miseAJour', name:'mettreAJourEvenement', methods:["POST"])]
-    public static function mettreAJourEvenement($idEvenement): Response {
+    public function mettreAJourEvenement($idEvenement): Response {
         if (!ConnexionUtilisateur::estConnecte()) {
-            return self::redirection("afficherFormulaireConnexion");
+            return $this->redirection("afficherFormulaireConnexion");
         }
 
         $nomEvenement = $_POST['nomEvenement'] ?? null;
 
         try {
-            $codeSecret = (new EvenementService())->mettreAJourEvenement($idEvenement, $nomEvenement);
+            $codeSecret = $this->evenementService->mettreAJourEvenement($idEvenement, $nomEvenement);
         } catch (ServiceException $e) {
             MessageFlash::ajouter("error", $e->getMessage());
-            return self::redirection("accueil");
+            return $this->redirection("accueil");
         }
 
         MessageFlash::ajouter("success", "L'événement a été mis à jour avec succès");
-        return self::redirection("afficherEvenement", ["codeEvenement" => $codeSecret]);
+        return $this->redirection("afficherEvenement", ["codeEvenement" => $codeSecret]);
     }
 
     #[Route(path: '/evenements/{idEvenement}/supprimer', name:'supprimerEvenement', methods:["POST"])]
-    public static function supprimerEvenement($idEvenement): Response {
+    public function supprimerEvenement($idEvenement): Response {
         if(!ConnexionUtilisateur::estConnecte()) {
-            return self::redirection("afficherFormulaireConnexion");
+            return $this->redirection("afficherFormulaireConnexion");
         }
 
         try {
-            (new EvenementService())->supprimerEvenement($idEvenement);
+            $this->evenementService->supprimerEvenement($idEvenement);
         } catch (ServiceException $e) {
             MessageFlash::ajouter("error", $e->getMessage());
-            return self::redirection("accueil");
+            return $this->redirection("accueil");
         }
 
         MessageFlash::ajouter("success", "Evenement supprimé");
-        return self::redirection("afficherListeMesEvenements");
+        return $this->redirection("afficherListeMesEvenements");
     }
 
     #[Route(path: '/evenements/{idEvenement}/ajoutMembre', name:'afficherFormulaireAjoutMembre', methods:["GET"])]
-    public static function afficherFormulaireAjoutMembre($idEvenement): Response {
+    public function afficherFormulaireAjoutMembre($idEvenement): Response {
         if(!ConnexionUtilisateur::estConnecte()) {
-            return self::redirection("afficherFormulaireConnexion");
+            return $this->redirection("afficherFormulaireConnexion");
         }
 
         try {
-            $donnees = (new EvenementService())->recupererDonneesAjoutMembre($idEvenement);
+            $donnees = $this->evenementService->recupererDonneesAjoutMembre($idEvenement);
         } catch (ServiceException $e) {
             MessageFlash::ajouter("error", $e->getMessage());
-            return self::redirection("accueil");
+            return $this->redirection("accueil");
         }
 
-        return self::afficherTwig('evenement/formulaireAjoutMembreEvenement.html.twig', [
+        return $this->afficherTwig('evenement/formulaireAjoutMembreEvenement.html.twig', [
             "evenement" => $donnees["evenement"],
             "utilisateurs" => $donnees["utilisateurs"]
         ]);
     }
 
     #[Route(path: '/evenements/{idEvenement}/ajoutMembre', name:'ajouterMembre', methods:["POST"])]
-    public static function ajouterMembre($idEvenement): Response {
+    public function ajouterMembre($idEvenement): Response {
         if (!ConnexionUtilisateur::estConnecte()) {
-            return self::redirection("afficherFormulaireConnexion");
+            return $this->redirection("afficherFormulaireConnexion");
         }
 
         $login = $_POST['login'] ?? null;
 
         try {
-            $evenement = (new EvenementService())->ajouterMembre($idEvenement, $login);
+            $evenement = $this->evenementService->ajouterMembre($idEvenement, $login);
         } catch (ServiceException $e) {
             MessageFlash::ajouter("error", $e->getMessage());
-            return self::redirection("accueil");
+            return $this->redirection("accueil");
         }
 
         MessageFlash::ajouter("success", "Le membre a bien été ajouté");
-        return self::redirection("afficherEvenement", ["codeEvenement" => $evenement->getCodeSecret()]);
+        return $this->redirection("afficherEvenement", ["codeEvenement" => $evenement->getCodeSecret()]);
     }
 
     #[Route(path: '/evenements/{idEvenement}/supprimerMembre/{login}', name:'supprimerMembre', methods:["POST"])]
-    public static function supprimerMembre($idEvenement, $login): Response {
+    public function supprimerMembre($idEvenement, $login): Response {
         if(!ConnexionUtilisateur::estConnecte()) {
-            return self::redirection("afficherFormulaireConnexion");
+            return $this->redirection("afficherFormulaireConnexion");
         }
 
         try {
-            $evenement = (new EvenementService())->supprimerMembre($idEvenement, $login);
+            $evenement = $this->evenementService->supprimerMembre($idEvenement, $login);
         } catch (ServiceException $e) {
             MessageFlash::ajouter("error", $e->getMessage());
-            return self::redirection("accueil");
+            return $this->redirection("accueil");
         }
 
         MessageFlash::ajouter("success", "Le membre a bien été supprimé");
-        return self::redirection("afficherEvenement", ["codeEvenement" => $evenement->getCodeSecret()]);
+        return $this->redirection("afficherEvenement", ["codeEvenement" => $evenement->getCodeSecret()]);
     }
 
     #[Route(path: '/evenements/{idEvenement}/quitter', name:'quitterEvenement', methods:["GET"])]
-    public static function quitterEvenement($idEvenement): Response {
+    public function quitterEvenement($idEvenement): Response {
         if(!ConnexionUtilisateur::estConnecte()) {
-            return self::redirection("afficherFormulaireConnexion");
+            return $this->redirection("afficherFormulaireConnexion");
         }
 
         try {
-            (new EvenementService())->quitterEvenement($idEvenement);
+            $this->evenementService->quitterEvenement($idEvenement);
         } catch (ServiceException $e) {
             MessageFlash::ajouter("error", $e->getMessage());
-            return self::redirection("accueil");
+            return $this->redirection("accueil");
         }
 
         MessageFlash::ajouter("success", "Vous avez quitté l'événement");
-        return self::redirection("afficherListeMesEvenements");
+        return $this->redirection("afficherListeMesEvenements");
     }
 }

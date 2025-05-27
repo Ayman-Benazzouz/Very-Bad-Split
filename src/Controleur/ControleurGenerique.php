@@ -11,7 +11,7 @@ use Twig\Environment;
 
 abstract class ControleurGenerique {
 
-    protected static function afficherVue(string $cheminVue, array $parametres = []): Response
+    protected function afficherVue(string $cheminVue, array $parametres = []): Response
     {
         extract($parametres);
         $messagesFlash = MessageFlash::lireTousMessages();
@@ -21,7 +21,7 @@ abstract class ControleurGenerique {
         return new Response($corpsReponse);
     }
 
-    protected static function afficherTwig(string $cheminVue, array $parametres = []): Response
+    protected function afficherTwig(string $cheminVue, array $parametres = []): Response
     {
         /** @var Environment $twig */
         $twig = Conteneur::recupererService("twig");
@@ -30,7 +30,7 @@ abstract class ControleurGenerique {
     }
     
     #[NoReturn]
-    protected static function redirection(string $route, array $query = []) : RedirectResponse
+    protected function redirection(string $route, array $query = []) : RedirectResponse
     {
         $generateurUrl = Conteneur::recupererService("generateurUrl");
 
@@ -42,7 +42,7 @@ abstract class ControleurGenerique {
         return new RedirectResponse($url);
     }
 
-    public static function afficherErreur($messageErreur = "", $statusCode = 400): Response
+    public function afficherErreur($messageErreur = "", $statusCode = 400): Response
     {
         $reponse = self::afficherTwig('erreur.html.twig', [
             "messageErreur" => $messageErreur
@@ -50,14 +50,5 @@ abstract class ControleurGenerique {
 
         $reponse->setStatusCode($statusCode);
         return $reponse;
-    }
-
-    public static function issetAndNotNull(array $requestParams) : bool {
-        foreach ($requestParams as $param) {
-            if(!(isset($_REQUEST[$param]) && $_REQUEST[$param] != null)) {
-                return false;
-            }
-        }
-        return true;
     }
 }

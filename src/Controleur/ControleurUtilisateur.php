@@ -5,21 +5,23 @@ namespace App\VeryBadSplit\Controleur;
 use App\VeryBadSplit\Lib\ConnexionUtilisateur;
 use App\VeryBadSplit\Lib\MessageFlash;
 use App\VeryBadSplit\Service\Exception\ServiceException;
-use App\VeryBadSplit\Service\UtilisateurService;
+use App\VeryBadSplit\Service\UtilisateurServiceInterface;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
 class ControleurUtilisateur extends ControleurGenerique
 {
+    public function __construct(private UtilisateurServiceInterface $utilisateurService) {}
+
 
     #[Route(path: '/utilisateurs/detail', name:'afficherDetail', methods:["GET"])]
-    public static function afficherDetail(): Response
+    public function afficherDetail(): Response
     {
         if(!ConnexionUtilisateur::estConnecte()) {
-            return self::redirection("afficherFormulaireConnexion");
+            return $this->redirection("afficherFormulaireConnexion");
         }
-        $utilisateur = (new UtilisateurService())->recupererUtilisateurParLogin(ConnexionUtilisateur::getLoginUtilisateurConnecte());
-        return self::afficherVue('vueGenerale.php', [
+        $utilisateur = $this->utilisateurService->recupererUtilisateurParLogin(ConnexionUtilisateur::getLoginUtilisateurConnecte());
+        return $this->afficherVue('vueGenerale.php', [
             "utilisateur" => $utilisateur,
             "pagetitle" => "Détails du compte",
             "cheminVueBody" => "utilisateur/detail.php"
@@ -27,22 +29,22 @@ class ControleurUtilisateur extends ControleurGenerique
     }
 
     #[Route(path: '/utilisateurs/inscription', name:'afficherFormulaireCreation', methods:["GET"])]
-    public static function afficherFormulaireCreation(): Response
+    public function afficherFormulaireCreation(): Response
     {
         if(ConnexionUtilisateur::estConnecte()) {
-            return self::redirection("afficherListeMesEvenements");
+            return $this->redirection("afficherListeMesEvenements");
         }
-        return self::afficherVue('vueGenerale.php', [
+        return $this->afficherVue('vueGenerale.php', [
             "pagetitle" => "Création d'un utilisateur",
             "cheminVueBody" => "utilisateur/formulaireCreation.php"
         ]);
     }
 
     #[Route(path: '/utilisateurs/inscription', name:'creerDepuisFormulaire', methods:["POST"])]
-    public static function creerDepuisFormulaire(): Response
+    public function creerDepuisFormulaire(): Response
     {
         if(ConnexionUtilisateur::estConnecte()) {
-            return self::redirection("afficherListeMesEvenements");
+            return $this->redirection("afficherListeMesEvenements");
         }
 
         $login = $_REQUEST["login"] ?? null;
@@ -53,25 +55,25 @@ class ControleurUtilisateur extends ControleurGenerique
         $email = $_REQUEST["email"] ?? null;
 
         try {
-            (new UtilisateurService())->creerUtilisateur($login, $prenom, $nom, $mdp, $mdp2, $email);
+            $this->utilisateurService->creerUtilisateur($login, $prenom, $nom, $mdp, $mdp2, $email);
         } catch (ServiceException $e) {
             MessageFlash::ajouter("error", $e->getMessage());
-            return self::redirection("afficherFormulaireCreation");
+            return $this->redirection("afficherFormulaireCreation");
         }
 
         MessageFlash::ajouter("success", "L'utilisateur a bien été créé !");
-        return self::redirection("afficherFormulaireConnexion");
+        return $this->redirection("afficherFormulaireConnexion");
     }
 
     #[Route(path: '/utilisateurs/miseAJour', name:'afficherFormulaireMiseAJour', methods:["GET"])]
-    public static function afficherFormulaireMiseAJour(): Response
+    public function afficherFormulaireMiseAJour(): Response
     {
         if(!ConnexionUtilisateur::estConnecte()) {
-            return self::redirection("afficherFormulaireConnexion");
+            return $this->redirection("afficherFormulaireConnexion");
         }
         $login = ConnexionUtilisateur::getLoginUtilisateurConnecte();
-        $utilisateur = (new UtilisateurService())->recupererUtilisateurParLogin($login);
-        return self::afficherVue('vueGenerale.php', [
+        $utilisateur = $this->utilisateurService->recupererUtilisateurParLogin($login);
+        return $this->afficherVue('vueGenerale.php', [
             "pagetitle" => "Mise à jour du profil",
             "cheminVueBody" => "utilisateur/formulaireMiseAJour.php",
             "utilisateur" => $utilisateur,
@@ -79,11 +81,11 @@ class ControleurUtilisateur extends ControleurGenerique
     }
 
     #[Route(path: '/utilisateurs/miseAJour', name:'mettreAJour', methods:["POST"])]
-    public static function mettreAJour(): Response
+    public function mettreAJour(): Response
     {
         // $x = ConnexionUtilisateur::tel();
         if (!ConnexionUtilisateur::estConnecte()) {
-            return self::redirection("afficherFormulaireConnexion");
+            return $this->redirection("afficherFormulaireConnexion");
         }
 
         $login = $_REQUEST["login"] ?? null;
@@ -95,105 +97,105 @@ class ControleurUtilisateur extends ControleurGenerique
         $email = $_REQUEST["email"] ?? null;
 
         try {
-            (new UtilisateurService())->mettreAJour($login, $prenom, $nom, $mdpActuel, $mdp, $mdp2, $email);
+            $this->utilisateurService->mettreAJour($login, $prenom, $nom, $mdpActuel, $mdp, $mdp2, $email);
         } catch (ServiceException $e) {
             MessageFlash::ajouter("error", $e->getMessage());
-            return self::redirection("afficherFormulaireMiseAJour");
+            return $this->redirection("afficherFormulaireMiseAJour");
         }
         MessageFlash::ajouter("success", "L'utilisateur a bien été mis à jour");
-        return self::redirection("afficherDetail");
+        return $this->redirection("afficherDetail");
     }
 
     #[Route(path: '/utilisateurs/supprimer', name:'supprimer', methods:["POST"])]
-    public static function supprimer(): Response
+    public function supprimer(): Response
     {
         if(!ConnexionUtilisateur::estConnecte()) {
-            return self::redirection("afficherFormulaireConnexion");
+            return $this->redirection("afficherFormulaireConnexion");
         }
 
         $login = $_REQUEST["login"];
 
         try {
-            (new UtilisateurService())->supprimer($login);
+            $this->utilisateurService->supprimer($login);
         } catch (ServiceException $e) {
             MessageFlash::ajouter("error", $e->getMessage());
-            return self::redirection("afficherDetail");
+            return $this->redirection("afficherDetail");
         }
 
         MessageFlash::ajouter("success", "Votre compte a bien été supprimé!");
-        return self::redirection("accueil");
+        return $this->redirection("accueil");
     }
 
     #[Route(path: '/utilisateurs/connexion', name:'afficherFormulaireConnexion', methods:["GET"])]
-    public static function afficherFormulaireConnexion(): Response
+    public function afficherFormulaireConnexion(): Response
     {
         if(ConnexionUtilisateur::estConnecte()) {
-            return self::redirection("afficherListeMesEvenements");
+            return $this->redirection("afficherListeMesEvenements");
         }
-        return self::afficherTwig("utilisateur/formulaireConnexion.html.twig");
+        return $this->afficherTwig("utilisateur/formulaireConnexion.html.twig");
     }
 
     #[Route(path: '/utilisateurs/connexion', name:'connecter', methods:["POST"])]
-    public static function connecter(): Response
+    public function connecter(): Response
     {
         if(ConnexionUtilisateur::estConnecte()) {
-            return self::redirection("afficherListeMesEvenements");
+            return $this->redirection("afficherListeMesEvenements");
         }
 
         $login = $_REQUEST["login"] ?? null;
         $mdp = $_REQUEST["mdp"] ?? null;
 
         try {
-            (new UtilisateurService())->verifierConnexionUtilisateur($login, $mdp);
+            $this->utilisateurService->verifierConnexionUtilisateur($login, $mdp);
             ConnexionUtilisateur::connecter($login);
         }catch (ServiceException $e) {
             MessageFlash::ajouter("error", $e->getMessage());
-            return self::redirection("afficherFormulaireConnexion");
+            return $this->redirection("afficherFormulaireConnexion");
         }
 
         MessageFlash::ajouter("success", "L'utilisateur a bien été connecté");
-        return self::redirection("afficherListeMesEvenements");
+        return $this->redirection("afficherListeMesEvenements");
     }
 
     #[Route(path: '/utilisateurs/deconnexion', name:'deconnecter', methods:["GET"])]
-    public static function deconnecter(): Response
+    public function deconnecter(): Response
     {
         if (!ConnexionUtilisateur::estConnecte()) {
             MessageFlash::ajouter("danger", "Utilisateur non connecté.");
-            return self::redirection("accueil");
+            return $this->redirection("accueil");
         }
         ConnexionUtilisateur::deconnecter();
         MessageFlash::ajouter("success", "Vous avez bien été deconnecté");
-        return self::redirection("accueil");
+        return $this->redirection("accueil");
     }
 
     #[Route(path: '/utilisateurs/recuperer', name:'afficherFormulaireRecuperationCompte', methods:["GET"])]
-    public static function afficherFormulaireRecuperationCompte(): Response {
+    public function afficherFormulaireRecuperationCompte(): Response {
         if(ConnexionUtilisateur::estConnecte()) {
-            return self::redirection("afficherListeMesEvenements");
+            return $this->redirection("afficherListeMesEvenements");
         }
-        return self::afficherVue('vueGenerale.php', [
+        return $this->afficherVue('vueGenerale.php', [
             "pagetitle" => "Récupérer mon compte",
             "cheminVueBody" => "utilisateur/formulaireRecuperationCompte.php"
         ]);
     }
 
     #[Route(path: '/utilisateurs/recuperer', name:'recupererCompte', methods:["POST"])]
-    public static function recupererCompte(): Response {
+    public function recupererCompte(): Response {
         if(ConnexionUtilisateur::estConnecte()) {
-            return self::redirection("afficherListeMesEvenements");
+            return $this->redirection("afficherListeMesEvenements");
         }
 
         $email = $_REQUEST["email"] ?? null;
 
         try {
-            $utilisateurs = (new UtilisateurService())->recupererUtilisateursParEmail($email, false);
+            $utilisateurs = $this->utilisateurService->recupererUtilisateursParEmail($email, false);
         } catch (ServiceException $e) {
             MessageFlash::ajouter("error", $e->getMessage());
-            return self::redirection("afficherFormulaireRecuperationCompte");
+            return $this->redirection("afficherFormulaireRecuperationCompte");
         }
 
-        return self::afficherVue('vueGenerale.php', [
+        return $this->afficherVue('vueGenerale.php', [
             "pagetitle" => "Récupérer mon compte",
             "cheminVueBody" => "utilisateur/resultatRecuperationCompte.php",
             "utilisateurs" => $utilisateurs

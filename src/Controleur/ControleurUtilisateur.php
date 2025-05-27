@@ -6,12 +6,16 @@ use App\VeryBadSplit\Lib\ConnexionUtilisateur;
 use App\VeryBadSplit\Lib\MessageFlash;
 use App\VeryBadSplit\Service\Exception\ServiceException;
 use App\VeryBadSplit\Service\UtilisateurServiceInterface;
+use Psr\Container\ContainerInterface;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
 class ControleurUtilisateur extends ControleurGenerique
 {
-    public function __construct(private UtilisateurServiceInterface $utilisateurService) {}
+    public function __construct(ContainerInterface $container, private UtilisateurServiceInterface $utilisateurService)
+    {
+        parent::__construct($container);
+    }
 
 
     #[Route(path: '/utilisateurs/detail', name:'afficherDetail', methods:["GET"])]
@@ -34,10 +38,7 @@ class ControleurUtilisateur extends ControleurGenerique
         if(ConnexionUtilisateur::estConnecte()) {
             return $this->redirection("afficherListeMesEvenements");
         }
-        return $this->afficherVue('vueGenerale.php', [
-            "pagetitle" => "Création d'un utilisateur",
-            "cheminVueBody" => "utilisateur/formulaireCreation.php"
-        ]);
+        return $this->afficherTwig("utilisateur/formulaireCreation.html.twig");
     }
 
     #[Route(path: '/utilisateurs/inscription', name:'creerDepuisFormulaire', methods:["POST"])]

@@ -4,12 +4,15 @@ namespace App\VeryBadSplit\Controleur;
 
 use App\VeryBadSplit\Lib\Conteneur;
 use App\VeryBadSplit\Lib\MessageFlash;
+use Psr\Container\ContainerInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Response;
 use JetBrains\PhpStorm\NoReturn;
 use Twig\Environment;
 
 abstract class ControleurGenerique {
+
+    public function __construct(private ContainerInterface $container) {}
 
     protected function afficherVue(string $cheminVue, array $parametres = []): Response
     {
@@ -24,7 +27,7 @@ abstract class ControleurGenerique {
     protected function afficherTwig(string $cheminVue, array $parametres = []): Response
     {
         /** @var Environment $twig */
-        $twig = Conteneur::recupererService("twig");
+        $twig = $this->container->get("Twig\Environment");
         $corpsReponse = $twig->render($cheminVue, $parametres);
         return new Response($corpsReponse);
     }
@@ -32,7 +35,7 @@ abstract class ControleurGenerique {
     #[NoReturn]
     protected function redirection(string $route, array $query = []) : RedirectResponse
     {
-        $generateurUrl = Conteneur::recupererService("generateurUrl");
+        $generateurUrl = $this->container->get('Symfony\Component\Routing\Generator\UrlGenerator');
 
         $url = $generateurUrl->generate($route, $query);
 

@@ -14,13 +14,18 @@ use App\VeryBadSplit\Service\EvenementService;
 use App\VeryBadSplit\Service\EvenementServiceInterface;
 use App\VeryBadSplit\Service\Exception\ServiceException;
 use DateTime;
+use Psr\Container\ContainerInterface;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
 class ControleurDepense extends ControleurGenerique
 {
-    public function __construct(private DepenseServiceInterface $depenseService,
-                                private EvenementServiceInterface $evenementService) {}
+    public function __construct(ContainerInterface $container,
+                                private DepenseServiceInterface $depenseService,
+                                private EvenementServiceInterface $evenementService)
+    {
+        parent::__construct($container);
+    }
 
     #[Route(path: '/depenses/creer', name:'afficherFormulaireCreationDepense', methods:["GET"])]
     public function afficherFormulaireCreationDepense(): Response {

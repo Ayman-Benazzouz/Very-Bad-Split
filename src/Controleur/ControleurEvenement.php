@@ -7,12 +7,16 @@ use App\VeryBadSplit\Lib\MessageFlash;
 use App\VeryBadSplit\Service\EvenementService;
 use App\VeryBadSplit\Service\EvenementServiceInterface;
 use App\VeryBadSplit\Service\Exception\ServiceException;
+use Psr\Container\ContainerInterface;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
 class ControleurEvenement extends ControleurGenerique
 {
-    public function __construct(private EvenementServiceInterface $evenementService) {}
+    public function __construct(ContainerInterface $container, private EvenementServiceInterface $evenementService)
+    {
+        parent::__construct($container);
+    }
 
     #[Route(path: '/evenement/{codeEvenement}', name:'afficherEvenement', methods:["GET"])]
     public function afficherEvenement($codeEvenement): Response

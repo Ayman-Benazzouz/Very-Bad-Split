@@ -9,8 +9,10 @@ use DateTime;
 use PDO;
 use PDOException;
 
-class DepenseRepository
+class DepenseRepository implements DepenseRepositoryInterface
 {
+    public function __construct(private ConnexionBaseDeDonneesInterface $connexionBaseDeDonnees) {}
+
     public function ajouter(Depense $depense): bool
     {
         $map = [
@@ -44,7 +46,7 @@ class DepenseRepository
         $valueString = '(' . join(', ', $partiesValues) . ')';
 
         $sql = "INSERT INTO app_db $insertString VALUES $valueString";
-        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $pdoStatement = $this->connexionBaseDeDonnees->getPdo()->prepare($sql);
 
         try {
             $pdoStatement->execute($map);
@@ -60,7 +62,7 @@ class DepenseRepository
 
     public function recuperer(int $id): ?Depense
     {
-        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare(
+        $pdoStatement = $this->connexionBaseDeDonnees->getPdo()->prepare(
             "SELECT idDepense, titreDepense, dateDepense, montantDepense, loginPayeur, nomPayeur, prenomPayeur, participantsDepense,
                            idEvenement, codeSecretEvenement, membresEvenement, loginProprietaire, nomProprietaire, prenomProprietaire,
                            loginProprietaire
@@ -100,7 +102,7 @@ class DepenseRepository
      */
     public function recupererDepensesPayeesOuParticipeUtilisateur(string $login): array
     {
-        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare(
+        $pdoStatement = $this->connexionBaseDeDonnees->getPdo()->prepare(
             "SELECT DISTINCT idDepense, titreDepense, dateDepense, montantDepense, 
                                    loginPayeur, nomPayeur, prenomPayeur, 
                                    participantsDepense
@@ -147,21 +149,21 @@ class DepenseRepository
         }, $nomsColonnes);
         $setString = join(', ', $setArray);
         $sql = "UPDATE app_db SET $setString WHERE idDepense=:idDepense";
-        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $pdoStatement = $this->connexionBaseDeDonnees->getPdo()->prepare($sql);
         $pdoStatement->execute($map);
     }
 
     public function supprimer(int $id): bool
     {
         $sql = "DELETE FROM app_db WHERE idDepense=:idDepense";
-        $pdoStatement = ConnexionBaseDeDonnees::getPDO()->prepare($sql);
+        $pdoStatement = $this->connexionBaseDeDonnees->getPDO()->prepare($sql);
         $pdoStatement->execute(["idDepense" => $id]);
         return ($pdoStatement->rowCount() > 0);
     }
 
     public function getNextId() : int
     {
-        $query = ConnexionBaseDeDonnees::getPdo()->query("SELECT MAX(idDepense) FROM app_db");
+        $query = $this->connexionBaseDeDonnees->getPdo()->query("SELECT MAX(idDepense) FROM app_db");
         $obj = $query->fetch();
         return $obj[0] === null ? 0 : $obj[0] + 1;
     }
@@ -169,7 +171,7 @@ class DepenseRepository
     public function compterNombreDepensesEvenement($idEvenement): int
     {
         $sql = "SELECT COUNT(DISTINCT idDepense) FROM app_db WHERE idEvenement=:idEvenement";
-        $pdoStatement = ConnexionBaseDeDonnees::getPDO()->prepare($sql);
+        $pdoStatement = $this->connexionBaseDeDonnees->getPDO()->prepare($sql);
         $pdoStatement->execute(['idEvenement' => $idEvenement]);
         $obj = $pdoStatement->fetch();
         return $obj[0] === null ? 0 : $obj[0];

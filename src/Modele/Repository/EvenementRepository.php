@@ -9,11 +9,13 @@ use App\VeryBadSplit\Modele\DataObject\Utilisateur;
 use DateTime;
 use PDO;
 
-class EvenementRepository
+class EvenementRepository implements EvenementRepositoryInterface
 {
+    public function __construct(private ConnexionBaseDeDonneesInterface $connexionBaseDeDonnees) {}
+
     private function recupererPar($critere, $valeur) : ?Evenement
     {
-        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare(
+        $pdoStatement = $this->connexionBaseDeDonnees->getPdo()->prepare(
             "SELECT * FROM app_db WHERE $critere = '$valeur'"
         );
         $pdoStatement->execute();
@@ -73,7 +75,7 @@ class EvenementRepository
      */
     public function recupererEvenementsUtilisateur($login) : array
     {
-        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare(
+        $pdoStatement = $this->connexionBaseDeDonnees->getPdo()->prepare(
             "SELECT DISTINCT idEvenement, codeSecretEvenement, titreEvenement, dateEvenement,
                            loginProprietaire, nomProprietaire, prenomProprietaire, membresEvenement
                         FROM app_db
@@ -116,21 +118,21 @@ class EvenementRepository
         }, $nomsColonnes);
         $setString = join(', ', $setArray);
         $sql = "UPDATE app_db SET $setString WHERE idEvenement=:idEvenement";
-        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $pdoStatement = $this->connexionBaseDeDonnees->getPdo()->prepare($sql);
         $pdoStatement->execute($map);
     }
 
     public function supprimer(int $id): bool
     {
         $sql = "DELETE FROM app_db WHERE idEvenement=:idEvenement";
-        $pdoStatement = ConnexionBaseDeDonnees::getPDO()->prepare($sql);
+        $pdoStatement = $this->connexionBaseDeDonnees->getPDO()->prepare($sql);
         $pdoStatement->execute(['idEvenement' => $id]);
         return ($pdoStatement->rowCount() > 0);
     }
 
     public function getNextId() : int
     {
-        $query = ConnexionBaseDeDonnees::getPdo()->query("SELECT MAX(idEvenement) FROM app_db");
+        $query = $this->connexionBaseDeDonnees->getPdo()->query("SELECT MAX(idEvenement) FROM app_db");
         $query->execute();
         $obj = $query->fetch();
         return $obj[0] === null ? 0 : $obj[0] + 1;
@@ -139,7 +141,7 @@ class EvenementRepository
     public function compterNombreEvenementProprietaire($loginProprietaire): int
     {
         $sql = "SELECT COUNT(DISTINCT idEvenement) FROM app_db WHERE loginProprietaire=:loginProprietaire";
-        $pdoStatement = ConnexionBaseDeDonnees::getPDO()->prepare($sql);
+        $pdoStatement = $this->connexionBaseDeDonnees->getPDO()->prepare($sql);
         $pdoStatement->execute(["loginProprietaire" => $loginProprietaire]);
         $obj = $pdoStatement->fetch();
         return $obj[0] === null ? 0 : $obj[0];

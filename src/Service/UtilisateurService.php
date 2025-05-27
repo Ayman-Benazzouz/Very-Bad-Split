@@ -7,16 +7,20 @@ use App\VeryBadSplit\Lib\MotDePasse;
 use App\VeryBadSplit\Modele\DataObject\Depense;
 use App\VeryBadSplit\Modele\DataObject\Evenement;
 use App\VeryBadSplit\Modele\DataObject\Utilisateur;
-use App\VeryBadSplit\Modele\Repository\DepenseRepository;
-use App\VeryBadSplit\Modele\Repository\EvenementRepository;
-use App\VeryBadSplit\Modele\Repository\UtilisateurRepository;
+use App\VeryBadSplit\Modele\Repository\DepenseRepositoryInterface;
+use App\VeryBadSplit\Modele\Repository\EvenementRepositoryInterface;
+use App\VeryBadSplit\Modele\Repository\UtilisateurRepositoryInterface;
 use App\VeryBadSplit\Service\Exception\ServiceException;
 use Symfony\Component\HttpFoundation\Response;
 
-class UtilisateurService
+class UtilisateurService implements UtilisateurServiceInterface
 {
+    public function __construct(private DepenseRepositoryInterface $depenseRepository,
+                                private EvenementRepositoryInterface $evenementRepository,
+                                private UtilisateurRepositoryInterface $utilisateurRepository) {}
+
     public function recupererUtilisateurParLogin($loginUtilisateur, $autoriserNull = true) : ?Utilisateur {
-        $utilisateur = (new UtilisateurRepository())->recuperer($loginUtilisateur);
+        $utilisateur = $this->utilisateurRepository->recuperer($loginUtilisateur);
         if(!$autoriserNull && $utilisateur == null) {
             throw new ServiceException("l’utilisateur n’existe pas !", Response::HTTP_NOT_FOUND);
         }
@@ -24,7 +28,7 @@ class UtilisateurService
     }
 
     public function recupererUtilisateursParEmail($mailUtilisateur, $autoriserNull = true) : ?array {
-        $utilisateurs = (new UtilisateurRepository())->recupererParEmail($mailUtilisateur);
+        $utilisateurs = $this->utilisateurRepository->recupererParEmail($mailUtilisateur);
         if(!$autoriserNull && empty($utilisateurs)) {
             throw new ServiceException("Aucun compte associé à cette adresse email", Response::HTTP_NOT_FOUND);
         }
@@ -42,8 +46,7 @@ class UtilisateurService
             throw new ServiceException("Email non valide");
         }
 
-        $utilisateurRepository = new UtilisateurRepository();
-        $checkUtilisateur = $utilisateurRepository->recuperer($login);
+        $checkUtilisateur = $this->utilisateurRepository->recuperer($login);
 
         if($checkUtilisateur) {
             throw new ServiceException("Le login est déjà pris.");
@@ -58,11 +61,9 @@ class UtilisateurService
             mdp: $mdp
         );
 
-        $evenementRepository = new EvenementRepository();
-        $idEvenement = $evenementRepository->getNextId();
+        $idEvenement = $this->evenementRepository->getNextId();
 
-        $depenseRepository = new DepenseRepository();
-        $idDepense = $depenseRepository->getNextId();
+        $idDepense = $this->depenseRepository->getNextId();
 
         $object = new Depense(
             id: $idDepense,
@@ -81,7 +82,7 @@ class UtilisateurService
             participants: [$utilisateur]
         );
 
-        if (!$depenseRepository->ajouter($object)) {
+        if (!$this->depenseRepository->ajouter($object)) {
             throw new ServiceException("Une erreur est survenue lors de la création de l'utilisateur.");
         }
     }
@@ -92,8 +93,7 @@ class UtilisateurService
             throw new ServiceException("Login, nom, prenom, email, mot de passe actuel ou nouveaux mots de passes manquants.");
         }
 
-        $utilisateurRepository = new UtilisateurRepository();
-        $utilisateur = $utilisateurRepository->recuperer($login);
+        $utilisateur = $this->utilisateurRepository->recuperer($login);
 
         if(!$utilisateur) {
             throw new ServiceException("L'utilisateur n'existe pas");
@@ -110,14 +110,13 @@ class UtilisateurService
         $utilisateur->setEmail($email);
         $utilisateur->setMdpHache(MotDePasse::hacher($mdp));
         $utilisateur->setMdp($mdp);
-        $utilisateurRepository->mettreAJour($utilisateur);
+        $this->utilisateurRepository->mettreAJour($utilisateur);
 
-        $evenementRepository = new EvenementRepository();
-        foreach ($evenementRepository->recupererEvenementsUtilisateur($login) as $evenement) {
+        foreach ($this->evenementRepository->recupererEvenementsUtilisateur($login) as $evenement) {
             $membres = array_filter($evenement->getMembres(), function ($u) use ($login) {return $u->getLogin() !== $login;});
             $membres[] = $utilisateur;
             $evenement->setMembres($membres);
-            $evenementRepository->mettreAJour($evenement);
+            $this->evenementRepository->mettreAJour($evenement);
         }
     }
 
@@ -126,31 +125,29 @@ class UtilisateurService
             throw new ServiceException("Login manquant");
         }
 
-        $evenementRepository = new EvenementRepository();
-        foreach ($evenementRepository->recupererEvenementsUtilisateur($login) as $evenement) {
+        foreach ($this->evenementRepository->recupererEvenementsUtilisateur($login) as $evenement) {
             $membres = array_filter($evenement->getMembres(), function ($u) use ($login) {return $u->getLogin() !== $login;});
             $evenement->setMembres($membres);
-            $evenementRepository->mettreAJour($evenement);
+            $this->evenementRepository->mettreAJour($evenement);
         }
 
-        $depenseRepository = new DepenseRepository();
-        foreach ($depenseRepository->recupererDepensesPayeesOuParticipeUtilisateur($login) as $depense) {
+        foreach ($this->depenseRepository->recupererDepensesPayeesOuParticipeUtilisateur($login) as $depense) {
             if ($depense->estPayeur($login)) {
-                $depenseRepository->supprimer($depense->getId());
+                $this->depenseRepository->supprimer($depense->getId());
             }
             else if ($depense->estParticipant($login)) {
                 $participants = array_filter($depense->getParticipants(), function ($u) use ($login) {return $u->getLogin() !== $login;});
                 if (empty($participants)) {
-                    $depenseRepository->supprimer($depense->getId());
+                    $this->depenseRepository->supprimer($depense->getId());
                 }
                 else {
                     $depense->setParticipants($participants);
-                    $depenseRepository->mettreAJour($depense);
+                    $this->depenseRepository->mettreAJour($depense);
                 }
             }
         }
 
-        (new UtilisateurRepository())->supprimer($login);
+        $this->utilisateurRepository->supprimer($login);
         ConnexionUtilisateur::deconnecter();
     }
 
@@ -159,9 +156,8 @@ class UtilisateurService
         if (!isset($login, $mdp)) {
             throw new ServiceException("Login ou mot de passe manquant.");
         }
-        $utilisateurRepository = new UtilisateurRepository();
-        /** @var Utilisateur $utilisateur */
-        $utilisateur = $utilisateurRepository->recuperer($login);
+
+        $utilisateur = $this->utilisateurRepository->recuperer($login);
 
         if ($utilisateur == null || !MotDePasse::verifier($mdp, $utilisateur->getMdpHache())) {
             throw new ServiceException("Login ou mot de passe incorrect.");

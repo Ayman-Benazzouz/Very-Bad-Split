@@ -1,0 +1,20 @@
+<?php
+
+namespace App\VeryBadSplit\Service;
+
+use App\VeryBadSplit\Modele\DataObject\Utilisateur;
+
+interface UtilisateurServiceInterface
+{
+    public function recupererUtilisateurParLogin($loginUtilisateur, $autoriserNull = true): ?Utilisateur;
+
+    public function recupererUtilisateursParEmail($mailUtilisateur, $autoriserNull = true): ?array;
+
+    public function creerUtilisateur($login, $prenom, $nom, $mdp, $mdp2, $email): void;
+
+    public function mettreAJour($login, $prenom, $nom, $mdpActuel, $mdp, $mdp2, $email): void;
+
+    public function supprimer($login): void;
+
+    public function verifierConnexionUtilisateur($login, $mdp): void;
+}

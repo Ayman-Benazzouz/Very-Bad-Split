@@ -7,6 +7,7 @@ use App\VeryBadSplit\Lib\Conteneur;
 use App\VeryBadSplit\Lib\MessageFlash;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\UrlHelper;
 use Symfony\Component\HttpKernel\Controller\ContainerControllerResolver;
 use Symfony\Component\Routing\Exception\MethodNotAllowedException;
@@ -20,21 +21,19 @@ use Symfony\Component\Routing\Loader\AttributeDirectoryLoader;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\YamlFileLoader;
 use App\VeryBadSplit\Lib\AttributeRouteControllerLoader;
-use Twig\Environment;
-use Twig\Loader\FilesystemLoader;
 use Twig\TwigFunction;
 
 class RouteurURL
 {
-    public static function traiterRequete() {
+    public static function traiterRequete(Request $requete) : Response {
         $conteneur = new ContainerBuilder();
+
+        $conteneur->setParameter('project_root', __DIR__.'/../..');
 
         //On indique au FileLocator de chercher à partir du dossier de configuration
         $loader = new YamlFileLoader($conteneur, new FileLocator(__DIR__."/../Configuration"));
         //On remplit le conteneur avec les données fournies dans le fichier de configuration
         $loader->load("conteneur.yml");
-
-        $requete = Request::createFromGlobals();
 
         $fileLocator = new FileLocator(__DIR__);
         $attrClassLoader = new AttributeRouteControllerLoader();
@@ -45,18 +44,9 @@ class RouteurURL
         $generateurUrl = new UrlGenerator($routes, $contexteRequete);
         $assistantUrl = new UrlHelper(new RequestStack(), $contexteRequete);
 
-        $twigLoader = new FilesystemLoader(__DIR__ . '/../vue/');
-        $twig = new Environment(
-            $twigLoader,
-            [
-                'autoescape' => 'html',
-                'strict_variables' => true,
-                'debug' => true
-            ]
-        );
-        Conteneur::ajouterService("twig", $twig);
-        Conteneur::ajouterService("generateurUrl", $generateurUrl);
-        Conteneur::ajouterService("assistantUrl", $assistantUrl);
+        $twig = $conteneur->get('Twig\Environment');
+
+        $conteneur->set(UrlGenerator::class, $generateurUrl);
 
         $callable = $generateurUrl->generate(...);
         $twig->addFunction(new TwigFunction("route", $callable));
@@ -79,12 +69,12 @@ class RouteurURL
 
             $reponse = call_user_func_array($controleur, $arguments);
         } catch (ResourceNotFoundException $exception) {
-            $reponse = (new ControleurBase())->afficherErreur($exception->getMessage(), 404);
+            $reponse = $conteneur->get('App\VeryBadSplit\Controleur\ControleurBase')->afficherErreur($exception->getMessage(), 404);
         } catch (MethodNotAllowedException $exception) {
-            $reponse = (new ControleurBase())->afficherErreur($exception->getMessage(), 405);
+            $reponse = $conteneur->get('App\VeryBadSplit\Controleur\ControleurBase')->afficherErreur($exception->getMessage(), 405);
         } catch (\Exception $exception) {
-            $reponse = (new ControleurBase())->afficherErreur($exception->getMessage()) ;
+            $reponse = $conteneur->get('App\VeryBadSplit\Controleur\ControleurBase')->afficherErreur($exception->getMessage()) ;
         }
-        $reponse->send();
+        return $reponse;
     }
 }

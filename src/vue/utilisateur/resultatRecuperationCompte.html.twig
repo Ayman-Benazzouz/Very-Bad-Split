@@ -1,3 +1,8 @@
+{% extends "base.html.twig" %}
+
+{% block page_title %}Récupérer mon compte{% endblock %}
+
+{% block page_content %}
 <div class="hero-body pt-0 mt-5 is-align-items-stretch">
     <div class="container">
         <div class="has-text-centered is-size-2 has-text-white-ter">
@@ -8,11 +13,11 @@
                 {% for utilisateur in utilisateurs %}
                     <div class="box has-background-black">
                         <div class="has-text-centered is-size-3">
-                            <span><strong>{{ utilisateur.getPrenom()|e }} {{ utilisateur.getNom()|e }}</strong></span>
+                            <span><strong>{{ utilisateur.prenom|e }} {{ utilisateur.nom|e }}</strong></span>
                         </div>
                         <div>
-                            <p><strong>Login : {{ utilisateur.getLogin()|e }}</strong></p>
-                            <p><strong>Mot de passe : {{ utilisateur.getMdp()|e }}</strong></p>
+                            <p><strong>Login : {{ utilisateur.login|e }}</strong></p>
+                            <p><strong>Mot de passe : {{ utilisateur.mdp|e }}</strong></p>
                         </div>
                     </div>
                 {% endfor %}
@@ -20,3 +25,4 @@
         </div>
     </div>
 </div>
+{% endblock %}

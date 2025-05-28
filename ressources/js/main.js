@@ -2,7 +2,6 @@
  * @param {HTMLElement} button La balise <button> cliquée
  */
 function supprimerEvenement(button) {
-    // TODO : récupérer l'identifiant de publication de la balise button
     let idEvenement = button.dataset.idEvenement;
     let URL = apiBase + "evenements/" + idEvenement + "/supprimer";
 

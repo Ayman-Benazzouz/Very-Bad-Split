@@ -2,7 +2,7 @@
 
 namespace App\VeryBadSplit\Modele\DataObject;
 
-class Utilisateur
+class Utilisateur implements \JsonSerializable
 {
     public function __construct(
         private string  $login,
@@ -94,5 +94,15 @@ class Utilisateur
             ];
         };
         return json_encode($utilisateursToJson);
+    }
+
+    public function jsonSerialize(): mixed
+    {
+        return [
+            "login" => $this->getLogin(),
+            "nom" => $this->getNom(),
+            "prenom" => $this->getPrenom(),
+            "email" => $this->getEmail()
+        ];
     }
 }

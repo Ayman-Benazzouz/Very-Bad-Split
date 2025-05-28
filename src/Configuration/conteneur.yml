@@ -44,6 +44,10 @@ services:
     class: App\VeryBadSplit\Controleur\ControleurUtilisateur
     arguments: ['@service_container', '@App\VeryBadSplit\Service\UtilisateurService']
 
+  App\VeryBadSplit\Controleur\ControleurUtilisateurAPI:
+    class: App\VeryBadSplit\Controleur\ControleurUtilisateurAPI
+    arguments: [ '@service_container', '@App\VeryBadSplit\Service\UtilisateurService' ]
+
   App\VeryBadSplit\Controleur\ControleurEvenement:
     class: App\VeryBadSplit\Controleur\ControleurEvenement
     arguments: ['@service_container', '@App\VeryBadSplit\Service\EvenementService']

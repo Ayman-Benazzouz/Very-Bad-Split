@@ -43,9 +43,7 @@
                                             <a class="icon-container" href="{{ route("afficherFormulaireMiseAJourEvenement", {'idEvenement' : evenement.id}) }}">
                                                 <span class="icon"><ion-icon name="pencil"></ion-icon></span>
                                             </a>
-                                            <form action="{{ route('supprimerEvenement', {'idEvenement': evenement.id}) }}" method="post" style="display: inline;">
-                                                <button class="delete" type="submit"></button>
-                                            </form>
+                                            <button class="delete" data-id-evenement="{{ evenement.id }}"></button>
                                         {% else %}
                                             <form action="{{ route('quitterEvenement', {'idEvenement': evenement.id}) }}" method="post" style="display: inline;">
                                                 <input type="hidden" name="idEvenement" value="{{ evenement.id }}">

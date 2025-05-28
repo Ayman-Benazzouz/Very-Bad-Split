@@ -21,6 +21,8 @@ interface EvenementServiceInterface
 
     public function supprimerEvenement($idEvenement): void;
 
+    public function supprimerEvenementAPI(int $idEvenement, ?string $login): void;
+
     public function recupererDonneesAjoutMembre($idEvenement): array;
 
     public function ajouterMembre($idEvenement, $login): Evenement;

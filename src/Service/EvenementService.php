@@ -148,6 +148,23 @@ class EvenementService implements EvenementServiceInterface
         $this->evenementRepository->supprimer($idEvenement);
     }
 
+    public function supprimerEvenementAPI(int $idEvenement, ?string $login): void {
+        $evenement = $this->evenementRepository->recuperer($idEvenement);
+        if (!isset($login)) {
+            throw new ServiceException("Il faut être connecté pour supprimer une publication", Response::HTTP_UNAUTHORIZED);
+        }
+        if (!isset($evenement)) {
+            throw new ServiceException("Evenement inconnue.", Response::HTTP_NOT_FOUND);
+        }
+        if (!$evenement->estProprietaire($login)) {
+            throw new ServiceException("Vous n'êtes pas propriétaire de cet événement", Response::HTTP_FORBIDDEN);
+        }
+        if ($this->evenementRepository->compterNombreEvenementProprietaire($login) == 1) {
+            throw new ServiceException("Vous ne pouvez pas supprimer cet événement car cela entrainera la supression du compte", Response::HTTP_CONFLICT);
+        }
+        $this->evenementRepository->supprimer($idEvenement);
+    }
+
     public function recupererDonneesAjoutMembre($idEvenement): array {
         $evenement = $this->evenementRepository->recuperer($idEvenement);
         if(!isset($evenement)) {

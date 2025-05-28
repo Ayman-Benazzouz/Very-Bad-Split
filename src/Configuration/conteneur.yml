@@ -48,9 +48,13 @@ services:
     class: App\VeryBadSplit\Controleur\ControleurEvenement
     arguments: ['@service_container', '@App\VeryBadSplit\Service\EvenementService']
 
+  App\VeryBadSplit\Controleur\ControleurEvenementAPI:
+    class: App\VeryBadSplit\Controleur\ControleurEvenementAPI
+    arguments: ['@service_container', '@App\VeryBadSplit\Service\EvenementService']
+
   App\VeryBadSplit\Controleur\ControleurDepense:
     class: App\VeryBadSplit\Controleur\ControleurDepense
-    arguments: ['@service_container', '@App\VeryBadSplit\Service\DepenseService']
+    arguments: ['@service_container', '@App\VeryBadSplit\Service\DepenseService', '@App\VeryBadSplit\Service\EvenementService']
 
   #Twig
   Twig\Loader\FilesystemLoader:

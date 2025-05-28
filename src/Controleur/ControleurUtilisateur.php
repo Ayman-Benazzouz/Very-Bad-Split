@@ -25,10 +25,8 @@ class ControleurUtilisateur extends ControleurGenerique
             return $this->redirection("afficherFormulaireConnexion");
         }
         $utilisateur = $this->utilisateurService->recupererUtilisateurParLogin(ConnexionUtilisateur::getLoginUtilisateurConnecte());
-        return $this->afficherVue('vueGenerale.php', [
-            "utilisateur" => $utilisateur,
-            "pagetitle" => "Détails du compte",
-            "cheminVueBody" => "utilisateur/detail.php"
+        return $this->afficherTwig('utilisateur/detail.html.twig', [
+            "utilisateur" => $utilisateur
         ]);
     }
 
@@ -74,9 +72,7 @@ class ControleurUtilisateur extends ControleurGenerique
         }
         $login = ConnexionUtilisateur::getLoginUtilisateurConnecte();
         $utilisateur = $this->utilisateurService->recupererUtilisateurParLogin($login);
-        return $this->afficherVue('vueGenerale.php', [
-            "pagetitle" => "Mise à jour du profil",
-            "cheminVueBody" => "utilisateur/formulaireMiseAJour.php",
+        return $this->afficherTwig('utilisateur/formulaireMiseAJour.html.twig', [
             "utilisateur" => $utilisateur,
         ]);
     }
@@ -175,10 +171,7 @@ class ControleurUtilisateur extends ControleurGenerique
         if(ConnexionUtilisateur::estConnecte()) {
             return $this->redirection("afficherListeMesEvenements");
         }
-        return $this->afficherVue('vueGenerale.php', [
-            "pagetitle" => "Récupérer mon compte",
-            "cheminVueBody" => "utilisateur/formulaireRecuperationCompte.php"
-        ]);
+        return $this->afficherTwig('utilisateur/formulaireRecuperationCompte.html.twig');
     }
 
     #[Route(path: '/utilisateurs/recuperer', name:'recupererCompte', methods:["POST"])]
@@ -196,9 +189,7 @@ class ControleurUtilisateur extends ControleurGenerique
             return $this->redirection("afficherFormulaireRecuperationCompte");
         }
 
-        return $this->afficherVue('vueGenerale.php', [
-            "pagetitle" => "Récupérer mon compte",
-            "cheminVueBody" => "utilisateur/resultatRecuperationCompte.php",
+        return $this->afficherTwig('utilisateur/resultatRecuperationCompte.html.twig', [
             "utilisateurs" => $utilisateurs
         ]);
     }

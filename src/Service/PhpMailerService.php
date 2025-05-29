@@ -3,14 +3,20 @@
 namespace App\VeryBadSplit\Service;
 
 use  App\VeryBadSplit\Lib\MessageFlash;
+use App\VeryBadSplit\Lib\MotDePasse;
+use App\VeryBadSplit\Modele\DataObject\Utilisateur;
+use App\VeryBadSplit\Modele\Repository\UtilisateurRepositoryInterface;
+use App\VeryBadSplit\Service\Exception\ServiceException;
 use PHPMailer\PHPMailer\PHPMailer;
 
-class PhpMailerService
+class PhpMailerService implements PhpMailerServiceInterface
 {
 
-    public static function envoyerVerificationEmail(string $email, string $token): void
+    public function __construct(private UtilisateurRepositoryInterface $utilisateurRepository) {}
+
+    public function envoyerVerificationEmail(string $email, string $token): void
     {
-        $lienVerification = "http://localhost:8000/index.php?controleur=utilisateur&action=verifierToken&token=" . urlencode($token);
+        $lienVerification = "http://localhost/very-bad-split/web/utilisateurs/verificationMail?token=" . urlencode($token);
 
         $mail = new PHPMailer(true);
         try {

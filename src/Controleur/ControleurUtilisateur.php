@@ -252,7 +252,6 @@ class ControleurUtilisateur extends ControleurGenerique
             $this->utilisateurService->reinitialiserMotDePasse($login, $mdp, $mdp2);
         } catch (ServiceException $e) {
             MessageFlash::ajouter("error", $e->getMessage());
-
             return $this->afficherTwig('utilisateur/resultatRecuperationCompte.html.twig', [
                 'utilisateurs' => [$this->utilisateurService->recupererUtilisateurParLogin($login)]
             ]);

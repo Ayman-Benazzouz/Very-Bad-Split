@@ -197,9 +197,13 @@ class UtilisateurService implements UtilisateurServiceInterface
             throw new ServiceException("Le mot de passe doit contenir entre 6 et 50 caractères, avec au moins une minuscule, une majuscule, un chiffre et un caractère spécial.");
         }
 
-        $utilisateur = $this->utilisateurRepository->recuperer($login);
+        $utilisateur = $this->utilisateurRepository->recuperer($login); // si le login est modif
         if (!$utilisateur) {
             throw new ServiceException("Utilisateur introuvable.");
+        }
+
+        if (MotDePasse::verifier($mdp, $utilisateur->getMdpHache())) {
+            throw new ServiceException("Veuillez renseigner un mot de passe différent du votre.");
         }
 
         $mdpHache = MotDePasse::hacher($mdp);

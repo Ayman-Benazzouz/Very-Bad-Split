@@ -49,4 +49,18 @@ class PhpMailerService implements PhpMailerServiceInterface
     }
 
 
+   public function verifierEmail(string $token): ?Utilisateur
+   {
+
+        $utilisateur = $this->utilisateurRepository->recupererParToken($token);
+
+        if (!$utilisateur) {
+            return null;// Token invalide
+        }
+
+        return $utilisateur;
+    }
+
+
+
 }

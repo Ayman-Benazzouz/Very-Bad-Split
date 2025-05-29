@@ -22,7 +22,7 @@ class UtilisateurService implements UtilisateurServiceInterface
     public function recupererUtilisateurParLogin($loginUtilisateur, $autoriserNull = true) : ?Utilisateur {
         $utilisateur = $this->utilisateurRepository->recuperer($loginUtilisateur);
         if(!$autoriserNull && $utilisateur == null) {
-            throw new ServiceException("l’utilisateur n’existe pas !", Response::HTTP_NOT_FOUND);
+            throw new ServiceException("L’utilisateur n’existe pas !", Response::HTTP_NOT_FOUND);
         }
         return $utilisateur;
     }

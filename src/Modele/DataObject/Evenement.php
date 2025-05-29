@@ -2,10 +2,10 @@
 
 namespace App\VeryBadSplit\Modele\DataObject;
 
-use App\VeryBadSplit\Modele\Repository\DepenseRepository;
 use DateTime;
+use JsonSerializable;
 
-class Evenement
+class Evenement implements JsonSerializable
 {
     public function __construct(
         private int $id,
@@ -101,5 +101,17 @@ class Evenement
 
     public function getNombreDeMembres() {
         return count($this->membres);
+    }
+
+    public function jsonSerialize(): mixed
+    {
+        return [
+            "idEvenement" => $this->getId(),
+            "titre" => $this->getTitre(),
+            "date" => $this->getDate()->format('d F Y'),
+            "proprietaire" => [
+                "login" => $this->getProprietaire()->getLogin()
+            ]
+        ];
     }
 }

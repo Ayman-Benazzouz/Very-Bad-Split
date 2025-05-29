@@ -18,12 +18,22 @@ class ControleurEvenementAPI extends ControleurGenerique
         parent::__construct($container);
     }
 
-    #[Route(path: '/api/evenements/{idEvenement}/supprimer', name:'supprimerAPI', methods:["DELETE"])]
+    #[Route(path: '/api/evenements/{idEvenement}/supprimer', name:'supprimerEvenementAPI', methods:["DELETE"])]
     public function supprimer($idEvenement): Response {
         try {
             $login = ConnexionUtilisateur::getLoginUtilisateurConnecte();
             $this->evenementService->supprimerEvenementAPI($idEvenement, $login);
             return new JsonResponse('', Response::HTTP_OK);
+        } catch (ServiceException $e) {
+            return new JsonResponse(["error" => $e->getMessage()], $e->getCode());
+        }
+    }
+
+    #[Route(path: '/api/evenements/{idEvenement}/detail', name:'detailEvenementAPI', methods:["GET"])]
+    public function afficherDetail($idEvenement): Response {
+        try {
+            $evenement = $this->evenementService->recupererEvenementParId($idEvenement, false);
+            return new JsonResponse($evenement->jsonSerialize(), Response::HTTP_OK);
         } catch (ServiceException $e) {
             return new JsonResponse(["error" => $e->getMessage()], $e->getCode());
         }

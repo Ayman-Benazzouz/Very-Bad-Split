@@ -229,9 +229,6 @@ class ControleurUtilisateur extends ControleurGenerique
             return $this->redirection("afficherFormulaireRecuperationCompte");
         }
 
-        return $this->afficherTwig('utilisateur/resultatRecuperationCompte.html.twig', [
-            "utilisateurs" => $utilisateurs
-        ]);
         if ($utilisateur) {
             MessageFlash::ajouter('success', "Votre email a bien été vérifié.");
             return $this->afficherTwig('utilisateur/resultatRecuperationCompte.html.twig', [
@@ -244,5 +241,24 @@ class ControleurUtilisateur extends ControleurGenerique
     }
 
 
+    #[Route(path: '/utilisateurs/changerMotDePasse', name: 'changerMDP', methods: ['POST'])]
+    public function changerMotDePasse(): Response
+    {
+        $login = $_POST['login'] ?? null;
+        $mdp = $_POST['mdp'] ?? null;
+        $mdp2 = $_POST['mdp2'] ?? null;
+
+        try {
+            $this->utilisateurService->reinitialiserMotDePasse($login, $mdp, $mdp2);
+        } catch (ServiceException $e) {
+            MessageFlash::ajouter("error", $e->getMessage());
+
+            return $this->afficherTwig('utilisateur/resultatRecuperationCompte.html.twig', [
+                'utilisateurs' => [$this->utilisateurService->recupererUtilisateurParLogin($login)]
+            ]);
+        }
+
+        MessageFlash::ajouter("success", "Mot de passe réinitialisé avec succès.");
+        return $this->redirection("afficherFormulaireConnexion");
     }
 }

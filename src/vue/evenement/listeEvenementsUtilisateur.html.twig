@@ -46,7 +46,6 @@
                                             <button class="delete" data-id-evenement="{{ evenement.id }}"></button>
                                         {% else %}
                                             <form action="{{ route('quitterEvenement', {'idEvenement': evenement.id}) }}" method="post" style="display: inline;">
-                                                <input type="hidden" name="idEvenement" value="{{ evenement.id }}">
                                                 <button class="icon-container" type="submit">
                                                     <span class="icon"><ion-icon name="person-remove"></ion-icon></span>
                                                 </button>

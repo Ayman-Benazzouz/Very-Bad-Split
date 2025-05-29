@@ -148,7 +148,6 @@ class UtilisateurService implements UtilisateurServiceInterface
         }
 
         $this->utilisateurRepository->supprimer($login);
-        ConnexionUtilisateur::deconnecter();
     }
 
     public function verifierConnexionUtilisateur($login, $mdp): void

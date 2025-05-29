@@ -110,8 +110,7 @@ class ControleurUtilisateur extends ControleurGenerique
             return $this->redirection("afficherFormulaireConnexion");
         }
 
-        $login = $_REQUEST["login"];
-
+        $login = $_REQUEST["login"] ?? null;
         try {
             $this->utilisateurService->supprimer($login);
         } catch (ServiceException $e) {
@@ -119,6 +118,7 @@ class ControleurUtilisateur extends ControleurGenerique
             return $this->redirection("afficherDetail");
         }
 
+        ConnexionUtilisateur::deconnecter();
         MessageFlash::ajouter("success", "Votre compte a bien été supprimé!");
         return $this->redirection("accueil");
     }

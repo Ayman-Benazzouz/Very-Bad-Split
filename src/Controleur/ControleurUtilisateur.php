@@ -4,6 +4,7 @@ namespace App\VeryBadSplit\Controleur;
 
 use App\VeryBadSplit\Lib\ConnexionUtilisateur;
 use App\VeryBadSplit\Lib\MessageFlash;
+use App\VeryBadSplit\Modele\HTTP\Session;
 use App\VeryBadSplit\Modele\Repository\UtilisateurRepository;
 use App\VeryBadSplit\Service\Exception\ServiceException;
 use App\VeryBadSplit\Service\PhpMailerServiceInterface;
@@ -146,9 +147,17 @@ class ControleurUtilisateur extends ControleurGenerique
         $mdp = $_REQUEST["mdp"] ?? null;
 
         try {
+            ConnexionUtilisateur::verifierTentatives();
+
+            if ($login && $mdp) {
             $this->utilisateurService->verifierConnexionUtilisateur($login, $mdp);
             ConnexionUtilisateur::connecter($login);
+                ConnexionUtilisateur::reinitialiserTentatives();
+            } else {
+                throw new ServiceException("Identifiants incorrects.");
+            }
         } catch (ServiceException $e) {
+            ConnexionUtilisateur::echecConnexion();
             MessageFlash::ajouter("error", $e->getMessage());
             return $this->redirection("afficherFormulaireConnexion");
         }

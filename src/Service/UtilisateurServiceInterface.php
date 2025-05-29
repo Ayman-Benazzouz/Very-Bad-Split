@@ -16,5 +16,5 @@ interface UtilisateurServiceInterface
 
     public function supprimer($login): void;
 
-    public function verifierConnexionUtilisateur($login, $mdp): void;
+    public function verifierConnexionUtilisateur($login, $mdp): string;
 }

@@ -2,15 +2,10 @@
 
 namespace App\VeryBadSplit\Controleur;
 
-use App\VeryBadSplit\Lib\ConnexionUtilisateur;
+use App\VeryBadSplit\Lib\ConnexionUtilisateurInterface;
+use App\VeryBadSplit\Lib\ConnexionUtilisateurSession;
 use App\VeryBadSplit\Lib\MessageFlash;
-use App\VeryBadSplit\Modele\DataObject\Depense;
-use App\VeryBadSplit\Modele\Repository\DepenseRepository;
-use App\VeryBadSplit\Modele\Repository\EvenementRepository;
-use App\VeryBadSplit\Modele\Repository\UtilisateurRepository;
-use App\VeryBadSplit\Service\DepenseService;
 use App\VeryBadSplit\Service\DepenseServiceInterface;
-use App\VeryBadSplit\Service\EvenementService;
 use App\VeryBadSplit\Service\EvenementServiceInterface;
 use App\VeryBadSplit\Service\Exception\ServiceException;
 use DateTime;
@@ -20,16 +15,17 @@ use Symfony\Component\Routing\Attribute\Route;
 
 class ControleurDepense extends ControleurGenerique
 {
-    public function __construct(ContainerInterface $container,
-                                private DepenseServiceInterface $depenseService,
-                                private EvenementServiceInterface $evenementService)
+    public function __construct(ContainerInterface                             $container,
+                                private readonly ConnexionUtilisateurInterface $connexionUtilisateur,
+                                private readonly DepenseServiceInterface       $depenseService,
+                                private readonly EvenementServiceInterface     $evenementService)
     {
         parent::__construct($container);
     }
 
     #[Route(path: '/depenses/creer', name:'afficherFormulaireCreationDepense', methods:["GET"])]
     public function afficherFormulaireCreationDepense(): Response {
-        if(!ConnexionUtilisateur::estConnecte()) {
+        if(!$this->connexionUtilisateur->estConnecte()) {
             return $this->redirection("afficherFormulaireConnexion");
         }
 
@@ -42,7 +38,7 @@ class ControleurDepense extends ControleurGenerique
             return $this->redirection("afficherListeMesEvenements");
         }
 
-        if(!$evenement->estMembre(ConnexionUtilisateur::getLoginUtilisateurConnecte())) {
+        if(!$evenement->estMembre($this->connexionUtilisateur->getLoginUtilisateurConnecte())) {
             MessageFlash::ajouter("danger", "Vous n'avez pas de droits d'éditions sur cet événement");
             return $this->redirection("afficherEvenement", ["codeEvenement" => $evenement->getCodeSecret()]);
         }
@@ -53,7 +49,7 @@ class ControleurDepense extends ControleurGenerique
 
     #[Route(path: '/depenses/creer', name:'creerDepense', methods:["POST"])]
     public function creerDepense(): Response {
-        if(!ConnexionUtilisateur::estConnecte()) {
+        if(!$this->connexionUtilisateur->estConnecte()) {
             return $this->redirection("afficherFormulaireConnexion");
         }
 
@@ -75,7 +71,7 @@ class ControleurDepense extends ControleurGenerique
 
     #[Route(path: '/depenses/{idDepense}/miseAJour', name:'afficherFormulaireMiseAJourDepense', methods:["GET"])]
     public function afficherFormulaireMiseAJourDepense($idDepense): Response {
-        if(!ConnexionUtilisateur::estConnecte()) {
+        if(!$this->connexionUtilisateur->estConnecte()) {
             return $this->redirection("afficherFormulaireConnexion");
         }
 
@@ -87,7 +83,7 @@ class ControleurDepense extends ControleurGenerique
         }
 
         $evenement = $depense->getEvenement();
-        if(!$evenement->estMembre(ConnexionUtilisateur::getLoginUtilisateurConnecte())) {
+        if(!$evenement->estMembre($this->connexionUtilisateur->getLoginUtilisateurConnecte())) {
             MessageFlash::ajouter("danger", "Vous n'avez pas de droits d'éditions sur cet événement");
             return $this->redirection("afficherEvenement", ["codeEvenement" => $evenement->getCodeSecret()]);
         }
@@ -98,7 +94,7 @@ class ControleurDepense extends ControleurGenerique
 
     #[Route(path: '/depenses/{idDepense}/miseAJour', name:'mettreAJourDepense', methods:["POST"])]
     public function mettreAJourDepense($idDepense): Response {
-        if (!ConnexionUtilisateur::estConnecte()) {
+        if (!$this->connexionUtilisateur->estConnecte()) {
             return $this->redirection("afficherFormulaireConnexion");
         }
 
@@ -120,7 +116,7 @@ class ControleurDepense extends ControleurGenerique
 
     #[Route(path: '/depenses/{idDepense}/supprimer', name:'supprimerDepense', methods:["POST"])]
     public function supprimerDepense($idDepense): Response {
-        if(!ConnexionUtilisateur::estConnecte()) {
+        if(!$this->connexionUtilisateur->estConnecte()) {
             return $this->redirection("afficherFormulaireConnexion");
         }
 

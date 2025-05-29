@@ -2,9 +2,9 @@
 
 namespace App\VeryBadSplit\Controleur;
 
-use App\VeryBadSplit\Lib\ConnexionUtilisateur;
+use App\VeryBadSplit\Lib\ConnexionUtilisateurSession;
 use App\VeryBadSplit\Lib\MessageFlash;
-use App\VeryBadSplit\Service\EvenementService;
+use App\VeryBadSplit\Lib\ConnexionUtilisateurInterface;
 use App\VeryBadSplit\Service\EvenementServiceInterface;
 use App\VeryBadSplit\Service\Exception\ServiceException;
 use Psr\Container\ContainerInterface;
@@ -13,7 +13,9 @@ use Symfony\Component\Routing\Attribute\Route;
 
 class ControleurEvenement extends ControleurGenerique
 {
-    public function __construct(ContainerInterface $container, private EvenementServiceInterface $evenementService)
+    public function __construct(ContainerInterface                             $container,
+                                private readonly ConnexionUtilisateurInterface $connexionUtilisateur,
+                                private readonly EvenementServiceInterface     $evenementService)
     {
         parent::__construct($container);
     }
@@ -32,7 +34,7 @@ class ControleurEvenement extends ControleurGenerique
             "evenement" => $donnees["evenement"],
             "coutTotal" => $donnees["coutTotal"],
             "dettes" => $donnees["dettes"],
-            "utilisateurConnecte" => ConnexionUtilisateur::getLoginUtilisateurConnecte()
+            "utilisateurConnecte" => $this->connexionUtilisateur->getLoginUtilisateurConnecte()
 
         ]);
     }
@@ -40,10 +42,10 @@ class ControleurEvenement extends ControleurGenerique
 
     #[Route(path: '/mesEvenements', name:'afficherListeMesEvenements', methods:["GET"])]
     public function afficherListeMesEvenements() : Response {
-        if(!ConnexionUtilisateur::estConnecte()) {
+        if(!$this->connexionUtilisateur->estConnecte()) {
             return $this->redirection("afficherFormulaireConnexion");
         }
-        $login = ConnexionUtilisateur::getLoginUtilisateurConnecte();
+        $login = $this->connexionUtilisateur->getLoginUtilisateurConnecte();
         $evenements = $this->evenementService->recupererEvenementParLogin($login);
         return $this->afficherTwig('evenement/listeEvenementsUtilisateur.html.twig', [
             "evenements" => $evenements
@@ -52,7 +54,7 @@ class ControleurEvenement extends ControleurGenerique
 
     #[Route(path: '/evenements/creer', name:'afficherFormulaireCreationEvenement', methods:["GET"])]
     public function afficherFormulaireCreationEvenement(): Response {
-        if(!ConnexionUtilisateur::estConnecte()) {
+        if(!$this->connexionUtilisateur->estConnecte()) {
             return $this->redirection("afficherFormulaireConnexion");
         }
         return $this->afficherTwig('evenement/formulaireCreationEvenement.html.twig');
@@ -61,7 +63,7 @@ class ControleurEvenement extends ControleurGenerique
     #[Route(path: '/evenements/creer', name:'creerEvenement', methods:["POST"])]
     public function creerEvenement(): Response {
         $nomEvenement = $_REQUEST["nomEvenement"];
-        $login = ConnexionUtilisateur::getLoginUtilisateurConnecte();
+        $login = $this->connexionUtilisateur->getLoginUtilisateurConnecte();
 
         try {
             $depense = $this->evenementService->creerEvenement($nomEvenement, $login);
@@ -78,7 +80,7 @@ class ControleurEvenement extends ControleurGenerique
 
     #[Route(path: '/evenements/{idEvenement}/miseAJour', name:'afficherFormulaireMiseAJourEvenement', methods:["GET"])]
     public function afficherFormulaireMiseAJourEvenement($idEvenement): Response {
-        if(!ConnexionUtilisateur::estConnecte()) {
+        if(!$this->connexionUtilisateur->estConnecte()) {
             return $this->redirection("afficherFormulaireConnexion");
         }
 
@@ -89,7 +91,7 @@ class ControleurEvenement extends ControleurGenerique
             return $this->redirection("accueil");
         }
 
-        if(!$evenement->estMembre(ConnexionUtilisateur::getLoginUtilisateurConnecte())) {
+        if(!$evenement->estMembre($this->connexionUtilisateur->getLoginUtilisateurConnecte())) {
             MessageFlash::ajouter("danger", "Vous n'avez pas de droits d'éditions sur cet evenement.");
             return $this->redirection("accueil");
         }
@@ -100,7 +102,7 @@ class ControleurEvenement extends ControleurGenerique
 
     #[Route(path: '/evenements/{idEvenement}/miseAJour', name:'mettreAJourEvenement', methods:["POST"])]
     public function mettreAJourEvenement($idEvenement): Response {
-        if (!ConnexionUtilisateur::estConnecte()) {
+        if (!$this->connexionUtilisateur->estConnecte()) {
             return $this->redirection("afficherFormulaireConnexion");
         }
 
@@ -119,7 +121,7 @@ class ControleurEvenement extends ControleurGenerique
 
     #[Route(path: '/evenements/{idEvenement}/supprimer', name:'supprimerEvenement', methods:["POST"])]
     public function supprimerEvenement($idEvenement): Response {
-        if(!ConnexionUtilisateur::estConnecte()) {
+        if(!$this->connexionUtilisateur->estConnecte()) {
             return $this->redirection("afficherFormulaireConnexion");
         }
 
@@ -136,7 +138,7 @@ class ControleurEvenement extends ControleurGenerique
 
     #[Route(path: '/evenements/{idEvenement}/ajoutMembre', name:'afficherFormulaireAjoutMembre', methods:["GET"])]
     public function afficherFormulaireAjoutMembre($idEvenement): Response {
-        if(!ConnexionUtilisateur::estConnecte()) {
+        if(!$this->connexionUtilisateur->estConnecte()) {
             return $this->redirection("afficherFormulaireConnexion");
         }
 
@@ -155,7 +157,7 @@ class ControleurEvenement extends ControleurGenerique
 
     #[Route(path: '/evenements/{idEvenement}/ajoutMembre', name:'ajouterMembre', methods:["POST"])]
     public function ajouterMembre($idEvenement): Response {
-        if (!ConnexionUtilisateur::estConnecte()) {
+        if (!$this->connexionUtilisateur->estConnecte()) {
             return $this->redirection("afficherFormulaireConnexion");
         }
 
@@ -174,7 +176,7 @@ class ControleurEvenement extends ControleurGenerique
 
     #[Route(path: '/evenements/{idEvenement}/supprimerMembre/{login}', name:'supprimerMembre', methods:["POST"])]
     public function supprimerMembre($idEvenement, $login): Response {
-        if(!ConnexionUtilisateur::estConnecte()) {
+        if(!$this->connexionUtilisateur->estConnecte()) {
             return $this->redirection("afficherFormulaireConnexion");
         }
 
@@ -191,7 +193,7 @@ class ControleurEvenement extends ControleurGenerique
 
     #[Route(path: '/evenements/{idEvenement}/quitter', name:'quitterEvenement', methods:["POST"])]
     public function quitterEvenement($idEvenement): Response {
-        if(!ConnexionUtilisateur::estConnecte()) {
+        if(!$this->connexionUtilisateur->estConnecte()) {
             return $this->redirection("afficherFormulaireConnexion");
         }
 

@@ -2,7 +2,7 @@
 
 namespace App\VeryBadSplit\Service;
 
-use App\VeryBadSplit\Lib\ConnexionUtilisateur;
+use App\VeryBadSplit\Lib\ConnexionUtilisateurSession;
 use App\VeryBadSplit\Lib\MotDePasse;
 use App\VeryBadSplit\Modele\DataObject\Depense;
 use App\VeryBadSplit\Modele\DataObject\Evenement;
@@ -150,7 +150,7 @@ class UtilisateurService implements UtilisateurServiceInterface
         $this->utilisateurRepository->supprimer($login);
     }
 
-    public function verifierConnexionUtilisateur($login, $mdp): void
+    public function verifierConnexionUtilisateur($login, $mdp): string
     {
         if (!isset($login, $mdp)) {
             throw new ServiceException("Login ou mot de passe manquant.");
@@ -161,5 +161,6 @@ class UtilisateurService implements UtilisateurServiceInterface
         if ($utilisateur == null || !MotDePasse::verifier($mdp, $utilisateur->getMdpHache())) {
             throw new ServiceException("Login ou mot de passe incorrect.");
         }
+        return $utilisateur->getLogin();
     }
 }

@@ -2,7 +2,7 @@
 
 namespace App\VeryBadSplit\Modele\Repository;
 
-use App\VeryBadSplit\Lib\ConnexionUtilisateur;
+use App\VeryBadSplit\Lib\ConnexionUtilisateurSession;
 use App\VeryBadSplit\Modele\DataObject\Depense;
 use App\VeryBadSplit\Modele\DataObject\Evenement;
 use App\VeryBadSplit\Modele\DataObject\Utilisateur;
@@ -149,7 +149,7 @@ class EvenementRepository implements EvenementRepositoryInterface
 
     public function unlog()
     {
-        if(ConnexionUtilisateur::estConnecte()) {
+        if(ConnexionUtilisateurSession::estConnecte()) {
             echo "To-DO unlog";
         }
     }

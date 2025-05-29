@@ -2,7 +2,7 @@
 
 namespace App\VeryBadSplit\Service;
 
-use App\VeryBadSplit\Lib\ConnexionUtilisateur;
+use App\VeryBadSplit\Lib\ConnexionUtilisateurSession;
 use App\VeryBadSplit\Modele\DataObject\Depense;
 use App\VeryBadSplit\Modele\Repository\DepenseRepositoryInterface;
 use App\VeryBadSplit\Modele\Repository\EvenementRepositoryInterface;
@@ -39,7 +39,7 @@ class DepenseService implements DepenseServiceInterface
         if(empty($participants)) {
             throw new ServiceException("Il faut au moins un participant.");
         }
-        if(!$evenement->estMembre(ConnexionUtilisateur::getLoginUtilisateurConnecte())) {
+        if(!$evenement->estMembre(ConnexionUtilisateurSession::getLoginUtilisateurConnecte())) {
             throw new ServiceException("Vous n'avez pas de droits d'éditions sur cet événement");
         }
         $nouveauParticipants = [];
@@ -82,7 +82,7 @@ class DepenseService implements DepenseServiceInterface
         }
 
         $evenement = $depense->getEvenement();
-        if (!$evenement->estMembre(ConnexionUtilisateur::getLoginUtilisateurConnecte())) {
+        if (!$evenement->estMembre(ConnexionUtilisateurSession::getLoginUtilisateurConnecte())) {
             throw new ServiceException("Vous n'avez pas de droits d'éditions sur cet événement");
         }
         if (!isset($titre, $montant, $payeur, $participants)) {
@@ -128,7 +128,7 @@ class DepenseService implements DepenseServiceInterface
         }
 
         $evenement = $depense->getEvenement();
-        if(!$evenement->estMembre(ConnexionUtilisateur::getLoginUtilisateurConnecte())) {
+        if(!$evenement->estMembre(ConnexionUtilisateurSession::getLoginUtilisateurConnecte())) {
             throw new ServiceException("Vous n'avez pas de droits d'éditions sur cet événement");
         }
 

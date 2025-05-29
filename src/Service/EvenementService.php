@@ -2,7 +2,7 @@
 
 namespace App\VeryBadSplit\Service;
 
-use App\VeryBadSplit\Lib\ConnexionUtilisateur;
+use App\VeryBadSplit\Lib\ConnexionUtilisateurSession;
 use App\VeryBadSplit\Modele\DataObject\Depense;
 use App\VeryBadSplit\Modele\DataObject\Evenement;
 use App\VeryBadSplit\Modele\Repository\DepenseRepositoryInterface;
@@ -122,7 +122,7 @@ class EvenementService implements EvenementServiceInterface
         if (!isset($evenement)) {
             throw new ServiceException("Événement inexistant");
         }
-        if (!$evenement->estMembre(ConnexionUtilisateur::getLoginUtilisateurConnecte())) {
+        if (!$evenement->estMembre(ConnexionUtilisateurSession::getLoginUtilisateurConnecte())) {
             throw new ServiceException("Vous n'avez pas de droits d'édition sur cet événement");
         }
 
@@ -138,10 +138,10 @@ class EvenementService implements EvenementServiceInterface
         if(!isset($evenement)) {
             throw new ServiceException("Evenement inexistant");
         }
-        if(!$evenement->estProprietaire(ConnexionUtilisateur::getLoginUtilisateurConnecte())) {
+        if(!$evenement->estProprietaire(ConnexionUtilisateurSession::getLoginUtilisateurConnecte())) {
             throw new ServiceException("Vous n'êtes pas propriétaire de cet événement");
         }
-        if($this->evenementRepository->compterNombreEvenementProprietaire(ConnexionUtilisateur::getLoginUtilisateurConnecte()) == 1) {
+        if($this->evenementRepository->compterNombreEvenementProprietaire(ConnexionUtilisateurSession::getLoginUtilisateurConnecte()) == 1) {
             throw new ServiceException("Vous ne pouvez pas supprimer cet événement car cela entrainera la supression du compte");
         }
 
@@ -170,7 +170,7 @@ class EvenementService implements EvenementServiceInterface
         if(!isset($evenement)) {
             throw new ServiceException("Evenement inexistant");
         }
-        if(!$evenement->estProprietaire(ConnexionUtilisateur::getLoginUtilisateurConnecte())) {
+        if(!$evenement->estProprietaire(ConnexionUtilisateurSession::getLoginUtilisateurConnecte())) {
             throw new ServiceException("Vous n'êtes pas propriétaire de cet événement");
         }
 
@@ -198,7 +198,7 @@ class EvenementService implements EvenementServiceInterface
             throw new ServiceException("Événement inexistant");
         }
 
-        if (!$evenement->estProprietaire(ConnexionUtilisateur::getLoginUtilisateurConnecte())) {
+        if (!$evenement->estProprietaire(ConnexionUtilisateurSession::getLoginUtilisateurConnecte())) {
             throw new ServiceException("Vous n'êtes pas propriétaire de cet événement");
         }
 
@@ -225,7 +225,7 @@ class EvenementService implements EvenementServiceInterface
             throw new ServiceException("Evenement inexistant");
         }
 
-        if(!$evenement->estProprietaire(ConnexionUtilisateur::getLoginUtilisateurConnecte())) {
+        if(!$evenement->estProprietaire(ConnexionUtilisateurSession::getLoginUtilisateurConnecte())) {
             throw new ServiceException("Vous n'êtes pas propriétaire de cet événement");
         }
 
@@ -272,19 +272,19 @@ class EvenementService implements EvenementServiceInterface
             throw new ServiceException("Evenement inexistant");
         }
 
-        $utilisateur = $this->utilisateurRepository->recuperer(ConnexionUtilisateur::getLoginUtilisateurConnecte());
+        $utilisateur = $this->utilisateurRepository->recuperer(ConnexionUtilisateurSession::getLoginUtilisateurConnecte());
 
         if($evenement->estProprietaire($utilisateur->getLogin())) {
             throw new ServiceException("Vous ne pouvez pas quitter cet événement");
         }
-        if(!$evenement->estMembre(ConnexionUtilisateur::getLoginUtilisateurConnecte())) {
+        if(!$evenement->estMembre(ConnexionUtilisateurSession::getLoginUtilisateurConnecte())) {
             throw new ServiceException("Vous n'appartenez pas à cet événement");
         }
 
         $membres = array_filter($evenement->getMembres(), function ($u) use ($utilisateur) {return $u->getLogin() !== $utilisateur->getLogin();});
         $evenement->setMembres($membres);
         $this->evenementRepository->mettreAJour($evenement);
-        $login = ConnexionUtilisateur::getLoginUtilisateurConnecte();
+        $login = ConnexionUtilisateurSession::getLoginUtilisateurConnecte();
         foreach ($evenement->getDepenses() as $depense) {
             if($depense->estPayeur($login)) {
                 $this->depenseRepository->supprimer($depense->getId());

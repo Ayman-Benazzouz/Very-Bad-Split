@@ -163,4 +163,24 @@ class UtilisateurService implements UtilisateurServiceInterface
             throw new ServiceException("Login ou mot de passe incorrect.");
         }
     }
+
+
+    public function genererEtEnregistrerTokenReinitialisation(string $email): string
+    {
+        if ($this->utilisateurRepository->existeTokenValidePourEmail($email)) {
+            throw new ServiceException("Un lien de récupération vous a déjà été envoyé récemment. Si vous ne l'avez pas reçu, veuillez réessayer ultérieurement.");
+        }
+        $token = bin2hex(random_bytes(32)); // pour l'instant en attente de l'API
+        $expiration = new \DateTimeImmutable('+15 minutes');
+        if (!$expiration) {
+            throw new ServiceException("Erreur lors de la génération de la date d'expiration.");
+        }
+
+
+        $this->utilisateurRepository->enregistrerToken($email, $token, $expiration);
+
+        return $token;
+    }
+
+
 }

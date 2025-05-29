@@ -183,4 +183,28 @@ class UtilisateurService implements UtilisateurServiceInterface
     }
 
 
+    public function reinitialiserMotDePasse(string $login, string $mdp, string $mdp2): void // À changer de service
+    {
+        if ($mdp !== $mdp2) {
+            throw new ServiceException("Les mots de passe ne correspondent pas.");
+        }
+
+        if (strlen($mdp) < 8) {
+            throw new ServiceException("Le mot de passe doit contenir au moins 8 caractères.");
+        }
+
+        if (!preg_match('/(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[!@#$%^&*_=+\-]).{6,50}/', $mdp)) {
+            throw new ServiceException("Le mot de passe doit contenir entre 6 et 50 caractères, avec au moins une minuscule, une majuscule, un chiffre et un caractère spécial.");
+        }
+
+        $utilisateur = $this->utilisateurRepository->recuperer($login);
+        if (!$utilisateur) {
+            throw new ServiceException("Utilisateur introuvable.");
+        }
+
+        $mdpHache = MotDePasse::hacher($mdp);
+        $utilisateur->setMdpHache($mdpHache);
+
+        $this->utilisateurRepository->mettreAJour($utilisateur);
+    }
 }

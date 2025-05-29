@@ -1,0 +1,36 @@
+<div class="box media has-background-black has-text-white-ter">
+    <div class="media-content">
+        <div class="is-size-3">{{ evenement.titre }}</div>
+        <div>
+            <div class="has-text-left is-size-5">
+                <span class="icon"><ion-icon name="time"></ion-icon></span>
+                <span>Créé le {{ evenement.date|date("j F Y") }}</span>
+            </div>
+            <div class="has-text-left is-size-5 mt-2">
+                <span class="icon"><ion-icon name="person"></ion-icon></span>
+                {% for membre in evenement.membres %}
+                    <span class="liste-membre-item">{{ membre.prenom|upper|first }}{{ membre.nom|upper|first }}</span>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    <div class="media-right">
+        <div class="buttons">
+            <a class="icon-container" href="{{ route("afficherEvenement", {'codeEvenement' : evenement.codeSecret}) }}">
+                <span class="icon"><ion-icon name="eye"></ion-icon></span>
+            </a>
+            {% if evenement.proprietaire.login == loginUtilisateurConnecte %}
+                <a class="icon-container" href="{{ route("afficherFormulaireMiseAJourEvenement", {'idEvenement' : evenement.id}) }}">
+                    <span class="icon"><ion-icon name="pencil"></ion-icon></span>
+                </a>
+                <button class="delete" data-id-evenement="{{ evenement.id }}"></button>
+            {% else %}
+                <form action="{{ route('quitterEvenement', {'idEvenement': evenement.id}) }}" method="post" style="display: inline;">
+                    <button class="icon-container" type="submit">
+                        <span class="icon"><ion-icon name="person-remove"></ion-icon></span>
+                    </button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+</div>

@@ -1,3 +1,8 @@
+{% extends "base.html.twig" %}
+
+{% block page_title %}Détails du compte{% endblock %}
+
+{% block page_content %}
 <div class="hero-body pt-0 mt-0">
     <div class="container">
         <div class="columns is-centered">
@@ -9,14 +14,14 @@
                             <div class="field">
                                 <label class="label is-size-4" for="login">Nom d'utilisateur</label>
                                 <div class="control has-icons-left">
-                                    <input id="login" name="login" class="input is-large has-background-black" type="text" value="{{ utilisateur.getLogin()|e }}" disabled>
+                                    <input id="login" name="login" class="input is-large has-background-black" type="text" value="{{ utilisateur.login|e }}" disabled>
                                     <span class="icon is-left"><ion-icon name="person"></ion-icon></span>
                                 </div>
                             </div>
                             <div class="field">
                                 <label class="label is-size-4" for="email">Adresse email</label>
                                 <div class="control has-icons-left">
-                                    <input id="email" name="email" class="input is-large has-background-black" type="email" value="{{ utilisateur.getEmail()|e }}" disabled>
+                                    <input id="email" name="email" class="input is-large has-background-black" type="email" value="{{ utilisateur.email|e }}" disabled>
                                     <span class="icon is-left"><ion-icon name="document"></ion-icon></span>
                                 </div>
                             </div>
@@ -27,25 +32,25 @@
                             <div class="field">
                                 <label class="label is-size-4" for="prenom">Prénom</label>
                                 <div class="control has-icons-left">
-                                    <input id="prenom" name="prenom" class="input is-large has-background-black" type="text" value="{{ utilisateur.getPrenom()|e }}" disabled>
+                                    <input id="prenom" name="prenom" class="input is-large has-background-black" type="text" value="{{ utilisateur.prenom|e }}" disabled>
                                     <span class="icon is-left"><ion-icon name="document"></ion-icon></span>
                                 </div>
                             </div>
                             <div class="field">
                                 <label class="label is-size-4" for="nom">Nom</label>
                                 <div class="control has-icons-left">
-                                    <input id="nom" name="nom" class="input is-large has-background-black" type="text" value="{{ utilisateur.getNom()|e }}" disabled>
+                                    <input id="nom" name="nom" class="input is-large has-background-black" type="text" value="{{ utilisateur.nom|e }}" disabled>
                                     <span class="icon is-left"><ion-icon name="document"></ion-icon></span>
                                 </div>
                             </div>
                         </div>
                     </div>
                     <div class="buttons is-centered mt-5">
-                        <a class="button is-link" href="controleurFrontal.php?action=afficherFormulaireMiseAJour&controleur=utilisateur">
+                        <a class="button is-link" href="{{ route('afficherFormulaireMiseAJour') }}">
                             <span class="icon is-left"><ion-icon name="pencil"></ion-icon></span>
                             <span>Mettre à jour le compte</span>
                         </a>
-                        <a class="button is-danger" href="controleurFrontal.php?action=supprimer&controleur=utilisateur&login={{ utilisateur.getLogin()|url_encode }}">
+                        <a class="button is-danger" href="{{ route('supprimer', {'login' : utilisateur.login}) }}">
                             <span class="icon is-left"><ion-icon name="trash"></ion-icon></span>
                             <span>Supprimer le compte</span>
                         </a>
@@ -55,3 +60,4 @@
         </div>
     </div>
 </div>
+{% endblock %}

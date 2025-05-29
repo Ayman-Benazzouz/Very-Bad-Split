@@ -1,0 +1,31 @@
+<div class="box media">
+    <div class="media-content">
+        <div class="is-size-4">
+            <span><strong>{{ depense.titre|e }}</strong></span>
+        </div>
+        <div class="has-text-left is-size-5">
+            <span class="icon is-left"><ion-icon name="time"></ion-icon></span>
+            <span>Le {{ depense.date|date("j F Y")|e }}</span>
+        </div>
+        <div class="has-text-left is-size-5">
+            <span class="icon is-left"><ion-icon name="card"></ion-icon></span>
+            <span>{{ depense.montant|number_format(2, '.', ' ')|e }}€ payé par {{ depense.payeur.prenom|e }} {{ depense.payeur.nom|e }}</span>
+        </div>
+        <div class="has-text-left is-size-5 mt-2">
+            <span class="icon is-left"><ion-icon name="person"></ion-icon></span>
+            {% for participant in depense.participants %}
+                <span class="liste-membre-item">{{ participant.prenom|upper|first|e }}{{ participant.nom|upper|first|e }}</span>
+            {% endfor %}
+        </div>
+    </div>
+    <div class="media-right">
+        {% if evenement.estMembre(utilisateurConnecte) %}
+            <a class="icon-container" href="{{ route('afficherFormulaireMiseAJourDepense', {'idDepense': depense.id}) }}">
+                <span class="icon pb-3"><ion-icon name="pencil"></ion-icon></span>
+            </a>
+            <form action="{{ route('supprimerDepense', {'idDepense': depense.id}) }}" method="post" style="display: inline;">
+                <button class="delete" type="submit"></button>
+            </form>
+        {% endif %}
+    </div>
+</div>

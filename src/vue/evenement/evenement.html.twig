@@ -55,37 +55,7 @@
                                 </div>
                                 <div class="mt-5 is-overflow-y-auto scrollable-list pr-3">
                                     {% for depense in evenement.depenses %}
-                                        <div class="box media">
-                                            <div class="media-content">
-                                                <div class="is-size-4">
-                                                    <span><strong>{{ depense.titre|e }}</strong></span>
-                                                </div>
-                                                <div class="has-text-left is-size-5">
-                                                    <span class="icon is-left"><ion-icon name="time"></ion-icon></span>
-                                                    <span>Le {{ depense.date|date("j F Y")|e }}</span>
-                                                </div>
-                                                <div class="has-text-left is-size-5">
-                                                    <span class="icon is-left"><ion-icon name="card"></ion-icon></span>
-                                                    <span>{{ depense.montant|number_format(2, '.', ' ')|e }}€ payé par {{ depense.payeur.prenom|e }} {{ depense.payeur.nom|e }}</span>
-                                                </div>
-                                                <div class="has-text-left is-size-5 mt-2">
-                                                    <span class="icon is-left"><ion-icon name="person"></ion-icon></span>
-                                                    {% for participant in depense.participants %}
-                                                        <span class="liste-membre-item">{{ participant.prenom|upper|first|e }}{{ participant.nom|upper|first|e }}</span>
-                                                    {% endfor %}
-                                                </div>
-                                            </div>
-                                            <div class="media-right">
-                                                {% if evenement.estMembre(utilisateurConnecte) %}
-                                                    <a class="icon-container" href="{{ route('afficherFormulaireMiseAJourDepense', {'idDepense': depense.id}) }}">
-                                                        <span class="icon pb-3"><ion-icon name="pencil"></ion-icon></span>
-                                                    </a>
-                                                    <form action="{{ route('supprimerDepense', {'idDepense': depense.id}) }}" method="post" style="display: inline;">
-                                                        <button class="delete" type="submit"></button>
-                                                    </form>
-                                                {% endif %}
-                                            </div>
-                                        </div>
+                                        {{ include('evenement/composants/composantDepense.html.twig', {'depense': depense}) }}
                                     {% endfor %}
                                 </div>
                             </div>
@@ -102,28 +72,7 @@
                                     </div>
                                     <div class="mt-5 has-background-black-ter is-overflow-y-auto scrollable-list pr-3">
                                         {% for membre in evenement.membres %}
-                                            <div class="box media">
-                                                <div class="media-content">
-                                                    <div class="is-size-4 is-wrapped">
-                                                        <span><strong>{{ membre.prenom|e }} {{ membre.nom|e }}</strong></span>
-                                                    </div>
-                                                    {% for dette in dettes[membre.login] %}
-                                                        {% if dette.montant > 0 %}
-                                                            <div class="has-text-left is-size-5">
-                                                                <span class="icon is-left"><ion-icon name="card"></ion-icon></span>
-                                                                <span>Doit {{ dette.montant|number_format(2, '.', ' ')|e }}€ à {{ dette.membre.prenom|e }} {{ dette.membre.nom|e }}</span>
-                                                            </div>
-                                                        {% endif %}
-                                                    {% endfor %}
-                                                </div>
-                                                <div class="media-right">
-                                                    {% if evenement.estProprietaire(utilisateurConnecte) and evenement.proprietaire.login != membre.login %}
-                                                        <form action="{{ route('supprimerMembre', {'idEvenement': evenement.id, 'login': membre.login}) }}" method="post" style="display: inline;">
-                                                            <button class="delete" type="submit"></button>
-                                                        </form>
-                                                    {% endif %}
-                                                </div>
-                                            </div>
+                                            {{ include('evenement/composants/composantMembre.html.twig', {'membre': membre}) }}
                                         {% endfor %}
                                     </div>
                                 </div>

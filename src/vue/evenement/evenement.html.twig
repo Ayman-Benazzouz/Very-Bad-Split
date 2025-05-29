@@ -32,10 +32,12 @@
                                             </button>
                                         </form>
                                     {% else %}
-                                        <a class="button is-danger" href="{{ route('quitterEvenement', {'idEvenement': evenement.id}) }}">
-                                            <span class="icon is-left"><ion-icon name="person-remove"></ion-icon></span>
-                                            <span>Quitter</span>
-                                        </a>
+                                        <form action="{{ route('quitterEvenement', {'idEvenement': evenement.id}) }}" method="post" style="display: inline;">
+                                            <button class="button is-danger" type="submit">
+                                                <span class="icon is-left"><ion-icon name="person-remove"></ion-icon></span>
+                                                <span>Quitter</span>
+                                            </button>
+                                        </form>
                                     {% endif %}
                                 {% endif %}
                             </div>
@@ -80,7 +82,8 @@
                                                     </a>
                                                     <form action="{{ route('supprimerDepense', {'idDepense': depense.id}) }}" method="post" style="display: inline;">
                                                         <button class="delete" type="submit"></button>
-                                                    </form>                                                {% endif %}
+                                                    </form>
+                                                {% endif %}
                                             </div>
                                         </div>
                                     {% endfor %}

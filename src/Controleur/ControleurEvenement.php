@@ -189,7 +189,7 @@ class ControleurEvenement extends ControleurGenerique
         return $this->redirection("afficherEvenement", ["codeEvenement" => $evenement->getCodeSecret()]);
     }
 
-    #[Route(path: '/evenements/{idEvenement}/quitter', name:'quitterEvenement', methods:["GET"])]
+    #[Route(path: '/evenements/{idEvenement}/quitter', name:'quitterEvenement', methods:["POST"])]
     public function quitterEvenement($idEvenement): Response {
         if(!ConnexionUtilisateur::estConnecte()) {
             return $this->redirection("afficherFormulaireConnexion");

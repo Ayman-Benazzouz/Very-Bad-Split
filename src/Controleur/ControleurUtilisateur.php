@@ -4,24 +4,27 @@ namespace App\VeryBadSplit\Controleur;
 
 use App\VeryBadSplit\Lib\ConnexionUtilisateur;
 use App\VeryBadSplit\Lib\MessageFlash;
+use App\VeryBadSplit\Modele\Repository\UtilisateurRepository;
 use App\VeryBadSplit\Service\Exception\ServiceException;
+use App\VeryBadSplit\Service\PhpMailerServiceInterface;
 use App\VeryBadSplit\Service\UtilisateurServiceInterface;
 use Psr\Container\ContainerInterface;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
+
 class ControleurUtilisateur extends ControleurGenerique
 {
-    public function __construct(ContainerInterface $container, private UtilisateurServiceInterface $utilisateurService)
+    public function __construct(ContainerInterface $container, private UtilisateurServiceInterface $utilisateurService, private PhpMailerServiceInterface $phpMailerService)
     {
         parent::__construct($container);
     }
 
 
-    #[Route(path: '/utilisateurs/detail', name:'afficherDetail', methods:["GET"])]
+    #[Route(path: '/utilisateurs/detail', name: 'afficherDetail', methods: ["GET"])]
     public function afficherDetail(): Response
     {
-        if(!ConnexionUtilisateur::estConnecte()) {
+        if (!ConnexionUtilisateur::estConnecte()) {
             return $this->redirection("afficherFormulaireConnexion");
         }
         $utilisateur = $this->utilisateurService->recupererUtilisateurParLogin(ConnexionUtilisateur::getLoginUtilisateurConnecte());
@@ -30,19 +33,19 @@ class ControleurUtilisateur extends ControleurGenerique
         ]);
     }
 
-    #[Route(path: '/utilisateurs/inscription', name:'afficherFormulaireCreation', methods:["GET"])]
+    #[Route(path: '/utilisateurs/inscription', name: 'afficherFormulaireCreation', methods: ["GET"])]
     public function afficherFormulaireCreation(): Response
     {
-        if(ConnexionUtilisateur::estConnecte()) {
+        if (ConnexionUtilisateur::estConnecte()) {
             return $this->redirection("afficherListeMesEvenements");
         }
         return $this->afficherTwig("utilisateur/formulaireCreation.html.twig");
     }
 
-    #[Route(path: '/utilisateurs/inscription', name:'creerDepuisFormulaire', methods:["POST"])]
+    #[Route(path: '/utilisateurs/inscription', name: 'creerDepuisFormulaire', methods: ["POST"])]
     public function creerDepuisFormulaire(): Response
     {
-        if(ConnexionUtilisateur::estConnecte()) {
+        if (ConnexionUtilisateur::estConnecte()) {
             return $this->redirection("afficherListeMesEvenements");
         }
 
@@ -64,10 +67,10 @@ class ControleurUtilisateur extends ControleurGenerique
         return $this->redirection("afficherFormulaireConnexion");
     }
 
-    #[Route(path: '/utilisateurs/miseAJour', name:'afficherFormulaireMiseAJour', methods:["GET"])]
+    #[Route(path: '/utilisateurs/miseAJour', name: 'afficherFormulaireMiseAJour', methods: ["GET"])]
     public function afficherFormulaireMiseAJour(): Response
     {
-        if(!ConnexionUtilisateur::estConnecte()) {
+        if (!ConnexionUtilisateur::estConnecte()) {
             return $this->redirection("afficherFormulaireConnexion");
         }
         $login = ConnexionUtilisateur::getLoginUtilisateurConnecte();
@@ -77,7 +80,7 @@ class ControleurUtilisateur extends ControleurGenerique
         ]);
     }
 
-    #[Route(path: '/utilisateurs/miseAJour', name:'mettreAJour', methods:["POST"])]
+    #[Route(path: '/utilisateurs/miseAJour', name: 'mettreAJour', methods: ["POST"])]
     public function mettreAJour(): Response
     {
         // $x = ConnexionUtilisateur::tel();
@@ -103,10 +106,10 @@ class ControleurUtilisateur extends ControleurGenerique
         return $this->redirection("afficherDetail");
     }
 
-    #[Route(path: '/utilisateurs/supprimer', name:'supprimer', methods:["POST"])]
+    #[Route(path: '/utilisateurs/supprimer', name: 'supprimer', methods: ["POST"])]
     public function supprimer(): Response
     {
-        if(!ConnexionUtilisateur::estConnecte()) {
+        if (!ConnexionUtilisateur::estConnecte()) {
             return $this->redirection("afficherFormulaireConnexion");
         }
 
@@ -123,19 +126,19 @@ class ControleurUtilisateur extends ControleurGenerique
         return $this->redirection("accueil");
     }
 
-    #[Route(path: '/utilisateurs/connexion', name:'afficherFormulaireConnexion', methods:["GET"])]
+    #[Route(path: '/utilisateurs/connexion', name: 'afficherFormulaireConnexion', methods: ["GET"])]
     public function afficherFormulaireConnexion(): Response
     {
-        if(ConnexionUtilisateur::estConnecte()) {
+        if (ConnexionUtilisateur::estConnecte()) {
             return $this->redirection("afficherListeMesEvenements");
         }
         return $this->afficherTwig("utilisateur/formulaireConnexion.html.twig");
     }
 
-    #[Route(path: '/utilisateurs/connexion', name:'connecter', methods:["POST"])]
+    #[Route(path: '/utilisateurs/connexion', name: 'connecter', methods: ["POST"])]
     public function connecter(): Response
     {
-        if(ConnexionUtilisateur::estConnecte()) {
+        if (ConnexionUtilisateur::estConnecte()) {
             return $this->redirection("afficherListeMesEvenements");
         }
 
@@ -145,7 +148,7 @@ class ControleurUtilisateur extends ControleurGenerique
         try {
             $this->utilisateurService->verifierConnexionUtilisateur($login, $mdp);
             ConnexionUtilisateur::connecter($login);
-        }catch (ServiceException $e) {
+        } catch (ServiceException $e) {
             MessageFlash::ajouter("error", $e->getMessage());
             return $this->redirection("afficherFormulaireConnexion");
         }
@@ -154,7 +157,7 @@ class ControleurUtilisateur extends ControleurGenerique
         return $this->redirection("afficherListeMesEvenements");
     }
 
-    #[Route(path: '/utilisateurs/deconnexion', name:'deconnecter', methods:["GET"])]
+    #[Route(path: '/utilisateurs/deconnexion', name: 'deconnecter', methods: ["GET"])]
     public function deconnecter(): Response
     {
         if (!ConnexionUtilisateur::estConnecte()) {
@@ -166,21 +169,47 @@ class ControleurUtilisateur extends ControleurGenerique
         return $this->redirection("accueil");
     }
 
-    #[Route(path: '/utilisateurs/recuperer', name:'afficherFormulaireRecuperationCompte', methods:["GET"])]
-    public function afficherFormulaireRecuperationCompte(): Response {
-        if(ConnexionUtilisateur::estConnecte()) {
+    #[Route(path: '/utilisateurs/recuperer', name: 'afficherFormulaireRecuperationCompte', methods: ["GET"])]
+    public function afficherFormulaireRecuperationCompte(): Response
+    {
+        if (ConnexionUtilisateur::estConnecte()) {
             return $this->redirection("afficherListeMesEvenements");
         }
         return $this->afficherTwig('utilisateur/formulaireRecuperationCompte.html.twig');
     }
 
-    #[Route(path: '/utilisateurs/recuperer', name:'recupererCompte', methods:["POST"])]
-    public function recupererCompte(): Response {
-        if(ConnexionUtilisateur::estConnecte()) {
+    #[Route(path: '/utilisateurs/recuperer', name: 'recupererCompte', methods: ["POST"])]
+    public function recupererCompte(): Response
+    {
+        if (ConnexionUtilisateur::estConnecte()) {
             return $this->redirection("afficherListeMesEvenements");
         }
 
         $email = $_REQUEST["email"] ?? null;
+
+
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            MessageFlash::ajouter("error", "Adresse email invalide.");
+            return $this->redirection("afficherFormulaireRecuperationCompte");
+        }
+
+        $utilisateurTest = $this->utilisateurService->recupererUtilisateursParEmail($email);
+        if (!$utilisateurTest) {
+            MessageFlash::ajouter("error", "Aucun utilisateur trouvé avec cette adresse email.");
+            return $this->redirection("afficherFormulaireRecuperationCompte");
+        }
+
+        try {
+            $token = $this->utilisateurService->genererEtEnregistrerTokenReinitialisation($email);
+            $this->phpMailerService->envoyerVerificationEmail($email, $token);
+            MessageFlash::ajouter("success", "Veuillez consulter vos mails afin de finaliser la récupération du compte");
+        } catch (ServiceException $e) {
+            MessageFlash::ajouter("error", $e->getMessage());
+        }
+
+        return $this->afficherTwig('base/accueil.html.twig');
+    }
+
 
         try {
             $utilisateurs = $this->utilisateurService->recupererUtilisateursParEmail($email, false);

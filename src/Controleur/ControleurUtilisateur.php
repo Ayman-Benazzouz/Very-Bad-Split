@@ -211,8 +211,19 @@ class ControleurUtilisateur extends ControleurGenerique
     }
 
 
+    #[Route(path: '/utilisateurs/verificationMail', name: 'verificationEmail', methods: ['GET'])]
+    public function verifierEmail(): Response
+    {
+
+        $token = $_REQUEST["token"] ?? null;
+
+        if (!$token) {
+            MessageFlash::ajouter("error", "Lien invalide ou incomplet.");
+            return $this->afficherTwig('base/accueil.html.twig');
+        }
+
         try {
-            $utilisateurs = $this->utilisateurService->recupererUtilisateursParEmail($email, false);
+            $utilisateur = $this->phpMailerService->verifierEmail($token);
         } catch (ServiceException $e) {
             MessageFlash::ajouter("error", $e->getMessage());
             return $this->redirection("afficherFormulaireRecuperationCompte");
@@ -221,5 +232,17 @@ class ControleurUtilisateur extends ControleurGenerique
         return $this->afficherTwig('utilisateur/resultatRecuperationCompte.html.twig', [
             "utilisateurs" => $utilisateurs
         ]);
+        if ($utilisateur) {
+            MessageFlash::ajouter('success', "Votre email a bien été vérifié.");
+            return $this->afficherTwig('utilisateur/resultatRecuperationCompte.html.twig', [
+                "utilisateurs" => [$utilisateur]
+            ]);
+        }
+
+        MessageFlash::ajouter("error", "Lien invalide/expiré ou utilisateur non trouvé.");
+        return $this->afficherTwig('base/accueil.html.twig');
+    }
+
+
     }
 }

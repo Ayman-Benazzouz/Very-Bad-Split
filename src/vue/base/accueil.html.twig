@@ -8,7 +8,7 @@
             <div class="columns has-text-centered has-text-white-ter is-size-3">
                 <div class="column">
                     <p>Bienvenue sur <strong>Very Bad Split</strong>!</p>
-                    {% if loginUtilisateurConnecte is not null %}
+                    {% if connexionUtilisateur.loginUtilisateurConnecte is not null %}
                         <div class="has-text-centered mt-3">
                             <a class="button has-background-black is-size-3" href="{{ route("afficherListeMesEvenements") }}">
                                 <span class="icon is-left"><ion-icon name="eye"></ion-icon></span>

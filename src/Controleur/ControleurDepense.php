@@ -49,18 +49,15 @@ class ControleurDepense extends ControleurGenerique
 
     #[Route(path: '/depenses/creer', name:'creerDepense', methods:["POST"])]
     public function creerDepense(): Response {
-        if(!$this->connexionUtilisateur->estConnecte()) {
-            return $this->redirection("afficherFormulaireConnexion");
-        }
-
         $idEvenement = $_REQUEST["idEvenement"] ?? null;
+        $loginCreateurDepense = $this->connexionUtilisateur->getLoginUtilisateurConnecte();
         $titre = $_REQUEST["titre"] ?? null;
         $montant = $_REQUEST["montant"] ?? null;
         $payeur = $_REQUEST["payeur"] ?? null;
         $participants = $_REQUEST["participants"] ?? null;
 
         try {
-            $depense = $this->depenseService->creerDepense($idEvenement, $titre, $montant, $payeur, $participants);
+            $depense = $this->depenseService->creerDepense($idEvenement, $loginCreateurDepense, $titre, $montant, $payeur, $participants);
         } catch (ServiceException $e) {
             MessageFlash::ajouter("error", $e->getMessage());
             return $this->redirection("accueil");
@@ -98,13 +95,14 @@ class ControleurDepense extends ControleurGenerique
             return $this->redirection("afficherFormulaireConnexion");
         }
 
+        $loginModifieurDepense = $this->connexionUtilisateur->getLoginUtilisateurConnecte();
         $titre = $_POST['titre'] ?? null;
         $montant = $_POST['montant'] ?? null;
         $payeur = $_POST['payeur'] ?? null;
         $participants = $_POST['participants'] ?? null;
 
         try {
-            $depense = $this->depenseService->mettreAJourDepense($idDepense, $titre, $montant, $payeur, $participants);
+            $depense = $this->depenseService->mettreAJourDepense($idDepense, $loginModifieurDepense, $titre, $montant, $payeur, $participants);
         } catch (ServiceException $e) {
             MessageFlash::ajouter("error", $e->getMessage());
             return $this->redirection("accueil");
@@ -120,8 +118,9 @@ class ControleurDepense extends ControleurGenerique
             return $this->redirection("afficherFormulaireConnexion");
         }
 
+        $loginSupprimeurDepense = $this->connexionUtilisateur->getLoginUtilisateurConnecte();
         try {
-            $depense = $this->depenseService->supprimerDepense($idDepense);
+            $depense = $this->depenseService->supprimerDepense($idDepense, $loginSupprimeurDepense);
         } catch (ServiceException $e) {
             MessageFlash::ajouter("error", $e->getMessage());
             return $this->redirection("accueil");

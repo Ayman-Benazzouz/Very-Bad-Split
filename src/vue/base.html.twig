@@ -11,8 +11,7 @@
 <body>
 <script>
     let siteBase = "{{ asset('.') }}";
-    let apiBase = siteBase+"/api/";
-    // let pagePersoBase = siteBase+"/utilisateurs/";
+    let apiBase = siteBase + "/api/";
 </script>
 <section class="hero is-fullheight">
     <div class="hero-head pb-0 mb-0">
@@ -29,7 +28,7 @@
                 <div id="navSite" class="navbar-menu">
                     <div class="navbar-start">
                         <a href="{{ route("accueil") }}" class="navbar-item">Accueil</a>
-                        {% if loginUtilisateurConnecte is not null %}
+                        {% if connexionUtilisateur.loginUtilisateurConnecte is not null %}
                             <a href="{{ route("afficherListeMesEvenements") }}" class="navbar-item">Mes évenements</a>
                             <a href="{{ route("afficherDetail") }}" class="navbar-item">Mon compte</a>
                             <a href="{{ route("deconnecter") }}" class="navbar-item">Se déconnecter</a>

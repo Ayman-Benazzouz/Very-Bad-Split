@@ -139,7 +139,7 @@ class ControleurUtilisateur extends ControleurGenerique
     #[Route(path: '/utilisateurs/connexion', name:'connecter', methods:["POST"])]
     public function connecter(): Response
     {
-        if($this->connexionUtilisateurSession->estConnecte()) {
+        if($this->connexionUtilisateurSession->estConnecte() && $this->connexionUtilisateurJWT->estConnecte()) {
             return $this->redirection("afficherListeMesEvenements");
         }
 
@@ -162,7 +162,7 @@ class ControleurUtilisateur extends ControleurGenerique
     #[Route(path: '/utilisateurs/deconnexion', name:'deconnecter', methods:["GET"])]
     public function deconnecter(): Response
     {
-        if (!$this->connexionUtilisateurSession->estConnecte()) {
+        if (!$this->connexionUtilisateurSession->estConnecte() && !$this->connexionUtilisateurJWT->estConnecte()) {
             MessageFlash::ajouter("danger", "Utilisateur non connecté.");
             return $this->redirection("accueil");
         }

@@ -106,10 +106,11 @@ class ControleurEvenement extends ControleurGenerique
             return $this->redirection("afficherFormulaireConnexion");
         }
 
+        $loginProprietaire = $this->connexionUtilisateur->getLoginUtilisateurConnecte();
         $nomEvenement = $_POST['nomEvenement'] ?? null;
 
         try {
-            $codeSecret = $this->evenementService->mettreAJourEvenement($idEvenement, $nomEvenement);
+            $codeSecret = $this->evenementService->mettreAJourEvenement($idEvenement, $loginProprietaire, $nomEvenement);
         } catch (ServiceException $e) {
             MessageFlash::ajouter("error", $e->getMessage());
             return $this->redirection("accueil");
@@ -125,8 +126,9 @@ class ControleurEvenement extends ControleurGenerique
             return $this->redirection("afficherFormulaireConnexion");
         }
 
+        $loginProprietaire = $this->connexionUtilisateur->getLoginUtilisateurConnecte();
         try {
-            $this->evenementService->supprimerEvenement($idEvenement);
+            $this->evenementService->supprimerEvenement($idEvenement, $loginProprietaire);
         } catch (ServiceException $e) {
             MessageFlash::ajouter("error", $e->getMessage());
             return $this->redirection("accueil");
@@ -142,8 +144,9 @@ class ControleurEvenement extends ControleurGenerique
             return $this->redirection("afficherFormulaireConnexion");
         }
 
+        $loginProprietaire = $this->connexionUtilisateur->getLoginUtilisateurConnecte();
         try {
-            $donnees = $this->evenementService->recupererDonneesAjoutMembre($idEvenement);
+            $donnees = $this->evenementService->recupererDonneesAjoutMembre($idEvenement, $loginProprietaire);
         } catch (ServiceException $e) {
             MessageFlash::ajouter("error", $e->getMessage());
             return $this->redirection("accueil");
@@ -161,10 +164,11 @@ class ControleurEvenement extends ControleurGenerique
             return $this->redirection("afficherFormulaireConnexion");
         }
 
+        $loginProprietaire = $this->connexionUtilisateur->getLoginUtilisateurConnecte();
         $login = $_POST['login'] ?? null;
 
         try {
-            $evenement = $this->evenementService->ajouterMembre($idEvenement, $login);
+            $evenement = $this->evenementService->ajouterMembre($idEvenement, $loginProprietaire, $login);
         } catch (ServiceException $e) {
             MessageFlash::ajouter("error", $e->getMessage());
             return $this->redirection("accueil");
@@ -180,8 +184,9 @@ class ControleurEvenement extends ControleurGenerique
             return $this->redirection("afficherFormulaireConnexion");
         }
 
+        $loginProprietaire = $this->connexionUtilisateur->getLoginUtilisateurConnecte();
         try {
-            $evenement = $this->evenementService->supprimerMembre($idEvenement, $login);
+            $evenement = $this->evenementService->supprimerMembre($idEvenement, $loginProprietaire, $login);
         } catch (ServiceException $e) {
             MessageFlash::ajouter("error", $e->getMessage());
             return $this->redirection("accueil");
@@ -197,8 +202,9 @@ class ControleurEvenement extends ControleurGenerique
             return $this->redirection("afficherFormulaireConnexion");
         }
 
+        $login = $this->connexionUtilisateur->getLoginUtilisateurConnecte();
         try {
-            $this->evenementService->quitterEvenement($idEvenement);
+            $this->evenementService->quitterEvenement($idEvenement, $login);
         } catch (ServiceException $e) {
             MessageFlash::ajouter("error", $e->getMessage());
             return $this->redirection("accueil");

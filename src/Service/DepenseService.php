@@ -13,9 +13,9 @@ use Symfony\Component\HttpFoundation\Response;
 
 class DepenseService implements DepenseServiceInterface
 {
-    public function __construct(private DepenseRepositoryInterface $depenseRepository,
-                                private EvenementRepositoryInterface $evenementRepository,
-                                private UtilisateurRepositoryInterface $utilisateurRepository) {}
+    public function __construct(private readonly DepenseRepositoryInterface     $depenseRepository,
+                                private readonly EvenementRepositoryInterface   $evenementRepository,
+                                private readonly UtilisateurRepositoryInterface $utilisateurRepository) {}
 
     public function recupererDepenseParId($idDepense, $autoriserNull = true) : ?Depense {
         $depense = $this->depenseRepository->recuperer($idDepense);
@@ -25,7 +25,10 @@ class DepenseService implements DepenseServiceInterface
         return $depense;
     }
 
-    public function creerDepense($idEvenement, $titre, $montant, $payeur, $participants): Depense {
+    public function creerDepense($idEvenement, $loginCreateurDepense, $titre, $montant, $payeur, $participants): Depense {
+        if (!isset($loginCreateurDepense)) {
+            throw new ServiceException("Il faut être connecté pour effectuer cette action", Response::HTTP_NOT_FOUND);
+        }
         if(!isset($idEvenement)) {
             throw new ServiceException("Identifiant d'événement manquant");
         }
@@ -39,7 +42,7 @@ class DepenseService implements DepenseServiceInterface
         if(empty($participants)) {
             throw new ServiceException("Il faut au moins un participant.");
         }
-        if(!$evenement->estMembre(ConnexionUtilisateurSession::getLoginUtilisateurConnecte())) {
+        if(!$evenement->estMembre($loginCreateurDepense)) {
             throw new ServiceException("Vous n'avez pas de droits d'éditions sur cet événement");
         }
         $nouveauParticipants = [];
@@ -75,14 +78,14 @@ class DepenseService implements DepenseServiceInterface
         return $depense;
     }
 
-    public function mettreAJourDepense($idDepense, $titre, $montant, $payeur, $participants): Depense {
+    public function mettreAJourDepense($idDepense, $loginModifieurDepense, $titre, $montant, $payeur, $participants): Depense {
         $depense = $this->depenseRepository->recuperer($idDepense);
         if (!isset($depense)) {
             throw new ServiceException("Dépense inexistante");
         }
 
         $evenement = $depense->getEvenement();
-        if (!$evenement->estMembre(ConnexionUtilisateurSession::getLoginUtilisateurConnecte())) {
+        if (!$evenement->estMembre($loginModifieurDepense)) {
             throw new ServiceException("Vous n'avez pas de droits d'éditions sur cet événement");
         }
         if (!isset($titre, $montant, $payeur, $participants)) {
@@ -121,14 +124,14 @@ class DepenseService implements DepenseServiceInterface
         return $depense;
     }
 
-    public function supprimerDepense($idDepense): Depense {
+    public function supprimerDepense($idDepense, $loginSupprimeurDepense): Depense {
         $depense = $this->depenseRepository->recuperer($idDepense);
         if(!isset($depense)) {
             throw new ServiceException("Dépense inexistante");
         }
 
         $evenement = $depense->getEvenement();
-        if(!$evenement->estMembre(ConnexionUtilisateurSession::getLoginUtilisateurConnecte())) {
+        if(!$evenement->estMembre($loginSupprimeurDepense)) {
             throw new ServiceException("Vous n'avez pas de droits d'éditions sur cet événement");
         }
 

@@ -4,7 +4,7 @@ namespace App\VeryBadSplit\Lib;
 
 interface ConnexionUtilisateurInterface
 {
-    public function connecter(string $loginUtilisateur): void;
+    public function connecter(string $login): void;
 
     public function estConnecte(): bool;
 

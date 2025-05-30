@@ -9,11 +9,13 @@ use App\VeryBadSplit\Modele\Repository\UtilisateurRepository;
 class ConnexionUtilisateurSession implements ConnexionUtilisateurInterface
 {
     private string $cleConnexion = "_utilisateurConnecte";
+    private ?string $loginUtilisateurConnecte = null;
 
-    public function connecter(string $loginUtilisateur): void
+    public function connecter(string $login): void
     {
+        $this->loginUtilisateurConnecte = $login;
         $session = Session::getInstance();
-        $session->enregistrer($this->cleConnexion, $loginUtilisateur);
+        $session->enregistrer($this->cleConnexion, $login);
     }
 
     public function estConnecte(): bool
@@ -24,6 +26,7 @@ class ConnexionUtilisateurSession implements ConnexionUtilisateurInterface
 
     public function deconnecter() : void
     {
+        $this->loginUtilisateurConnecte = null;
         $session = Session::getInstance();
         $session->supprimer($this->cleConnexion);
     }

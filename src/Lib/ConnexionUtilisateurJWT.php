@@ -6,9 +6,9 @@ use App\VeryBadSplit\Modele\HTTP\Cookie;
 
 class ConnexionUtilisateurJWT implements ConnexionUtilisateurInterface
 {
-    public function connecter(string $loginUtilisateur): void
+    public function connecter(string $login): void
     {
-        Cookie::enregistrer("auth_token", JsonWebToken::encoder(["loginUtilisateur" => $loginUtilisateur]));
+        Cookie::enregistrer("auth_token", JsonWebToken::encoder(["login" => $login]));
     }
 
     public function estConnecte(): bool
@@ -18,8 +18,9 @@ class ConnexionUtilisateurJWT implements ConnexionUtilisateurInterface
 
     public function deconnecter(): void
     {
-        if (Cookie::contient("auth_token"))
+        if (Cookie::contient("auth_token")) {
             Cookie::supprimer("auth_token");
+        }
     }
 
     public function getLoginUtilisateurConnecte(): ?string
@@ -27,7 +28,8 @@ class ConnexionUtilisateurJWT implements ConnexionUtilisateurInterface
         if (Cookie::contient("auth_token")) {
             $jwt = Cookie::lire("auth_token");
             $donnees = JsonWebToken::decoder($jwt);
-            return $donnees["loginUtilisateur"] ?? null;
+            echo "<script>console.log('" . $donnees["login"] . "');</script>";
+            return $donnees["login"] ?? null;
         } else {
             return null;
         }

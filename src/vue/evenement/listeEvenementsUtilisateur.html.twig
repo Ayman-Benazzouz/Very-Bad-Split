@@ -39,7 +39,7 @@
                                         <a class="icon-container" href="{{ route("afficherEvenement", {'codeEvenement' : evenement.codeSecret}) }}">
                                             <span class="icon"><ion-icon name="eye"></ion-icon></span>
                                         </a>
-                                        {% if evenement.proprietaire.login == loginUtilisateurConnecte %}
+                                        {% if evenement.proprietaire.login == connexionUtilisateur.loginUtilisateurConnecte %}
                                             <a class="icon-container" href="{{ route("afficherFormulaireMiseAJourEvenement", {'idEvenement' : evenement.id}) }}">
                                                 <span class="icon"><ion-icon name="pencil"></ion-icon></span>
                                             </a>

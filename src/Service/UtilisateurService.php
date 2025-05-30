@@ -2,7 +2,6 @@
 
 namespace App\VeryBadSplit\Service;
 
-use App\VeryBadSplit\Lib\ConnexionUtilisateurSession;
 use App\VeryBadSplit\Lib\MotDePasse;
 use App\VeryBadSplit\Modele\DataObject\Depense;
 use App\VeryBadSplit\Modele\DataObject\Evenement;
@@ -15,9 +14,9 @@ use Symfony\Component\HttpFoundation\Response;
 
 class UtilisateurService implements UtilisateurServiceInterface
 {
-    public function __construct(private DepenseRepositoryInterface $depenseRepository,
-                                private EvenementRepositoryInterface $evenementRepository,
-                                private UtilisateurRepositoryInterface $utilisateurRepository) {}
+    public function __construct(private readonly DepenseRepositoryInterface     $depenseRepository,
+                                private readonly EvenementRepositoryInterface   $evenementRepository,
+                                private readonly UtilisateurRepositoryInterface $utilisateurRepository) {}
 
     public function recupererUtilisateurParLogin($loginUtilisateur, $autoriserNull = true) : ?Utilisateur {
         $utilisateur = $this->utilisateurRepository->recuperer($loginUtilisateur);

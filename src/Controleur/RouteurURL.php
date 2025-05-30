@@ -52,7 +52,7 @@ class RouteurURL
         $callable = $assistantUrl->getAbsoluteUrl(...);
         $twig->addFunction(new TwigFunction("asset", $callable));
 
-        $twig->addGlobal('loginUtilisateurConnecte', (new ConnexionUtilisateurSession())->getLoginUtilisateurConnecte());
+        $twig->addGlobal('connexionUtilisateur', new ConnexionUtilisateurSession());
         $twig->addGlobal('messagesFlash', new MessageFlash());
 
         try {

@@ -6,6 +6,7 @@ use App\VeryBadSplit\Lib\ConnexionUtilisateur;
 use App\VeryBadSplit\Lib\MessageFlash;
 use App\VeryBadSplit\Lib\ConnexionUtilisateurInterface;
 use App\VeryBadSplit\Lib\ConnexionUtilisateurSession;
+use App\VeryBadSplit\Modele\HTTP\Session;
 use App\VeryBadSplit\Service\Exception\ServiceException;
 use App\VeryBadSplit\Service\PhpMailerServiceInterface;
 use App\VeryBadSplit\Service\UtilisateurServiceInterface;
@@ -228,32 +229,38 @@ class ControleurUtilisateur extends ControleurGenerique
     }
 
 
+
     #[Route(path: '/utilisateurs/verificationRedirect', name: 'redirectVerificationEmail', methods: ['GET'])]
     public function redirectionVerificationEmail(): Response
     {
-        $token = $_REQUEST['token'] ?? null;
+        $token = $_GET['token'] ?? null;
 
         if (!$token) {
             MessageFlash::ajouter("error", "Lien invalide ou expiré.");
             return $this->afficherTwig('base/accueil.html.twig');
         }
 
-        return $this->afficherTwig("utilisateur/redirectionPostVerification.html.twig", [
-            "token" => $token
-        ]);
+        $session = Session::getInstance();
+        $session->enregistrer('token_verification', $token);
+
+        // Redirection vers la page sans paramètre GET
+        return $this->redirection('verificationEmail');
     }
 
 
 
-    #[Route(path: '/utilisateurs/verificationMail', name: 'verificationEmail', methods: ['POST'])]
+    #[Route(path: '/utilisateurs/verificationMail', name: 'verificationEmail', methods: ['GET'])]
     public function verifierEmail(): Response
     {
-        $token = $_REQUEST["token"] ?? null;
 
-        if (!$token) {
+        $session = Session::getInstance();
+
+        if (!$session->contient('token_verification')) {
             MessageFlash::ajouter("error", "Lien invalide ou incomplet.");
             return $this->afficherTwig('base/accueil.html.twig');
         }
+
+        $token = $session->lire('token_verification');
 
         try {
             $utilisateur = $this->phpMailerService->verifierEmail($token);

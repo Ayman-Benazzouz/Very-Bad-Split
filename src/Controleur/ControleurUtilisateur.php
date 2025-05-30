@@ -263,29 +263,27 @@ class ControleurUtilisateur extends ControleurGenerique
     }
 
 
-    #[Route(path: '/utilisateurs/changerMotDePasse', name: 'changerMDP', methods: ['POST'])]
-    public function changerMotDePasse(): Response
-    {
+        #[Route(path: '/utilisateurs/changerMotDePasse', name: 'changerMDP', methods: ['POST'])]
+        public function changerMotDePasse(): Response
+        {
 
-        $login = $_POST['login'] ?? null;
-        $mdp = $_POST['mdp'] ?? null;
-        $mdp2 = $_POST['mdp2'] ?? null;
+            $login = $_POST['login'] ?? null;
+            $mdp = $_POST['mdp'] ?? null;
+            $mdp2 = $_POST['mdp2'] ?? null;
 
-        $token = $_POST['token'] ?? null;
+            $token = $_POST['token'] ?? null;
 
 
 
-        try {
-            $utilisateur = $this->phpMailerService->verifierEmail($token);
-            $this->utilisateurService->reinitialiserMotDePasse($login, $mdp, $mdp2);
-        } catch (ServiceException $e) {
-            MessageFlash::ajouter("error", $e->getMessage());
-            return $this->afficherTwig('utilisateur/resultatRecuperationCompte.html.twig', [
-                'utilisateurs' => [$this->utilisateurService->recupererUtilisateurParLogin($login)]
-            ]);
+            try {
+                $this->phpMailerService->verifierEmail($token);
+                $this->utilisateurService->reinitialiserMotDePasse($login, $mdp, $mdp2);
+            } catch (ServiceException $e) {
+                MessageFlash::ajouter("error", $e->getMessage());
+                return $this->afficherTwig('base/accueil.html.twig');
+            }
+
+            MessageFlash::ajouter("success", "Mot de passe réinitialisé avec succès.");
+            return $this->redirection("afficherFormulaireConnexion");
         }
-
-        MessageFlash::ajouter("success", "Mot de passe réinitialisé avec succès.");
-        return $this->redirection("afficherFormulaireConnexion");
     }
-}

@@ -162,4 +162,52 @@ class UtilisateurService implements UtilisateurServiceInterface
             throw new ServiceException("Login ou mot de passe incorrect.");
         }
     }
+
+
+    public function genererEtEnregistrerTokenReinitialisation(string $email): string
+    {
+        if ($this->utilisateurRepository->existeTokenValidePourEmail($email)) {
+            throw new ServiceException("Un lien de récupération vous a déjà été envoyé récemment. Si vous ne l'avez pas reçu, veuillez réessayer ultérieurement.");
+        }
+        $token = MotDePasse::genererChaineAleatoire();
+        $expiration = new \DateTimeImmutable('+15 minutes');
+        if (!$expiration) {
+            throw new ServiceException("Erreur lors de la génération de la date d'expiration.");
+        }
+
+
+        $this->utilisateurRepository->enregistrerToken($email, $token, $expiration);
+
+        return $token;
+    }
+
+
+    public function reinitialiserMotDePasse(string $login, string $mdp, string $mdp2): void // À changer de service
+    {
+        if ($mdp !== $mdp2) {
+            throw new ServiceException("Les mots de passe ne correspondent pas.");
+        }
+
+        if (strlen($mdp) < 8) {
+            throw new ServiceException("Le mot de passe doit contenir au moins 8 caractères.");
+        }
+
+        if (!preg_match('/(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[!@#$%^&*_=+\-]).{6,50}/', $mdp)) {
+            throw new ServiceException("Le mot de passe doit contenir entre 6 et 50 caractères, avec au moins une minuscule, une majuscule, un chiffre et un caractère spécial.");
+        }
+
+        $utilisateur = $this->utilisateurRepository->recuperer($login); // si le login est modif
+        if (!$utilisateur) {
+            throw new ServiceException("Utilisateur introuvable.");
+        }
+
+        if (MotDePasse::verifier($mdp, $utilisateur->getMdpHache())) {
+            throw new ServiceException("Veuillez renseigner un mot de passe différent du votre.");
+        }
+
+        $mdpHache = MotDePasse::hacher($mdp);
+        $utilisateur->setMdpHache($mdpHache);
+
+        $this->utilisateurRepository->mettreAJour($utilisateur);
+    }
 }

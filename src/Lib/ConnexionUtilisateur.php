@@ -10,6 +10,11 @@ class ConnexionUtilisateur
 {
     private static string $cleConnexion = "_utilisateurConnecte";
 
+    private const string CLE_TENTATIVES = "_tentativesConnexion";
+    private const string CLE_BLOCAGE = "_tempsBlocageConnexion";
+    private const int MAX_TENTATIVES = 3;
+    private const int DUREE_BLOCAGE = 900; // 15 min
+
     public static function connecter(string $loginUtilisateur): void
     {
         $session = Session::getInstance();
@@ -49,4 +54,43 @@ class ConnexionUtilisateur
         //TO-DO
         return 5;
     }
+
+
+    public static function verifierTentatives(): void
+    {
+        $session = Session::getInstance();
+
+        $tentatives = $session->contient(self::CLE_TENTATIVES) ? $session->lire(self::CLE_TENTATIVES) : 0;
+        $tempsBlocage = $session->contient(self::CLE_BLOCAGE) ? $session->lire(self::CLE_BLOCAGE) : null;
+
+        if ($tentatives >= self::MAX_TENTATIVES) {
+            if ($tempsBlocage !== null && time() < $tempsBlocage + self::DUREE_BLOCAGE) {
+                $minutes = ceil(($tempsBlocage + self::DUREE_BLOCAGE - time()) / 60);
+                throw new \Exception("Trop de tentatives échouées. Réessayez dans $minutes minute(s).");
+            } else {
+                self::reinitialiserTentatives();
+            }
+        }
+    }
+
+    public static function echecConnexion(): void
+    {
+        $session = Session::getInstance();
+        $tentatives = $session->contient(self::CLE_TENTATIVES) ? $session->lire(self::CLE_TENTATIVES) : 0;
+        $tentatives++;
+
+        $session->enregistrer(self::CLE_TENTATIVES, $tentatives);
+
+        if ($tentatives >= self::MAX_TENTATIVES) {
+            $session->enregistrer(self::CLE_BLOCAGE, time());
+        }
+    }
+
+    public static function reinitialiserTentatives(): void
+    {
+        $session = Session::getInstance();
+        $session->supprimer(self::CLE_TENTATIVES);
+        $session->supprimer(self::CLE_BLOCAGE);
+    }
+
 }

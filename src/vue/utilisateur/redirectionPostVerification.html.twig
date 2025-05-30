@@ -1,0 +1,7 @@
+<form id="post-verification-form" method="POST" action="{{ route('verificationEmail') }}">
+    <input type="hidden" name="token" value="{{ token }}">
+</form>
+
+<script>
+    document.getElementById("post-verification-form").submit();
+</script>

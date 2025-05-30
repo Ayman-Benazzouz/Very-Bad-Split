@@ -23,9 +23,11 @@ class MotDePasse
      */
     public static function genererChaineAleatoire(int $nbCaracteres = 22): string
     {
-        // 22 caractères par défaut pour avoir au moins 128 bits aléatoires
-        $octetsAleatoires = random_bytes(ceil($nbCaracteres * 6 / 8));
-        return substr(base64_encode($octetsAleatoires), 0, $nbCaracteres);
+        $octets = random_bytes(ceil($nbCaracteres * 6 / 8));
+        $base64 = base64_encode($octets);
+        $base64url = strtr($base64, '+/', '-_');
+        $base64url = rtrim($base64url, '=');
+        return substr($base64url, 0, $nbCaracteres);
     }
 
     public static function important($x, $y)

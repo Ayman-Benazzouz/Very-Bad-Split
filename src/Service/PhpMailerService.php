@@ -1,0 +1,67 @@
+<?php
+
+namespace App\VeryBadSplit\Service;
+
+use  App\VeryBadSplit\Lib\MessageFlash;
+use App\VeryBadSplit\Modele\DataObject\Utilisateur;
+use App\VeryBadSplit\Modele\Repository\UtilisateurRepositoryInterface;
+use App\VeryBadSplit\Service\Exception\ServiceException;
+use PHPMailer\PHPMailer\PHPMailer;
+
+class PhpMailerService implements PhpMailerServiceInterface
+{
+
+    public function __construct(private UtilisateurRepositoryInterface $utilisateurRepository) {}
+
+    public function envoyerVerificationEmail(string $email, string $token): void
+    {
+        $lienVerification = "http://localhost/very-bad-split/web/utilisateurs/verificationRedirect?token=" . urlencode($token);
+
+        $mail = new PHPMailer(true);
+        try {
+            $mail->isSMTP();
+            $mail->Host = 'smtp.gmail.com';
+            $mail->SMTPAuth = true;
+            $mail->Username = 'icivotreecole@gmail.com';
+            $mail->Password = 'klnn sqdv rzqn tlkf'; // Attention : à protéger dans un fichier de config
+            $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
+            $mail->Port = 587;
+
+            $mail->CharSet = 'UTF-8';
+            $mail->setFrom('icivotreecole@gmail.com', 'Application VeryBadSplit');
+            $mail->addAddress($email);
+
+            $mail->isHTML(true);
+            $mail->Subject = 'Réinitialisation de votre mot de passe';
+            $mail->Body = "Vous avez demandé une réinitialisation de mot de passe.<br>";
+            $mail->Body .= "Cliquez sur le lien suivant pour définir un nouveau mot de passe :<br>";
+            $mail->Body .= "<a href='$lienVerification' style='color: blue; text-decoration: underline;'>Réinitialiser mon mot de passe</a><br><br>";
+            $mail->Body .= "Ce lien expirera dans 15 minutes.";
+
+
+
+            $mail->send();
+        } catch (\Exception $e) {
+            MessageFlash::ajouter('danger', "Erreur lors de l'envoi de l'email. Veuillez réessayer plus tard.");
+
+        }
+    }
+
+
+   public function verifierEmail(string $token): ?Utilisateur
+   {
+
+        $utilisateur = $this->utilisateurRepository->recupererParToken($token);
+
+        if (!$utilisateur) {
+            throw new ServiceException("Lien invalide/expiré ou utilisateur non trouvé.");
+        }
+
+
+
+        return $utilisateur;
+    }
+
+
+
+}

@@ -42,6 +42,11 @@ services:
     class: App\VeryBadSplit\Service\DepenseService
     arguments: [ '@App\VeryBadSplit\Modele\Repository\DepenseRepository', '@App\VeryBadSplit\Modele\Repository\EvenementRepository', '@App\VeryBadSplit\Modele\Repository\UtilisateurRepository']
 
+  App\VeryBadSplit\Service\PhpMailerService:
+    class: App\VeryBadSplit\Service\PhpMailerService
+    arguments: [ '@App\VeryBadSplit\Modele\Repository\UtilisateurRepository' ]
+
+
   #Controleurs
   App\VeryBadSplit\Controleur\ControleurBase:
     class: App\VeryBadSplit\Controleur\ControleurBase
@@ -49,6 +54,7 @@ services:
 
   App\VeryBadSplit\Controleur\ControleurUtilisateur:
     class: App\VeryBadSplit\Controleur\ControleurUtilisateur
+    arguments: ['@service_container', '@App\VeryBadSplit\Service\UtilisateurService', '@App\VeryBadSplit\Service\PhpMailerService']
     arguments: ['@service_container', '@App\VeryBadSplit\Lib\ConnexionUtilisateurSession', '@App\VeryBadSplit\Lib\ConnexionUtilisateurJWT', '@App\VeryBadSplit\Service\UtilisateurService']
 
   App\VeryBadSplit\Controleur\ControleurUtilisateurAPI:

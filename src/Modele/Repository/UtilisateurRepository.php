@@ -55,6 +55,69 @@ class UtilisateurRepository implements UtilisateurRepositoryInterface
         return $utilisateurs;
     }
 
+    public function enregistrerToken(string $email, string $token, \DateTimeImmutable $expiration): void
+    {
+        $pdo = $this->connexionBaseDeDonnees->getPdo();
+
+        $stmt = $pdo->prepare("
+        UPDATE app_db
+        SET token = :token,
+            expiration_token_reinitialisation = :expiration
+        WHERE emailProprietaire = :email
+    ");
+        $stmt->execute([
+            'email' => $email,
+            'token' => $token,
+            'expiration' => $expiration->format('Y-m-d H:i:s')
+        ]);
+    }
+
+
+    public function recupererParToken(string $token): ?Utilisateur
+    {
+        $sql = "
+        SELECT loginProprietaire, nomProprietaire, prenomProprietaire, mdpProprietaire
+        FROM app_db
+        WHERE token = :token
+          AND expiration_token_reinitialisation > NOW()
+        LIMIT 1
+    ";
+
+        $stmt = $this->connexionBaseDeDonnees->getPdo()->prepare($sql);
+        $stmt->execute(['token' => $token]);
+        $data = $stmt->fetch(\PDO::FETCH_ASSOC);
+
+        if (!$data) return null;
+
+
+        return new Utilisateur(
+            login: $data["loginProprietaire"],
+            nom: $data["nomProprietaire"],
+            prenom: $data["prenomProprietaire"],
+            mdp: $data["mdpProprietaire"]
+        );
+    }
+
+    public function existeTokenValidePourEmail(string $email): bool
+    {
+        $pdo = $this->connexionBaseDeDonnees->getPdo();
+
+        $stmt = $pdo->prepare("
+        SELECT COUNT(*) FROM app_db
+        WHERE emailProprietaire = :email
+          AND expiration_token_reinitialisation > NOW()
+    ");
+        $stmt->execute(['email' => $email]);
+        return $stmt->fetchColumn() > 0;
+    }
+
+
+
+
+
+
+
+
     /**
      * @return Utilisateur[]
      */

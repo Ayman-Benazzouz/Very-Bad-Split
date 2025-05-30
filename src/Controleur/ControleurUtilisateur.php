@@ -223,7 +223,7 @@ class ControleurUtilisateur extends ControleurGenerique
     #[Route(path: '/utilisateurs/verificationRedirect', name: 'redirectVerificationEmail', methods: ['GET'])]
     public function redirectionVerificationEmail(): Response
     {
-        $token = $_GET['token'] ?? null;
+        $token = $_REQUEST['token'] ?? null;
 
         if (!$token) {
             MessageFlash::ajouter("error", "Lien invalide ou expiré.");
@@ -266,10 +266,10 @@ class ControleurUtilisateur extends ControleurGenerique
     #[Route(path: '/utilisateurs/changerMotDePasse', name: 'changerMDP', methods: ['POST'])]
     public function changerMotDePasse(): Response
     {
-        $login = filter_input(INPUT_POST, 'login') ?? null;
-        $mdp = filter_input(INPUT_POST, 'mdp') ?? null;
-        $mdp2 = filter_input(INPUT_POST, 'mdp2') ?? null;
-        $token = filter_input(INPUT_POST, 'token') ?? null;
+        $login = $_REQUEST["login"] ;
+        $mdp = $_REQUEST["mdp"];
+        $mdp2 = $_REQUEST["mdp2"];
+        $token = $_REQUEST["token"];
 
         try {
             $this->phpMailerService->verifierEmail($token);

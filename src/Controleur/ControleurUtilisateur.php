@@ -156,7 +156,7 @@ class ControleurUtilisateur extends ControleurGenerique
             } else {
                 throw new ServiceException("Identifiants incorrects.");
             }
-        } catch (ServiceException $e) {
+        } catch (ServiceException | \Exception $e) {
             ConnexionUtilisateur::echecConnexion();
             MessageFlash::ajouter("error", $e->getMessage());
             return $this->redirection("afficherFormulaireConnexion");

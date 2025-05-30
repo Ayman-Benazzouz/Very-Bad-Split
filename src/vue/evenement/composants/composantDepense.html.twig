@@ -19,7 +19,7 @@
         </div>
     </div>
     <div class="media-right">
-        {% if evenement.estMembre(utilisateurConnecte) %}
+        {% if evenement.estMembre(connexionUtilisateur.loginUtilisateurConnecte) %}
             <a class="icon-container" href="{{ route('afficherFormulaireMiseAJourDepense', {'idDepense': depense.id}) }}">
                 <span class="icon pb-3"><ion-icon name="pencil"></ion-icon></span>
             </a>

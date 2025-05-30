@@ -13,7 +13,7 @@
         {% endfor %}
     </div>
     <div class="media-right">
-        {% if evenement.estProprietaire(utilisateurConnecte) and evenement.proprietaire.login != membre.login %}
+        {% if evenement.estProprietaire(connexionUtilisateur.loginUtilisateurConnecte) and evenement.proprietaire.login != membre.login %}
             <form action="{{ route('supprimerMembre', {'idEvenement': evenement.id, 'login': membre.login}) }}" method="post" style="display: inline;">
                 <button class="delete" type="submit"></button>
             </form>

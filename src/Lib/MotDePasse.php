@@ -21,7 +21,7 @@ class MotDePasse
     /**
      * @throws Exception
      */
-    public static function genererTokenURLSafe(int $nbCaracteres = 22): string
+    public static function genererChaineAleatoire(int $nbCaracteres = 22): string
     {
         $octets = random_bytes(ceil($nbCaracteres * 6 / 8));
         $base64 = base64_encode($octets);

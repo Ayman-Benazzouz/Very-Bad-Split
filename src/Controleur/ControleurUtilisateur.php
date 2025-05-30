@@ -220,10 +220,26 @@ class ControleurUtilisateur extends ControleurGenerique
     }
 
 
-    #[Route(path: '/utilisateurs/verificationMail', name: 'verificationEmail', methods: ['GET'])]
+    #[Route(path: '/utilisateurs/verificationRedirect', name: 'redirectVerificationEmail', methods: ['GET'])]
+    public function redirectionVerificationEmail(): Response
+    {
+        $token = $_GET['token'] ?? null;
+
+        if (!$token) {
+            MessageFlash::ajouter("error", "Lien invalide ou expiré.");
+            return $this->afficherTwig('base/accueil.html.twig');
+        }
+
+        return $this->afficherTwig("utilisateur/redirectionPostVerification.html.twig", [
+            "token" => $token
+        ]);
+    }
+
+
+
+    #[Route(path: '/utilisateurs/verificationMail', name: 'verificationEmail', methods: ['POST'])]
     public function verifierEmail(): Response
     {
-
         $token = $_REQUEST["token"] ?? null;
 
         if (!$token) {
@@ -233,31 +249,34 @@ class ControleurUtilisateur extends ControleurGenerique
 
         try {
             $utilisateur = $this->phpMailerService->verifierEmail($token);
-        } catch (ServiceException $e) {
-            MessageFlash::ajouter("error", $e->getMessage());
-            return $this->redirection("afficherFormulaireRecuperationCompte");
-        }
 
-        if ($utilisateur) {
             MessageFlash::ajouter('success', "Votre email a bien été vérifié.");
             return $this->afficherTwig('utilisateur/resultatRecuperationCompte.html.twig', [
-                "utilisateurs" => [$utilisateur]
+                "utilisateurs" => [$utilisateur],
+                "token" => $token
             ]);
+        } catch (ServiceException $e) {
+            MessageFlash::ajouter("error", $e->getMessage());
+            return $this->afficherTwig('base/accueil.html.twig');
         }
 
-        MessageFlash::ajouter("error", "Lien invalide/expiré ou utilisateur non trouvé.");
-        return $this->afficherTwig('base/accueil.html.twig');
     }
 
 
     #[Route(path: '/utilisateurs/changerMotDePasse', name: 'changerMDP', methods: ['POST'])]
     public function changerMotDePasse(): Response
     {
+
         $login = $_POST['login'] ?? null;
         $mdp = $_POST['mdp'] ?? null;
         $mdp2 = $_POST['mdp2'] ?? null;
 
+        $token = $_POST['token'] ?? null;
+
+
+
         try {
+            $utilisateur = $this->phpMailerService->verifierEmail($token);
             $this->utilisateurService->reinitialiserMotDePasse($login, $mdp, $mdp2);
         } catch (ServiceException $e) {
             MessageFlash::ajouter("error", $e->getMessage());

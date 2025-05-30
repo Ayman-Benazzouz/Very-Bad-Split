@@ -9,6 +9,13 @@ services:
     class: App\VeryBadSplit\Modele\Repository\ConnexionBaseDeDonnees
     arguments: ['@App\VeryBadSplit\Configuration\ConfigurationBDD']
 
+  #Connexion utilisateur
+  App\VeryBadSplit\Lib\ConnexionUtilisateurSession:
+    class: App\VeryBadSplit\Lib\ConnexionUtilisateurSession
+
+  App\VeryBadSplit\Lib\ConnexionUtilisateurJWT:
+    class: App\VeryBadSplit\Lib\ConnexionUtilisateurJWT
+
   #Repositories
   App\VeryBadSplit\Modele\Repository\UtilisateurRepository:
     class: App\VeryBadSplit\Modele\Repository\UtilisateurRepository
@@ -42,23 +49,23 @@ services:
 
   App\VeryBadSplit\Controleur\ControleurUtilisateur:
     class: App\VeryBadSplit\Controleur\ControleurUtilisateur
-    arguments: ['@service_container', '@App\VeryBadSplit\Service\UtilisateurService']
+    arguments: ['@service_container', '@App\VeryBadSplit\Lib\ConnexionUtilisateurSession', '@App\VeryBadSplit\Lib\ConnexionUtilisateurJWT', '@App\VeryBadSplit\Service\UtilisateurService']
 
   App\VeryBadSplit\Controleur\ControleurUtilisateurAPI:
     class: App\VeryBadSplit\Controleur\ControleurUtilisateurAPI
-    arguments: [ '@service_container', '@App\VeryBadSplit\Service\UtilisateurService' ]
+    arguments: [ '@service_container', '@App\VeryBadSplit\Lib\ConnexionUtilisateurJWT', '@App\VeryBadSplit\Service\UtilisateurService' ]
 
   App\VeryBadSplit\Controleur\ControleurEvenement:
     class: App\VeryBadSplit\Controleur\ControleurEvenement
-    arguments: ['@service_container', '@App\VeryBadSplit\Service\EvenementService']
+    arguments: ['@service_container', '@App\VeryBadSplit\Lib\ConnexionUtilisateurSession', '@App\VeryBadSplit\Service\EvenementService']
 
   App\VeryBadSplit\Controleur\ControleurEvenementAPI:
     class: App\VeryBadSplit\Controleur\ControleurEvenementAPI
-    arguments: ['@service_container', '@App\VeryBadSplit\Service\EvenementService']
+    arguments: ['@service_container', '@App\VeryBadSplit\Lib\ConnexionUtilisateurJWT', '@App\VeryBadSplit\Service\EvenementService']
 
   App\VeryBadSplit\Controleur\ControleurDepense:
     class: App\VeryBadSplit\Controleur\ControleurDepense
-    arguments: ['@service_container', '@App\VeryBadSplit\Service\DepenseService', '@App\VeryBadSplit\Service\EvenementService']
+    arguments: ['@service_container', '@App\VeryBadSplit\Lib\ConnexionUtilisateurSession', '@App\VeryBadSplit\Service\DepenseService', '@App\VeryBadSplit\Service\EvenementService']
 
   #Twig
   Twig\Loader\FilesystemLoader:

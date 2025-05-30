@@ -2,7 +2,8 @@
 
 namespace App\VeryBadSplit\Controleur;
 
-use App\VeryBadSplit\Lib\ConnexionUtilisateur;
+use App\VeryBadSplit\Lib\ConnexionUtilisateurInterface;
+use App\VeryBadSplit\Lib\ConnexionUtilisateurSession;
 use App\VeryBadSplit\Service\EvenementServiceInterface;
 use App\VeryBadSplit\Service\Exception\ServiceException;
 use Psr\Container\ContainerInterface;
@@ -13,6 +14,7 @@ use Symfony\Component\Routing\Attribute\Route;
 class ControleurEvenementAPI extends ControleurGenerique
 {
     public function __construct(ContainerInterface $container,
+                                private readonly ConnexionUtilisateurInterface $connexionUtilisateur,
                                 private readonly EvenementServiceInterface $evenementService)
     {
         parent::__construct($container);
@@ -21,7 +23,7 @@ class ControleurEvenementAPI extends ControleurGenerique
     #[Route(path: '/api/evenements/{idEvenement}/supprimer', name:'supprimerEvenementAPI', methods:["DELETE"])]
     public function supprimer($idEvenement): Response {
         try {
-            $login = ConnexionUtilisateur::getLoginUtilisateurConnecte();
+            $login = $this->connexionUtilisateur->getLoginUtilisateurConnecte();
             $this->evenementService->supprimerEvenementAPI($idEvenement, $login);
             return new JsonResponse('', Response::HTTP_OK);
         } catch (ServiceException $e) {

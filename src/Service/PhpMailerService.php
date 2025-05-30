@@ -3,7 +3,6 @@
 namespace App\VeryBadSplit\Service;
 
 use  App\VeryBadSplit\Lib\MessageFlash;
-use App\VeryBadSplit\Lib\MotDePasse;
 use App\VeryBadSplit\Modele\DataObject\Utilisateur;
 use App\VeryBadSplit\Modele\Repository\UtilisateurRepositoryInterface;
 use App\VeryBadSplit\Service\Exception\ServiceException;
@@ -16,7 +15,7 @@ class PhpMailerService implements PhpMailerServiceInterface
 
     public function envoyerVerificationEmail(string $email, string $token): void
     {
-        $lienVerification = "http://localhost/very-bad-split/web/utilisateurs/verificationMail?token=" . urlencode($token);
+        $lienVerification = "http://localhost/very-bad-split/web/utilisateurs/verificationRedirect?token=" . urlencode($token);
 
         $mail = new PHPMailer(true);
         try {
@@ -55,8 +54,10 @@ class PhpMailerService implements PhpMailerServiceInterface
         $utilisateur = $this->utilisateurRepository->recupererParToken($token);
 
         if (!$utilisateur) {
-            return null;// Token invalide
+            throw new ServiceException("Lien invalide/expiré ou utilisateur non trouvé.");
         }
+
+
 
         return $utilisateur;
     }

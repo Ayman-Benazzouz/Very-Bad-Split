@@ -17,17 +17,17 @@ interface EvenementServiceInterface
 
     public function recupererDonneesEvenement($codeEvenement): array;
 
-    public function mettreAJourEvenement($idEvenement, $nomEvenement): string;
+    public function mettreAJourEvenement($idEvenement, $loginProprietaire, $nomEvenement): string;
 
-    public function supprimerEvenement($idEvenement): void;
+    public function supprimerEvenement($idEvenement, $loginProprietaire): void;
 
     public function supprimerEvenementAPI(int $idEvenement, ?string $login): void;
 
-    public function recupererDonneesAjoutMembre($idEvenement): array;
+    public function recupererDonneesAjoutMembre($idEvenement, $loginProprietaire): array;
 
-    public function ajouterMembre($idEvenement, $login): Evenement;
+    public function ajouterMembre($idEvenement, $loginProprietaire, $login): Evenement;
 
-    public function supprimerMembre($idEvenement, $login): Evenement;
+    public function supprimerMembre($idEvenement, $loginProprietaire, $login): Evenement;
 
-    public function quitterEvenement($idEvenement): void;
+    public function quitterEvenement($idEvenement, $login): void;
 }

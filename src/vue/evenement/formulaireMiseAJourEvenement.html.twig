@@ -21,6 +21,7 @@
                         <input type="hidden" name="idEvenement" value="{{ evenement.id }}">
                         <input type="hidden" name="action" value="mettreAJourEvenement">
                         <input type="hidden" name="controleur" value="evenement">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                         <div class="buttons is-centered">
                             <button class="button has-background-black is-size-4">
                                 <span class="icon is-left"><ion-icon name="pencil"></ion-icon></span>

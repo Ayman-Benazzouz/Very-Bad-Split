@@ -29,6 +29,7 @@
                     <button class="icon-container" type="submit">
                         <span class="icon"><ion-icon name="person-remove"></ion-icon></span>
                     </button>
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                 </form>
             {% endif %}
         </div>

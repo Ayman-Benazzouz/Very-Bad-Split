@@ -13,7 +13,9 @@ class ConnexionUtilisateur
     private const string CLE_TENTATIVES = "_tentativesConnexion";
     private const string CLE_BLOCAGE = "_tempsBlocageConnexion";
     private const int MAX_TENTATIVES = 3;
-    private const int DUREE_BLOCAGE = 900; // 15 min
+    private const int DUREE_BLOCAGE = 100; // 2 sec
+
+    private const string CLE_CSRF = '_tokenCSRF';
 
     public static function connecter(string $loginUtilisateur): void
     {
@@ -65,8 +67,8 @@ class ConnexionUtilisateur
 
         if ($tentatives >= self::MAX_TENTATIVES) {
             if ($tempsBlocage !== null && time() < $tempsBlocage + self::DUREE_BLOCAGE) {
-                $minutes = ceil(($tempsBlocage + self::DUREE_BLOCAGE - time()) / 60);
-                throw new \Exception("Trop de tentatives échouées. Réessayez dans $minutes minute(s).");
+                $seconds = ceil(($tempsBlocage + self::DUREE_BLOCAGE - time()) / 60);
+                throw new \Exception("Trop de tentatives échouées. Réessayez dans $seconds seconds(s).");
             } else {
                 self::reinitialiserTentatives();
             }
@@ -93,4 +95,32 @@ class ConnexionUtilisateur
         $session->supprimer(self::CLE_BLOCAGE);
     }
 
+
+    public static function getTokenCSRF(): ?string
+    {
+        $session = Session::getInstance();
+        return $session->lire(self::CLE_CSRF);
+    }
+
+
+    public static function verifierTokenCSRF(?string $tokenRecu): void
+    {
+        $session = Session::getInstance();
+        $tokenSession = $session->lire(self::CLE_CSRF);
+
+        if (!$tokenRecu || !$tokenSession || !hash_equals($tokenSession, $tokenRecu)) {
+            throw new \Exception("Erreur CSRF : Requête non autorisée.");
+        }
+
+        $session->supprimer(self::CLE_CSRF);
+    }
+
+
+    public static function genererTokenCSRF(): string
+    {
+        $session = Session::getInstance();
+        $token = MotDePasse::genererChaineAleatoire();
+        $session->enregistrer(self::CLE_CSRF, $token);
+        return $token;
+    }
 }

@@ -2,6 +2,7 @@
 
 namespace App\VeryBadSplit\Controleur;
 
+use App\VeryBadSplit\Lib\ConnexionUtilisateur;
 use App\VeryBadSplit\Lib\ConnexionUtilisateurInterface;
 use App\VeryBadSplit\Lib\ConnexionUtilisateurSession;
 use App\VeryBadSplit\Lib\MessageFlash;
@@ -23,12 +24,12 @@ class ControleurDepense extends ControleurGenerique
         parent::__construct($container);
     }
 
+
     #[Route(path: '/depenses/creer', name:'afficherFormulaireCreationDepense', methods:["GET"])]
     public function afficherFormulaireCreationDepense(): Response {
         if(!$this->connexionUtilisateur->estConnecte()) {
             return $this->redirection("afficherFormulaireConnexion");
         }
-
         $idEvenement = $_REQUEST["idEvenement"];
 
         try {
@@ -42,15 +43,28 @@ class ControleurDepense extends ControleurGenerique
             MessageFlash::ajouter("danger", "Vous n'avez pas de droits d'éditions sur cet événement");
             return $this->redirection("afficherEvenement", ["codeEvenement" => $evenement->getCodeSecret()]);
         }
+        $csrf_token = ConnexionUtilisateur::genererTokenCSRF();
         return $this->afficherTwig('depense/formulaireCreationDepense.html.twig', [
             "evenement" => $evenement,
+            'csrf_token' => $csrf_token
         ]);
     }
 
+
+
     #[Route(path: '/depenses/creer', name:'creerDepense', methods:["POST"])]
     public function creerDepense(): Response {
-        $idEvenement = $_REQUEST["idEvenement"] ?? null;
+
         $loginCreateurDepense = $this->connexionUtilisateur->getLoginUtilisateurConnecte();
+
+        try {
+            ConnexionUtilisateur::verifierTokenCSRF($_POST['csrf_token'] ?? null);
+        } catch (\Exception $e) {
+            MessageFlash::ajouter("error", $e->getMessage());
+            return $this->redirection("accueil");
+        }
+
+        $idEvenement = $_REQUEST["idEvenement"] ?? null;
         $titre = $_REQUEST["titre"] ?? null;
         $montant = $_REQUEST["montant"] ?? null;
         $payeur = $_REQUEST["payeur"] ?? null;
@@ -84,8 +98,11 @@ class ControleurDepense extends ControleurGenerique
             MessageFlash::ajouter("danger", "Vous n'avez pas de droits d'éditions sur cet événement");
             return $this->redirection("afficherEvenement", ["codeEvenement" => $evenement->getCodeSecret()]);
         }
+        $csrf_token = ConnexionUtilisateur::genererTokenCSRF();
+
         return $this->afficherTwig('depense/formulaireMiseAJourDepense.html.twig', [
-            "depense" => $depense
+            "depense" => $depense,
+            'csrf_token' => $csrf_token
         ]);
     }
 
@@ -93,6 +110,13 @@ class ControleurDepense extends ControleurGenerique
     public function mettreAJourDepense($idDepense): Response {
         if (!$this->connexionUtilisateur->estConnecte()) {
             return $this->redirection("afficherFormulaireConnexion");
+        }
+
+        try {
+            ConnexionUtilisateur::verifierTokenCSRF($_POST['csrf_token'] ?? null);
+        } catch (\Exception $e) {
+            MessageFlash::ajouter("error", $e->getMessage());
+            return $this->redirection("accueil");
         }
 
         $loginModifieurDepense = $this->connexionUtilisateur->getLoginUtilisateurConnecte();

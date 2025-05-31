@@ -25,6 +25,7 @@
             </a>
             <form action="{{ route('supprimerDepense', {'idDepense': depense.id}) }}" method="post" style="display: inline;">
                 <button class="delete" type="submit"></button>
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
             </form>
         {% endif %}
     </div>

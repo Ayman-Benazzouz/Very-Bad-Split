@@ -6,6 +6,7 @@ use App\VeryBadSplit\Lib\ConnexionUtilisateur;
 use App\VeryBadSplit\Lib\MessageFlash;
 use App\VeryBadSplit\Lib\ConnexionUtilisateurInterface;
 use App\VeryBadSplit\Lib\ConnexionUtilisateurSession;
+use App\VeryBadSplit\Lib\MotDePasse;
 use App\VeryBadSplit\Modele\HTTP\Session;
 use App\VeryBadSplit\Service\Exception\ServiceException;
 use App\VeryBadSplit\Service\PhpMailerServiceInterface;
@@ -35,9 +36,11 @@ class ControleurUtilisateur extends ControleurGenerique
         if(!$this->connexionUtilisateurSession->estConnecte()) {
             return $this->redirection("afficherFormulaireConnexion");
         }
+        $csrf_token = ConnexionUtilisateur::genererTokenCSRF();
         $utilisateur = $this->utilisateurService->recupererUtilisateurParLogin($this->connexionUtilisateurSession->getLoginUtilisateurConnecte());
         return $this->afficherTwig('utilisateur/detail.html.twig', [
-            "utilisateur" => $utilisateur
+            "utilisateur" => $utilisateur,
+            'csrf_token' => $csrf_token
         ]);
     }
 
@@ -47,7 +50,8 @@ class ControleurUtilisateur extends ControleurGenerique
         if($this->connexionUtilisateurSession->estConnecte()) {
             return $this->redirection("afficherListeMesEvenements");
         }
-        return $this->afficherTwig("utilisateur/formulaireCreation.html.twig");
+        $csrf_token = ConnexionUtilisateur::genererTokenCSRF();
+        return $this->afficherTwig("utilisateur/formulaireCreation.html.twig", ['csrf_token' => $csrf_token]);
     }
 
     #[Route(path: '/utilisateurs/inscription', name: 'creerDepuisFormulaire', methods: ["POST"])]
@@ -55,6 +59,13 @@ class ControleurUtilisateur extends ControleurGenerique
     {
         if($this->connexionUtilisateurSession->estConnecte()) {
             return $this->redirection("afficherListeMesEvenements");
+        }
+
+        try {
+            ConnexionUtilisateur::verifierTokenCSRF($_POST['csrf_token'] ?? null);
+        } catch (\Exception $e) {
+            MessageFlash::ajouter("error", $e->getMessage());
+            return $this->redirection("accueil");
         }
 
         $login = $_REQUEST["login"] ?? null;
@@ -81,10 +92,12 @@ class ControleurUtilisateur extends ControleurGenerique
         if(!$this->connexionUtilisateurSession->estConnecte()) {
             return $this->redirection("afficherFormulaireConnexion");
         }
+        $csrf_token = ConnexionUtilisateur::genererTokenCSRF();
         $login = $this->connexionUtilisateurSession->getLoginUtilisateurConnecte();
         $utilisateur = $this->utilisateurService->recupererUtilisateurParLogin($login);
         return $this->afficherTwig('utilisateur/formulaireMiseAJour.html.twig', [
             "utilisateur" => $utilisateur,
+            'csrf_token' => $csrf_token
         ]);
     }
 
@@ -94,6 +107,13 @@ class ControleurUtilisateur extends ControleurGenerique
         // $x = $this->connexionUtilisateurSession->tel();
         if (!$this->connexionUtilisateurSession->estConnecte()) {
             return $this->redirection("afficherFormulaireConnexion");
+        }
+
+        try {
+            ConnexionUtilisateur::verifierTokenCSRF($_POST['csrf_token'] ?? null);
+        } catch (\Exception $e) {
+            MessageFlash::ajouter("error", $e->getMessage());
+            return $this->redirection("afficherFormulaireMiseAJour");
         }
 
         $login = $_REQUEST["login"] ?? null;
@@ -117,8 +137,16 @@ class ControleurUtilisateur extends ControleurGenerique
     #[Route(path: '/utilisateurs/supprimer', name: 'supprimer', methods: ["POST"])]
     public function supprimer(): Response
     {
+
         if(!$this->connexionUtilisateurSession->estConnecte()) {
             return $this->redirection("afficherFormulaireConnexion");
+        }
+
+        try {
+            ConnexionUtilisateur::verifierTokenCSRF($_POST['csrf_token'] ?? null);
+        } catch (\Exception $e) {
+            MessageFlash::ajouter("error", $e->getMessage());
+            return $this->redirection("afficherDetail");
         }
 
         $login = $_REQUEST["login"] ?? null;
@@ -140,7 +168,8 @@ class ControleurUtilisateur extends ControleurGenerique
         if($this->connexionUtilisateurSession->estConnecte()) {
             return $this->redirection("afficherListeMesEvenements");
         }
-        return $this->afficherTwig("utilisateur/formulaireConnexion.html.twig");
+        $csrf_token = ConnexionUtilisateur::genererTokenCSRF();
+        return $this->afficherTwig("utilisateur/formulaireConnexion.html.twig", ['csrf_token' => $csrf_token]);
     }
 
     #[Route(path: '/utilisateurs/connexion', name: 'connecter', methods: ["POST"])]
@@ -148,6 +177,13 @@ class ControleurUtilisateur extends ControleurGenerique
     {
         if($this->connexionUtilisateurSession->estConnecte() && $this->connexionUtilisateurJWT->estConnecte()) {
             return $this->redirection("afficherListeMesEvenements");
+        }
+
+        try {
+            ConnexionUtilisateur::verifierTokenCSRF($_POST['csrf_token'] ?? null);
+        } catch (\Exception $e) {
+            MessageFlash::ajouter("error", $e->getMessage());
+            return $this->redirection("deconnecter");
         }
 
         $login = $_REQUEST["login"] ?? null;
@@ -193,7 +229,8 @@ class ControleurUtilisateur extends ControleurGenerique
         if($this->connexionUtilisateurSession->estConnecte()) {
             return $this->redirection("afficherListeMesEvenements");
         }
-        return $this->afficherTwig('utilisateur/formulaireRecuperationCompte.html.twig');
+        $csrf_token = ConnexionUtilisateur::genererTokenCSRF();
+        return $this->afficherTwig('utilisateur/formulaireRecuperationCompte.html.twig', ['csrf_token' => $csrf_token]);
     }
 
     #[Route(path: '/utilisateurs/recuperer', name: 'recupererCompte', methods: ["POST"])]
@@ -203,18 +240,24 @@ class ControleurUtilisateur extends ControleurGenerique
             return $this->redirection("afficherListeMesEvenements");
         }
 
-        $email = $_REQUEST["email"] ?? null;
+        try {
+            ConnexionUtilisateur::verifierTokenCSRF($_POST['csrf_token'] ?? null);
+        } catch (\Exception $e) {
+            MessageFlash::ajouter("error", $e->getMessage());
+            return $this->redirection("accueil");
+        }
 
+        $email = $_REQUEST["email"] ?? null;
 
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
             MessageFlash::ajouter("error", "Adresse email invalide.");
-            return $this->redirection("afficherFormulaireRecuperationCompte");
+            return $this->afficherTwig("afficherFormulaireRecuperationCompte");
         }
 
         $utilisateurTest = $this->utilisateurService->recupererUtilisateursParEmail($email);
         if (!$utilisateurTest) {
             MessageFlash::ajouter("error", "Aucun utilisateur trouvé avec cette adresse email.");
-            return $this->redirection("afficherFormulaireRecuperationCompte");
+            return $this->afficherTwig("afficherFormulaireRecuperationCompte");
         }
 
         try {
@@ -237,7 +280,7 @@ class ControleurUtilisateur extends ControleurGenerique
 
         if (!$token) {
             MessageFlash::ajouter("error", "Lien invalide ou expiré.");
-            return $this->afficherTwig('base/accueil.html.twig');
+            return $this->redirection("accueil");
         }
 
         $session = Session::getInstance();
@@ -248,7 +291,6 @@ class ControleurUtilisateur extends ControleurGenerique
     }
 
 
-
     #[Route(path: '/utilisateurs/verificationMail', name: 'verificationEmail', methods: ['GET'])]
     public function verifierEmail(): Response
     {
@@ -257,10 +299,11 @@ class ControleurUtilisateur extends ControleurGenerique
 
         if (!$session->contient('token_verification')) {
             MessageFlash::ajouter("error", "Lien invalide ou incomplet.");
-            return $this->afficherTwig('base/accueil.html.twig');
+            return $this->redirection("accueil");
         }
 
         $token = $session->lire('token_verification');
+        $csrf_token = ConnexionUtilisateur::genererTokenCSRF();
 
         try {
             $utilisateur = $this->phpMailerService->verifierEmail($token);
@@ -268,7 +311,8 @@ class ControleurUtilisateur extends ControleurGenerique
             MessageFlash::ajouter('success', "Votre email a bien été vérifié.");
             return $this->afficherTwig('utilisateur/resultatRecuperationCompte.html.twig', [
                 "utilisateurs" => [$utilisateur],
-                "token" => $token
+                "token" => $token,
+                'csrf_token' => $csrf_token
             ]);
         } catch (ServiceException $e) {
             MessageFlash::ajouter("error", $e->getMessage());
@@ -277,14 +321,25 @@ class ControleurUtilisateur extends ControleurGenerique
 
     }
 
-
     #[Route(path: '/utilisateurs/changerMotDePasse', name: 'changerMDP', methods: ['POST'])]
     public function changerMotDePasse(): Response
     {
-        $login = $_REQUEST["login"] ;
-        $mdp = $_REQUEST["mdp"];
-        $mdp2 = $_REQUEST["mdp2"];
-        $token = $_REQUEST["token"];
+        $login = $_REQUEST["login"] ?? null;
+        $mdp = $_REQUEST["mdp"] ?? null;
+        $mdp2 = $_REQUEST["mdp2"] ?? null;
+        $token = $_REQUEST["token"] ?? null;
+
+        try {
+            ConnexionUtilisateur::verifierTokenCSRF($_POST['csrf_token'] ?? null);
+        } catch (\Exception $e) {
+            MessageFlash::ajouter("error", $e->getMessage());
+            return $this->redirection("accueil");
+        }
+
+        if (!$login || !$mdp || !$mdp2 || !$token) {
+            MessageFlash::ajouter("error", "Données du formulaire manquantes.");
+            return $this->redirection("accueil");
+        }
 
         try {
             $this->phpMailerService->verifierEmail($token);
@@ -297,8 +352,12 @@ class ControleurUtilisateur extends ControleurGenerique
             $this->utilisateurService->reinitialiserMotDePasse($login, $mdp, $mdp2);
         } catch (ServiceException $e) {
             MessageFlash::ajouter("error", $e->getMessage());
+
+            $csrf_token = ConnexionUtilisateur::genererTokenCSRF();
+
             return $this->afficherTwig('utilisateur/resultatRecuperationCompte.html.twig', [
                 'utilisateurs' => [$this->utilisateurService->recupererUtilisateurParLogin($login)],
+                'csrf_token' => $csrf_token,
                 'token' => $token,
             ]);
         }

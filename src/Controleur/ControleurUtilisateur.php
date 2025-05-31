@@ -5,8 +5,6 @@ namespace App\VeryBadSplit\Controleur;
 use App\VeryBadSplit\Lib\ConnexionUtilisateur;
 use App\VeryBadSplit\Lib\MessageFlash;
 use App\VeryBadSplit\Lib\ConnexionUtilisateurInterface;
-use App\VeryBadSplit\Lib\ConnexionUtilisateurSession;
-use App\VeryBadSplit\Lib\MotDePasse;
 use App\VeryBadSplit\Modele\HTTP\Session;
 use App\VeryBadSplit\Service\Exception\ServiceException;
 use App\VeryBadSplit\Service\PhpMailerServiceInterface;
@@ -283,8 +281,7 @@ class ControleurUtilisateur extends ControleurGenerique
             return $this->redirection("accueil");
         }
 
-        $session = Session::getInstance();
-        $session->enregistrer('token_verification', $token);
+        ConnexionUtilisateur::enregistrementToken($token);
 
         // Redirection vers la page sans paramètre GET
         return $this->redirection('verificationEmail');
@@ -295,14 +292,13 @@ class ControleurUtilisateur extends ControleurGenerique
     public function verifierEmail(): Response
     {
 
-        $session = Session::getInstance();
+        $token = ConnexionUtilisateur::getEnregistrementToken();
 
-        if (!$session->contient('token_verification')) {
+        if (!$token) {
             MessageFlash::ajouter("error", "Lien invalide ou incomplet.");
             return $this->redirection("accueil");
         }
 
-        $token = $session->lire('token_verification');
         $csrf_token = ConnexionUtilisateur::genererTokenCSRF();
 
         try {
@@ -345,7 +341,7 @@ class ControleurUtilisateur extends ControleurGenerique
             $this->phpMailerService->verifierEmail($token);
         } catch (ServiceException $e) {
             MessageFlash::ajouter("error", $e->getMessage());
-            return $this->afficherTwig('base/accueil.html.twig');
+            return $this->redirection("accueil");
         }
 
         try {

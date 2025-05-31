@@ -5,6 +5,7 @@ namespace App\VeryBadSplit\Lib;
 use App\VeryBadSplit\Modele\DataObject\Utilisateur;
 use App\VeryBadSplit\Modele\HTTP\Session;
 use App\VeryBadSplit\Modele\Repository\UtilisateurRepository;
+use PhpParser\Node\Scalar\String_;
 
 class ConnexionUtilisateur
 {
@@ -123,4 +124,19 @@ class ConnexionUtilisateur
         $session->enregistrer(self::CLE_CSRF, $token);
         return $token;
     }
+
+    public static function enregistrementToken($token): void
+    {
+        $session = Session::getInstance();
+        $session->enregistrer('token_verification', $token);
+    }
+
+    public static function getEnregistrementToken(): ?String
+    {
+        $session = Session::getInstance();
+        $token = $session->lire('token_verification');
+        return $token;
+    }
+
+
 }

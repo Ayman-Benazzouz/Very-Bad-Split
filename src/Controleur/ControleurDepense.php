@@ -142,6 +142,13 @@ class ControleurDepense extends ControleurGenerique
             return $this->redirection("afficherFormulaireConnexion");
         }
 
+        try {
+            ConnexionUtilisateur::verifierTokenCSRF($_POST['csrf_token'] ?? null);
+        } catch (\Exception $e) {
+            MessageFlash::ajouter("error", $e->getMessage());
+            return $this->redirection("accueil");
+        }
+
         $loginSupprimeurDepense = $this->connexionUtilisateur->getLoginUtilisateurConnecte();
         try {
             $depense = $this->depenseService->supprimerDepense($idDepense, $loginSupprimeurDepense);

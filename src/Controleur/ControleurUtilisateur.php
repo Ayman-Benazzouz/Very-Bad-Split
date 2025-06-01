@@ -249,13 +249,13 @@ class ControleurUtilisateur extends ControleurGenerique
 
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
             MessageFlash::ajouter("error", "Adresse email invalide.");
-            return $this->afficherTwig("afficherFormulaireRecuperationCompte");
+            return $this->redirection("afficherFormulaireRecuperationCompte");
         }
 
         $utilisateurTest = $this->utilisateurService->recupererUtilisateursParEmail($email);
         if (!$utilisateurTest) {
             MessageFlash::ajouter("error", "Aucun utilisateur trouvé avec cette adresse email.");
-            return $this->afficherTwig("afficherFormulaireRecuperationCompte");
+            return $this->redirection("afficherFormulaireRecuperationCompte");
         }
 
         try {

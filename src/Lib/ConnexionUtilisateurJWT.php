@@ -28,7 +28,6 @@ class ConnexionUtilisateurJWT implements ConnexionUtilisateurInterface
         if (Cookie::contient("auth_token")) {
             $jwt = Cookie::lire("auth_token");
             $donnees = JsonWebToken::decoder($jwt);
-            echo "<script>console.log('" . $donnees["login"] . "');</script>";
             return $donnees["login"] ?? null;
         } else {
             return null;

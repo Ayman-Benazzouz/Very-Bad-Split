@@ -141,4 +141,24 @@ class DepenseService implements DepenseServiceInterface
         $this->depenseRepository->supprimer($idDepense);
         return $depense;
     }
+
+    public function supprimerDepenseAPI(int $idDepense, ?string $login): void {
+        $depense = $this->depenseRepository->recuperer($idDepense);
+        if (!isset($login)) {
+            throw new ServiceException("Il faut être connecté pour supprimer une dépense", Response::HTTP_UNAUTHORIZED);
+        }
+        if (!isset($depense)) {
+            throw new ServiceException("Dépense inconnue.", Response::HTTP_NOT_FOUND);
+        }
+
+        $evenement = $depense->getEvenement();
+
+        if(!$evenement->estMembre($login)) {
+            throw new ServiceException("Vous n'avez pas de droits d'éditions sur cette dépense");
+        }
+        if($this->depenseRepository->compterNombreDepensesEvenement($evenement->getId()) == 1) {
+            throw new ServiceException("Vous ne pouvez pas supprimer cette dépense car cela entrainera la supression de l'événement");
+        }
+        $this->depenseRepository->supprimer($idDepense);
+    }
 }

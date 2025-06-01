@@ -7,6 +7,7 @@ use App\VeryBadSplit\Service\EvenementServiceInterface;
 use App\VeryBadSplit\Service\Exception\ServiceException;
 use Psr\Container\ContainerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
@@ -20,8 +21,9 @@ class ControleurEvenementAPI extends ControleurGenerique
     }
 
     #[Route(path: '/api/evenements/{idEvenement}', name:'supprimerEvenementAPI', methods:["DELETE"])]
-    public function supprimer($idEvenement): Response {
+    public function supprimer(Request $request, $idEvenement): Response {
         try {
+            $csrf = $request->headers->get('CSRF-Token'); // Pas utilisé pour le moment
             $login = $this->connexionUtilisateur->getLoginUtilisateurConnecte();
             $this->evenementService->supprimerEvenementAPI($idEvenement, $login);
             return new JsonResponse('', Response::HTTP_OK);
@@ -31,8 +33,9 @@ class ControleurEvenementAPI extends ControleurGenerique
     }
 
     #[Route(path: '/api/evenements/{idEvenement}/utilisateurs/{login}', name:'supprimerMembreAPI', methods:["DELETE"])]
-    public function supprimerMembre($idEvenement, $login): Response {
+    public function supprimerMembre(Request $request, $idEvenement, $login): Response {
         try {
+            $csrf = $request->headers->get('CSRF-Token'); // Pas utilisé pour le moment
             $loginProprietaire = $this->connexionUtilisateur->getLoginUtilisateurConnecte();
             $this->evenementService->supprimerMembreAPI($idEvenement, $loginProprietaire, $login);
             return new JsonResponse('', Response::HTTP_OK);

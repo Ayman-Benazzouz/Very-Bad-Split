@@ -26,7 +26,7 @@ class ControleurUtilisateurAPI extends ControleurGenerique
         try {
             $jsonObject = json_decode($request->getContent(), true, 512, JSON_THROW_ON_ERROR);
             $login = $jsonObject['login'];
-            $password = $jsonObject['password'];
+            $password = $jsonObject['mdp'];
             $loginVerifie = $this->utilisateurService->verifierConnexionUtilisateur($login, $password);
             $this->connexionUtilisateur->connecter($loginVerifie);
             return new JsonResponse();

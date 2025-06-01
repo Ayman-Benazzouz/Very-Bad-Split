@@ -3,9 +3,13 @@
  */
 function supprimerEvenement(button) {
     let idEvenement = button.dataset.idEvenement;
+    let tokenCSRF = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
     let URL = apiBase + "evenements/" + idEvenement;
 
-    fetch(URL, {method: "DELETE"})
+    fetch(URL, {method: "DELETE",
+                    headers: {
+                        'CSRF-Token': tokenCSRF
+                    }})
         .then(response => {
             if (response.status === 200) {
                 let divEvenement = button.closest("div.box.media.has-background-black.has-text-white-ter");

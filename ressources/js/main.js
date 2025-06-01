@@ -36,8 +36,6 @@ function supprimerDepense(button) {
             if (response.status === 200) {
                 let divDepense = button.closest("div.box.media");
                 divDepense.remove();
-            } else {
-                console.log("ça marche pas")
             }
         });
 }
@@ -45,5 +43,32 @@ function supprimerDepense(button) {
 document.querySelectorAll('button.delete.depense').forEach(button => {
     button.addEventListener('click', function () {
         supprimerDepense(this);
+    });
+});
+
+/**
+ * @param {HTMLElement} button La balise <button> cliquée
+ */
+function supprimerMembre(button) {
+    let idEvenement = button.dataset.idEvenement;
+    let idMembre = button.dataset.idMembre;
+    let tokenCSRF = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+    let URL = apiBase + "evenements/" + idEvenement + "/utilisateurs/" + idMembre;
+
+    fetch(URL, {method: "DELETE",
+        headers: {
+            'CSRF-Token': tokenCSRF
+        }})
+        .then(response => {
+            if (response.status === 200) {
+                let divMembre = button.closest("div.box.media.membre");
+                divMembre.remove();
+            }
+        });
+}
+
+document.querySelectorAll('button.delete.membre').forEach(button => {
+    button.addEventListener('click', function () {
+        supprimerMembre(this);
     });
 });

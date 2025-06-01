@@ -29,4 +29,15 @@ class ControleurEvenementAPI extends ControleurGenerique
             return new JsonResponse(["error" => $e->getMessage()], $e->getCode());
         }
     }
+
+    #[Route(path: '/api/evenements/{idEvenement}/utilisateurs/{login}', name:'supprimerMembreAPI', methods:["DELETE"])]
+    public function supprimerMembre($idEvenement, $login): Response {
+        try {
+            $loginProprietaire = $this->connexionUtilisateur->getLoginUtilisateurConnecte();
+            $this->evenementService->supprimerMembreAPI($idEvenement, $loginProprietaire, $login);
+            return new JsonResponse('', Response::HTTP_OK);
+        } catch (ServiceException $e) {
+            return new JsonResponse(["error" => $e->getMessage()], $e->getCode());
+        }
+    }
 }

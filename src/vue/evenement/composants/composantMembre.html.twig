@@ -8,10 +8,8 @@
     </div>
     <div class="media-right">
         {% if evenement.estProprietaire(connexionUtilisateur.loginUtilisateurConnecte) and evenement.proprietaire.login != membre.login %}
-            <form action="{{ route('supprimerMembre', {'idEvenement': evenement.id, 'login': membre.login |e('html_attr')  }) }}" method="post" style="display: inline;">
-                <button class="delete" type="submit"></button>
-                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-            </form>
+            <meta name="csrf-token" content="{{ csrf_token }}">
+            <button class="delete membre" data-id-evenement="{{ evenement.id }}" data-id-membre="{{ membre.login |e('html_attr') }}"></button>
         {% endif %}
     </div>
 </div>

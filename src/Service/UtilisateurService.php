@@ -109,6 +109,10 @@ class UtilisateurService implements UtilisateurServiceInterface
             throw new ServiceException("Mots de passe distincts.");
         }
 
+        if ($this->utilisateurRepository->recupererNbEmail($email)) {
+            throw new ServiceException("Cet email existe déjà.");
+        }
+
         $utilisateur->setNom($nom);
         $utilisateur->setPrenom($prenom);
         $utilisateur->setEmail($email);

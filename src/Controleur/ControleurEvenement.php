@@ -36,6 +36,7 @@ class ControleurEvenement extends ControleurGenerique
             "evenement" => $donnees["evenement"],
             "coutTotal" => $donnees["coutTotal"],
             "dettes" => $donnees["dettes"],
+            'soldes' => $donnees['soldes'],
             "utilisateurConnecte" => $this->connexionUtilisateur->getLoginUtilisateurConnecte(),
             'csrf_token' => $csrf_token
 

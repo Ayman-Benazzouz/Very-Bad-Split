@@ -47,8 +47,13 @@ class UtilisateurService implements UtilisateurServiceInterface
 
         $checkUtilisateur = $this->utilisateurRepository->recuperer($login);
 
+
         if($checkUtilisateur) {
             throw new ServiceException("Le login est déjà pris.");
+        }
+
+        if ($this->utilisateurRepository->recupererNbEmail($email)) {
+            throw new ServiceException("Cet email existe déjà.");
         }
 
         $utilisateur = new Utilisateur(

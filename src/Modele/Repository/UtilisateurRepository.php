@@ -112,6 +112,18 @@ class UtilisateurRepository implements UtilisateurRepositoryInterface
     }
 
 
+    public function recupererNbEmail(string $email): bool
+    {
+        $pdo = $this->connexionBaseDeDonnees->getPdo();
+
+        $stmt = $pdo->prepare("
+        SELECT COUNT(*) FROM app_db
+        WHERE emailProprietaire = :email
+    ");
+        $stmt->execute(['email' => $email]);
+        return $stmt->fetchColumn() > 0;
+    }
+
 
     /**
      * @return Utilisateur[]

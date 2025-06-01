@@ -83,8 +83,9 @@ class EvenementService implements EvenementServiceInterface
         $dettes = [];
         $coutTotal = 0;
 
+        // Initialiser les dettes entre chaque couple de membres
         foreach ($evenement->getMembres() as $membre) {
-            $dettes[$membre->getLogin()] = [];
+            $dettes[$membre->getLogin()] = []; // calcul des dettes vide entre member
             foreach ($evenement->getMembres() as $membreBis) {
                 if ($membre->getLogin() !== $membreBis->getLogin()) {
                     $dettes[$membre->getLogin()][$membreBis->getLogin()] = ["membre" => $membreBis, "montant" => 0];
@@ -92,6 +93,7 @@ class EvenementService implements EvenementServiceInterface
             }
         }
 
+        // Calculer les dettes brutes à partir des dépenses
         foreach ($evenement->getDepenses() as $depense) {
             $coutTotal += $depense->getMontant();
             $payeur = $depense->getPayeur();
@@ -105,10 +107,26 @@ class EvenementService implements EvenementServiceInterface
             }
         }
 
+        // calcul des soldes nets pour simplification JS
+        $soldes = [];
+        foreach ($evenement->getMembres() as $membre) {
+            $login = $membre->getLogin();
+            $soldes[$login] = 0;
+        }
+
+        foreach ($dettes as $debiteur => $liste) {
+            foreach ($liste as $creancier => $data) {
+                $montant = $data['montant'];
+                $soldes[$debiteur] -= $montant;
+                $soldes[$creancier] += $montant;
+            }
+        }
+
         return [
             "evenement" => $evenement,
             "coutTotal" => $coutTotal,
-            "dettes" => $dettes
+            "dettes" => $dettes,
+            "soldes" => $soldes
         ];
     }
 

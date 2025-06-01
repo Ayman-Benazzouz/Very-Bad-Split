@@ -1,0 +1,2 @@
+Commande pour lancer les tests avec coverage :
+php -d xdebug.mode=coverage ./vendor/bin/phpunit

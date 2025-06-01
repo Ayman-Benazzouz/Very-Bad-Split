@@ -250,7 +250,7 @@ class EvenementService implements EvenementServiceInterface
         $utilisateur = $this->utilisateurRepository->recuperer($login);
 
         if(!isset($utilisateur)) {
-            throw new ServiceException("Utlisateur inexistant");
+            throw new ServiceException("Utilisateur inexistant");
         }
         if($evenement->estProprietaire($utilisateur->getLogin())) {
             throw new ServiceException("Vous ne pouvez pas vous supprimer de cet événement.");

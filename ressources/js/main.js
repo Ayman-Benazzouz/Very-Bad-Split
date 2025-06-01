@@ -76,3 +76,29 @@ document.querySelectorAll('button.delete.membre').forEach(button => {
         supprimerMembre(this);
     });
 });
+
+/**
+ * @param {HTMLElement} button La balise <button> cliquée
+ */
+function quitterEvenement(button) {
+    let idEvenement = button.dataset.idEvenement;
+    let tokenCSRF = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+    let URL = apiBase + "evenements/" + idEvenement + "/quitter";
+
+    fetch(URL, {method: "DELETE",
+        headers: {
+            'CSRF-Token': tokenCSRF
+        }})
+        .then(response => {
+            if (response.status === 200) {
+                let divEvenement = button.closest("div.box.media.has-background-black.has-text-white-ter");
+                divEvenement.remove();
+            }
+        });
+}
+
+document.querySelectorAll('button.icon-container.quitter').forEach(button => {
+    button.addEventListener('click', function () {
+        quitterEvenement(this);
+    });
+});

@@ -43,4 +43,16 @@ class ControleurEvenementAPI extends ControleurGenerique
             return new JsonResponse(["error" => $e->getMessage()], $e->getCode());
         }
     }
+
+    #[Route(path: '/api/evenements/{idEvenement}/quitter', name:'quitterEvenementAPI', methods:["DELETE"])]
+    public function quitterEvenement(Request $request, int $idEvenement): Response {
+        try {
+            $csrf = $request->headers->get('CSRF-Token'); // Pas utilisé pour le moment
+            $login = $this->connexionUtilisateur->getLoginUtilisateurConnecte();
+            $this->evenementService->quitterEvenementAPI($idEvenement, $login);
+            return new JsonResponse('', Response::HTTP_OK);
+        } catch (ServiceException $e) {
+            return new JsonResponse(["error" => $e->getMessage()], $e->getCode());
+        }
+    }
 }

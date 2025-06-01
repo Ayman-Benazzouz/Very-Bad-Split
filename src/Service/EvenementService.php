@@ -366,4 +366,45 @@ class EvenementService implements EvenementServiceInterface
             }
         }
     }
+
+    public function quitterEvenementAPI(int $idEvenement, ?string $login): void {
+        if (!isset($login)) {
+            throw new ServiceException("Il faut être connecté pour supprimer un membre", Response::HTTP_UNAUTHORIZED);
+        }
+        if(!isset($idEvenement)) {
+            throw new ServiceException("Identifiant de l'événement manquant", Response::HTTP_NOT_FOUND);
+        }
+        $evenement = $this->evenementRepository->recuperer($idEvenement);
+        if(!isset($evenement)) {
+            throw new ServiceException("Evenement inexistant", Response::HTTP_NOT_FOUND);
+        }
+
+        $utilisateur = $this->utilisateurRepository->recuperer($login);
+
+        if($evenement->estProprietaire($utilisateur->getLogin())) {
+            throw new ServiceException("Vous ne pouvez pas quitter cet événement", Response::HTTP_FORBIDDEN);
+        }
+        if(!$evenement->estMembre($login)) {
+            throw new ServiceException("Vous n'appartenez pas à cet événement", Response::HTTP_FORBIDDEN);
+        }
+
+        $membres = array_filter($evenement->getMembres(), function ($u) use ($utilisateur) {return $u->getLogin() !== $utilisateur->getLogin();});
+        $evenement->setMembres($membres);
+        $this->evenementRepository->mettreAJour($evenement);
+        foreach ($evenement->getDepenses() as $depense) {
+            if($depense->estPayeur($login)) {
+                $this->depenseRepository->supprimer($depense->getId());
+            }
+            else if($depense->estParticipant($login)) {
+                $participants = array_filter($depense->getParticipants(), function ($u) use ($login) {return $u->getLogin() !== $login;});
+                if(empty($participants)) {
+                    $this->depenseRepository->supprimer($depense->getId());
+                }
+                else {
+                    $depense->setParticipants($participants);
+                    $this->depenseRepository->mettreAJour($depense);
+                }
+            }
+        }
+    }
 }

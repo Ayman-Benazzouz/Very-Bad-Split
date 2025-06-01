@@ -20,23 +20,13 @@ class ControleurUtilisateurAPI extends ControleurGenerique
         parent::__construct($container);
     }
 
-    #[Route(path: '/api/utilisateurs/{login}', name:'afficherDetailAPI', methods:["GET"])]
-    public function afficherDetail($login): Response {
-        try {
-            $utilisateur = $this->utilisateurService->recupererUtilisateurParLogin($login, false);
-            return new JsonResponse($utilisateur->jsonSerialize(), Response::HTTP_OK);
-        } catch (ServiceException $e) {
-            return new JsonResponse(["error" => $e->getMessage()], $e->getCode());
-        }
-    }
-
     #[Route(path: '/api/auth', name:'connecterAPI', methods:["POST"])]
     public function connecter(Request $request): Response
     {
         try {
             $jsonObject = json_decode($request->getContent(), true, 512, JSON_THROW_ON_ERROR);
             $login = $jsonObject['login'];
-            $password = $jsonObject['password'];
+            $password = $jsonObject['mdp'];
             $loginVerifie = $this->utilisateurService->verifierConnexionUtilisateur($login, $password);
             $this->connexionUtilisateur->connecter($loginVerifie);
             return new JsonResponse();

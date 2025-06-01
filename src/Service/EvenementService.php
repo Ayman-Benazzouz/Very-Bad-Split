@@ -169,10 +169,10 @@ class EvenementService implements EvenementServiceInterface
     public function supprimerEvenementAPI(int $idEvenement, ?string $login): void {
         $evenement = $this->evenementRepository->recuperer($idEvenement);
         if (!isset($login)) {
-            throw new ServiceException("Il faut être connecté pour supprimer une publication", Response::HTTP_UNAUTHORIZED);
+            throw new ServiceException("Il faut être connecté pour supprimer un événement", Response::HTTP_UNAUTHORIZED);
         }
         if (!isset($evenement)) {
-            throw new ServiceException("Evenement inconnue.", Response::HTTP_NOT_FOUND);
+            throw new ServiceException("Evénement inconnue.", Response::HTTP_NOT_FOUND);
         }
         if (!$evenement->estProprietaire($login)) {
             throw new ServiceException("Vous n'êtes pas propriétaire de cet événement", Response::HTTP_FORBIDDEN);
@@ -281,6 +281,54 @@ class EvenementService implements EvenementServiceInterface
         return $evenement;
     }
 
+    public function supprimerMembreAPI($idEvenement, $loginProprietaire, $login): void {
+        $evenement = $this->evenementRepository->recuperer($idEvenement);
+        if (!isset($loginProprietaire)) {
+            throw new ServiceException("Il faut être connecté pour supprimer un membre", Response::HTTP_UNAUTHORIZED);
+        }
+        if (!isset($login)) {
+            throw new ServiceException("Membre à supprimer manquant", Response::HTTP_NOT_FOUND);
+        }
+        if(!isset($evenement)) {
+            throw new ServiceException("Evenement inexistant", Response::HTTP_NOT_FOUND);
+        }
+        if(!$evenement->estProprietaire($loginProprietaire)) {
+            throw new ServiceException("Vous n'êtes pas propriétaire de cet événement", Response::HTTP_FORBIDDEN);
+        }
+
+        $utilisateur = $this->utilisateurRepository->recuperer($login);
+
+        if(!isset($utilisateur)) {
+            throw new ServiceException("Utlisateur inexistant", Response::HTTP_NOT_FOUND);
+        }
+        if($evenement->estProprietaire($utilisateur->getLogin())) {
+            throw new ServiceException("Vous ne pouvez pas vous supprimer de cet événement.", Response::HTTP_FORBIDDEN);
+        }
+        if(!$evenement->estMembre($utilisateur->getLogin())) {
+            throw new ServiceException("Cet utilisateur n'est pas membre de cet événemment.", Response::HTTP_FORBIDDEN);
+        }
+
+        $membres = array_filter($evenement->getMembres(), function ($u) use ($utilisateur) {return $u->getLogin() !== $utilisateur->getLogin();});
+        $evenement->setMembres($membres);
+        $this->evenementRepository->mettreAJour($evenement);
+
+        foreach ($evenement->getDepenses() as $depense) {
+            if($depense->estPayeur($utilisateur->getLogin())) {
+                $this->depenseRepository->supprimer($depense->getId());
+            }
+            else if($depense->estParticipant($utilisateur->getLogin())) {
+                $participants = array_filter($depense->getParticipants(), function ($u) use ($utilisateur) {return $u->getLogin() !== $utilisateur->getLogin();});
+                if(empty($participants)) {
+                    $this->depenseRepository->supprimer($depense->getId());
+                }
+                else {
+                    $depense->setParticipants($participants);
+                    $this->depenseRepository->mettreAJour($depense);
+                }
+            }
+        }
+    }
+
     public function quitterEvenement($idEvenement, $login): void {
         if(!isset($idEvenement)) {
             throw new ServiceException("Identifiant de l'événement manquant");
@@ -297,6 +345,47 @@ class EvenementService implements EvenementServiceInterface
         }
         if(!$evenement->estMembre($login)) {
             throw new ServiceException("Vous n'appartenez pas à cet événement");
+        }
+
+        $membres = array_filter($evenement->getMembres(), function ($u) use ($utilisateur) {return $u->getLogin() !== $utilisateur->getLogin();});
+        $evenement->setMembres($membres);
+        $this->evenementRepository->mettreAJour($evenement);
+        foreach ($evenement->getDepenses() as $depense) {
+            if($depense->estPayeur($login)) {
+                $this->depenseRepository->supprimer($depense->getId());
+            }
+            else if($depense->estParticipant($login)) {
+                $participants = array_filter($depense->getParticipants(), function ($u) use ($login) {return $u->getLogin() !== $login;});
+                if(empty($participants)) {
+                    $this->depenseRepository->supprimer($depense->getId());
+                }
+                else {
+                    $depense->setParticipants($participants);
+                    $this->depenseRepository->mettreAJour($depense);
+                }
+            }
+        }
+    }
+
+    public function quitterEvenementAPI(int $idEvenement, ?string $login): void {
+        if (!isset($login)) {
+            throw new ServiceException("Il faut être connecté pour supprimer un membre", Response::HTTP_UNAUTHORIZED);
+        }
+        if(!isset($idEvenement)) {
+            throw new ServiceException("Identifiant de l'événement manquant", Response::HTTP_NOT_FOUND);
+        }
+        $evenement = $this->evenementRepository->recuperer($idEvenement);
+        if(!isset($evenement)) {
+            throw new ServiceException("Evenement inexistant", Response::HTTP_NOT_FOUND);
+        }
+
+        $utilisateur = $this->utilisateurRepository->recuperer($login);
+
+        if($evenement->estProprietaire($utilisateur->getLogin())) {
+            throw new ServiceException("Vous ne pouvez pas quitter cet événement", Response::HTTP_FORBIDDEN);
+        }
+        if(!$evenement->estMembre($login)) {
+            throw new ServiceException("Vous n'appartenez pas à cet événement", Response::HTTP_FORBIDDEN);
         }
 
         $membres = array_filter($evenement->getMembres(), function ($u) use ($utilisateur) {return $u->getLogin() !== $utilisateur->getLogin();});

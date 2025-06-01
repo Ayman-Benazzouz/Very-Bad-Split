@@ -20,7 +20,7 @@ class ControleurUtilisateur extends ControleurGenerique
                                 private readonly ConnexionUtilisateurInterface $connexionUtilisateurSession,
                                 private readonly ConnexionUtilisateurInterface $connexionUtilisateurJWT,
                                 private readonly UtilisateurServiceInterface   $utilisateurService,
-                                 private readonly PhpMailerServiceInterface   $phpMailerService)
+                                private readonly PhpMailerServiceInterface     $phpMailerService)
     {
         parent::__construct($container);
     }

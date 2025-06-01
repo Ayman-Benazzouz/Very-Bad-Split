@@ -114,7 +114,7 @@ class ControleurUtilisateur extends ControleurGenerique
             return $this->redirection("afficherFormulaireMiseAJour");
         }
 
-        $login = $_REQUEST["login"] ?? null;
+        $login = $this->connexionUtilisateurSession->getLoginUtilisateurConnecte();
         $prenom = $_REQUEST["prenom"] ?? null;
         $nom = $_REQUEST["nom"] ?? null;
         $mdpActuel = $_REQUEST["mdpActuel"] ?? null;

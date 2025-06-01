@@ -46,6 +46,10 @@ class EvenementService implements EvenementServiceInterface
         }
 
         $utilisateur = $this->utilisateurRepository->recuperer($login);
+        if (!$utilisateur) { // (à revoir) On lève une exception si l'utilisateur correspondant n'existe pas dans le dépôt
+            throw new ServiceException("Vous devez être connecté pour effectuer cette action.");
+        }
+
         $idEvenement = $this->evenementRepository->getNextId();
         $idDepense = $this->depenseRepository->getNextId();
 

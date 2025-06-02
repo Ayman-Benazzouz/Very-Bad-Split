@@ -67,7 +67,6 @@ class ControleurDepense extends ControleurGenerique
         $idEvenement = $_REQUEST["idEvenement"] ?? null;
         $titre = $_REQUEST["titre"] ?? null;
         $montant_eur = $_REQUEST["montant_eur"] ?? null;
-        echo $montant_eur;
         $payeur = $_REQUEST["payeur"] ?? null;
         $participants = $_REQUEST["participants"] ?? null;
 

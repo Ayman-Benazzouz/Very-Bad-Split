@@ -20,6 +20,24 @@ class ControleurEvenementAPI extends ControleurGenerique
         parent::__construct($container);
     }
 
+    #[Route(path: '/api/evenements/{idEvenement}', name:'mettreAJourEvenementAPI', methods:["PATCH"])]
+    public function mettreAJour(Request $request, int $idEvenement): Response {
+        try {
+            $nomEvenement = null;
+            $contenu = $request->getContent();
+            if (!empty($contenu)) {
+                $data = json_decode($contenu, true, 512, JSON_THROW_ON_ERROR);
+                $nomEvenement = $data['titre'];
+            }
+            $csrf = $request->headers->get('CSRF-Token'); // Pas utilisé pour le moment
+            $login = $this->connexionUtilisateur->getLoginUtilisateurConnecte();
+            $this->evenementService->mettreAJourEvenementAPI($idEvenement, $login, $nomEvenement);
+            return new JsonResponse('', Response::HTTP_OK);
+        } catch (ServiceException $e) {
+            return new JsonResponse(["error" => $e->getMessage()], $e->getCode());
+        }
+    }
+
     #[Route(path: '/api/evenements/{idEvenement}', name:'supprimerEvenementAPI', methods:["DELETE"])]
     public function supprimer(Request $request, $idEvenement): Response {
         try {

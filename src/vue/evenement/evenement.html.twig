@@ -3,6 +3,10 @@
 {% block page_title %}Détails de l'événement{% endblock %}
 
 {% block page_content %}
+    <script type="module">
+        import { enableInlineEdit } from "{{ asset("../ressources/js/inline-edit.js") }}";
+        enableInlineEdit('event-title-container');
+    </script>
     <div class="hero-body pt-0 mt-5 is-align-items-stretch">
         <div class="container box has-background-black-ter">
             <div class="columns is-centered">
@@ -10,7 +14,12 @@
                     <div class="container">
                         <div class="has-text-white-ter has-text-centered">
                             <div class="is-size-2">
-                                <span>{{ evenement.titre|e }}</span>
+                                <div id="event-title-container" class="inline-editable">
+                                    <span class="inline-text">{{ evenement.titre|e }}</span>
+                                    <input type="text" class="input is-large" value="{{ evenement.titre|e }}"
+                                           minlength="3" maxlength="50" style="display:none;"
+                                           data-id-evenement="{{ evenement.id }}" required />
+                                </div>
                             </div>
                             <div>
                                 <span class="icon"><ion-icon name="time"></ion-icon></span>
@@ -20,18 +29,11 @@
                             </div>
                             <div class="buttons is-centered mt-2">
                                 {% if evenement.estMembre(utilisateurConnecte) %}
-                                    <a class="button is-link" href="{{ route('afficherFormulaireMiseAJourEvenement', {'idEvenement': evenement.id}) }}">
-                                        <span class="icon is-left"><ion-icon name="pencil"></ion-icon></span>
-                                        <span>Editer</span>
-                                    </a>
                                     {% if evenement.estProprietaire(utilisateurConnecte) %}
-                                        <form action="{{ route('supprimerEvenement', {'idEvenement': evenement.id}) }}" method="post" style="display: inline;">
-                                            <button class="button is-danger" type="submit">
-                                                <span class="icon is-left"><ion-icon name="trash"></ion-icon></span>
-                                                <span>Supprimer</span>
-                                            </button>
-                                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-                                        </form>
+                                        <button class="button is-danger evenement" data-id-evenement="{{ evenement.id }}">
+                                            <span class="icon is-left"><ion-icon name="trash"></ion-icon></span>
+                                            <span>Supprimer</span>
+                                        </button>
                                     {% else %}
                                         <form action="{{ route('quitterEvenement', {'idEvenement': evenement.id}) }}" method="post" style="display: inline;">
                                             <button class="button is-danger" type="submit">

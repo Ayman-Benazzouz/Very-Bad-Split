@@ -150,6 +150,27 @@ class EvenementService implements EvenementServiceInterface
         return $evenement->getCodeSecret();
     }
 
+    public function mettreAJourEvenementAPI(int $idEvenement, ?string $loginProprietaire, ?string $nomEvenement): void {
+        if (!isset($loginProprietaire)) {
+            throw new ServiceException("Il faut être connecté pour mettre à jour un événement", Response::HTTP_UNAUTHORIZED);
+        }
+        if (!isset($nomEvenement)) {
+            throw new ServiceException("Nom de l'événement manquant", Response::HTTP_NOT_FOUND);
+        }
+
+        $evenement = $this->evenementRepository->recuperer($idEvenement);
+
+        if (!isset($evenement)) {
+            throw new ServiceException("Événement inexistant", Response::HTTP_NOT_FOUND);
+        }
+        if (!$evenement->estMembre($loginProprietaire)) {
+            throw new ServiceException("Vous n'avez pas de droits d'édition sur cet événement", Response::HTTP_FORBIDDEN);
+        }
+
+        $evenement->setTitre($nomEvenement);
+        $this->evenementRepository->mettreAJour($evenement);
+    }
+
     public function supprimerEvenement($idEvenement, $loginProprietaire): void {
         $evenement = $this->evenementRepository->recuperer($idEvenement);
 

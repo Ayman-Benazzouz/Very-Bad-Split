@@ -3,12 +3,13 @@
 {% block page_title %}Édition d'une dépense{% endblock %}
 
 {% block page_content %}
+    <div id="flash-message" class="notification is-hidden"></div>
     <div class="hero-body pt-0 mt-0">
         <div class="container">
             <div class="columns is-centered">
                 <div class="column is-8 box has-background-black-ter">
                     <p class="is-size-2 has-text-centered has-text-white">Édition d'une dépense</p>
-                    <form action="{{ route('mettreAJourDepense', {'idDepense': depense.id}) }}" method="post">
+                    <form id="form-depense" action="{{ route('mettreAJourDepense', {'idDepense': depense.id}) }}" method="post">
                         <div class="field is-horizontal">
                             <div class="field-body">
                                 <div class="field">
@@ -21,13 +22,25 @@
                                     </div>
                                 </div>
                                 <div class="field">
-                                    <label class="label is-size-4" for="montant">Montant (minimum 1€)</label>
+                                    <label class="label is-size-4" for="montant">Montant (minimum 0.01€/$/MAD/£/¥)</label>
                                     <div class="control has-icons-left">
-                                        <input id="montant" name="montant" class="input is-large" type="number" step="0.1"
-                                               min="1" max="10000" value="{{ depense.montant|e }}" required>
+                                        <input id="montant" name="montant" class="input is-large" type="number" step="0.01"
+                                               min="0.01" max="10000" value="{{ depense.montant|e }}" required>
                                         <span class="icon is-small is-left"><ion-icon name="card"></ion-icon></span>
                                     </div>
                                 </div>
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label class="label is-size-4" for="devise">Devise</label>
+                            <div class="select is-fullwidth is-size-4">
+                                <select id="devise" name="devise" required>
+                                    <option value="EUR">Euro (€)</option>
+                                    <option value="USD">Dollar ($)</option>
+                                    <option value="MAD">Dirham marocain (MAD)</option>
+                                    <option value="GBP">Livre sterling (£)</option>
+                                    <option value="JPY">Yen japonais (¥)</option>
+                                </select>
                             </div>
                         </div>
                         <div class="field is-horizontal">
@@ -59,6 +72,7 @@
                                 </div>
                             </div>
                         </div>
+                        <input type="hidden" id="montant_eur" name="montant_eur">
                         <input type="hidden" name="idDepense" value="{{ depense.id|e }}">
                         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                         <div class="buttons is-centered mt-6">

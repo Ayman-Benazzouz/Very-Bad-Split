@@ -60,9 +60,9 @@ function supprimerMembre(button) {
     let URL = apiBase + "evenements/" + idEvenement + "/utilisateurs/" + idMembre;
 
     fetch(URL, {method: "DELETE",
-        headers: {
-            'CSRF-Token': tokenCSRF
-        }})
+                    headers: {
+                        'CSRF-Token': tokenCSRF
+                    }})
         .then(response => {
             if (response.status === 200) {
                 let divMembre = button.closest("div.box.media.membre");
@@ -86,9 +86,9 @@ function quitterEvenement(button) {
     let URL = apiBase + "evenements/" + idEvenement + "/quitter";
 
     fetch(URL, {method: "DELETE",
-        headers: {
-            'CSRF-Token': tokenCSRF
-        }})
+                    headers: {
+                        'CSRF-Token': tokenCSRF
+                    }})
         .then(response => {
             if (response.status === 200) {
                 let divEvenement = button.closest("div.box.media.has-background-black.has-text-white-ter");
@@ -102,3 +102,24 @@ document.querySelectorAll('button.icon-container.quitter').forEach(button => {
         quitterEvenement(this);
     });
 });
+
+/**
+ * @param {HTMLElement} input La balise <button> cliquée
+ */
+function mettreAJourEvenement(input) {
+    let idEvenement = input.dataset.idEvenement;
+    let nouveauTitre = input.value.trim();
+    let tokenCSRF = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+    let URL = apiBase + "evenements/" + idEvenement;
+
+    return fetch(URL, {method: "PATCH",
+                    body: JSON.stringify({ titre: nouveauTitre }),
+                    headers: {
+                        'CSRF-Token': tokenCSRF
+                    }})
+        .then(response => {
+            if (response.status === 200) {
+                return true;
+            }
+        });
+}

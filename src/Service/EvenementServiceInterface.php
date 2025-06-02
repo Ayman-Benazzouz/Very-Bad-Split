@@ -19,6 +19,8 @@ interface EvenementServiceInterface
 
     public function mettreAJourEvenement($idEvenement, $loginProprietaire, $nomEvenement): string;
 
+    public function mettreAJourEvenementAPI(int $idEvenement, ?string $loginProprietaire, ?string $nomEvenement): void;
+
     public function supprimerEvenement($idEvenement, $loginProprietaire): void;
 
     public function supprimerEvenementAPI(int $idEvenement, ?string $login): void;

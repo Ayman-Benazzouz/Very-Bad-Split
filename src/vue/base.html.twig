@@ -8,6 +8,8 @@
     <script type="text/javascript" src="{{ asset("../ressources/js/bulma.js") }}" defer></script>
     <script type="text/javascript" src="{{ asset("../ressources/js/main.js") }}" defer></script>
     <script type="text/javascript" src="{{ asset("../ressources/js/calculDetteAlgo.js") }}" defer></script>
+    <script type="text/javascript" src="{{ asset("../ressources/js/conversionDevise.js") }}" defer></script>
+
 </head>
 <body>
 <script>
@@ -34,7 +36,7 @@
                             <a href="{{ route("afficherDetail") }}" class="navbar-item">Mon compte</a>
                             <a href="{{ route("deconnecter") }}" class="navbar-item">Se déconnecter</a>
                         {% else %}
-                            <a href="{{ route("afficherFormulaireConnexion") }}" class="navbar-item">Se connecter</a>
+                            <a href="{{ route("affFormicherFormulaireConnexion") }}" class="navbar-item">Se connecter</a>
                             <a href="{{ route("afficherFormulaireCreation") }}" class="navbar-item">S'inscrire</a>
                         {% endif %}
                     </div>

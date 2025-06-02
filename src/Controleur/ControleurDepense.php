@@ -66,12 +66,13 @@ class ControleurDepense extends ControleurGenerique
 
         $idEvenement = $_REQUEST["idEvenement"] ?? null;
         $titre = $_REQUEST["titre"] ?? null;
-        $montant = $_REQUEST["montant"] ?? null;
+        $montant_eur = $_REQUEST["montant_eur"] ?? null;
+        echo $montant_eur;
         $payeur = $_REQUEST["payeur"] ?? null;
         $participants = $_REQUEST["participants"] ?? null;
 
         try {
-            $depense = $this->depenseService->creerDepense($idEvenement, $loginCreateurDepense, $titre, $montant, $payeur, $participants);
+            $depense = $this->depenseService->creerDepense($idEvenement, $loginCreateurDepense, $titre, $montant_eur, $payeur, $participants);
         } catch (ServiceException $e) {
             MessageFlash::ajouter("error", $e->getMessage());
             return $this->redirection("accueil");
@@ -121,12 +122,12 @@ class ControleurDepense extends ControleurGenerique
 
         $loginModifieurDepense = $this->connexionUtilisateur->getLoginUtilisateurConnecte();
         $titre = $_POST['titre'] ?? null;
-        $montant = $_POST['montant'] ?? null;
+        $montant_eur = $_REQUEST["montant_eur"] ?? null;
         $payeur = $_POST['payeur'] ?? null;
         $participants = $_POST['participants'] ?? null;
 
         try {
-            $depense = $this->depenseService->mettreAJourDepense($idDepense, $loginModifieurDepense, $titre, $montant, $payeur, $participants);
+            $depense = $this->depenseService->mettreAJourDepense($idDepense, $loginModifieurDepense, $titre, $montant_eur, $payeur, $participants);
         } catch (ServiceException $e) {
             MessageFlash::ajouter("error", $e->getMessage());
             return $this->redirection("accueil");

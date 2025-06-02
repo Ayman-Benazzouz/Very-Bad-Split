@@ -30,13 +30,10 @@
                             <div class="buttons is-centered mt-2">
                                 {% if evenement.estMembre(utilisateurConnecte) %}
                                     {% if evenement.estProprietaire(utilisateurConnecte) %}
-                                        <form action="{{ route('supprimerEvenement', {'idEvenement': evenement.id}) }}" method="post" style="display: inline;">
-                                            <button class="button is-danger" type="submit">
-                                                <span class="icon is-left"><ion-icon name="trash"></ion-icon></span>
-                                                <span>Supprimer</span>
-                                            </button>
-                                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-                                        </form>
+                                        <button class="button is-danger evenement" data-id-evenement="{{ evenement.id }}">
+                                            <span class="icon is-left"><ion-icon name="trash"></ion-icon></span>
+                                            <span>Supprimer</span>
+                                        </button>
                                     {% else %}
                                         <form action="{{ route('quitterEvenement', {'idEvenement': evenement.id}) }}" method="post" style="display: inline;">
                                             <button class="button is-danger" type="submit">

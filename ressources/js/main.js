@@ -1,7 +1,7 @@
 /**
  * @param {HTMLElement} button La balise <button> cliquée
  */
-function supprimerEvenement(button) {
+function supprimerEvenementListe(button) {
     let idEvenement = button.dataset.idEvenement;
     let tokenCSRF = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
     let URL = apiBase + "evenements/" + idEvenement;
@@ -19,6 +19,31 @@ function supprimerEvenement(button) {
 }
 
 document.querySelectorAll('button.delete.evenement').forEach(button => {
+    button.addEventListener('click', function () {
+        supprimerEvenementListe(this);
+    });
+});
+
+/**
+ * @param {HTMLElement} button La balise <button> cliquée
+ */
+function supprimerEvenement(button) {
+    let idEvenement = button.dataset.idEvenement;
+    let tokenCSRF = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+    let URL = apiBase + "evenements/" + idEvenement;
+
+    fetch(URL, {method: "DELETE",
+        headers: {
+            'CSRF-Token': tokenCSRF
+        }})
+        .then(response => {
+            if (response.status === 200) {
+                window.location.href = "/very-bad-split/web/mesEvenements";
+            }
+        });
+}
+
+document.querySelectorAll('button.is-danger.evenement').forEach(button => {
     button.addEventListener('click', function () {
         supprimerEvenement(this);
     });

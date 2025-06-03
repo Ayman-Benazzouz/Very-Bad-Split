@@ -52,7 +52,7 @@ class DepenseRepository implements DepenseRepositoryInterface
     public function recuperer(int $id): ?Depense
     {
         $pdoStatement = $this->connexionBaseDeDonnees->getPdo()->prepare(
-            "SELECT idDepense, titreDepense, dateDepense, montantDepense, loginPayeur, idEvenement
+            "SELECT idDepense, titreDepense, dateDepense, montantDepense, loginPayeur, idEvenement, devise, montantDevise
                         FROM Depense
                         WHERE idDepense = :idDepense");
         $pdoStatement->execute(['idDepense' => $id]);

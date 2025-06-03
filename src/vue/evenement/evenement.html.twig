@@ -14,8 +14,11 @@
                     <div class="container">
                         <div class="has-text-white-ter has-text-centered">
                             <div class="is-size-2">
-                                <div id="event-title-container" class="inline-editable">
+                                <div id="event-title-container" class="inline-editable is-flex is-justify-content-center is-align-items-center">
                                     <span class="inline-text">{{ evenement.titre|e }}</span>
+                                    <span class="icon is-small ml-2 edit-icon" style="cursor: pointer;">
+                                  <ion-icon name="pencil"></ion-icon>
+                                    </span>
                                     <input type="text" class="input is-large" value="{{ evenement.titre|e }}"
                                            minlength="3" maxlength="50" style="display:none;"
                                            data-id-evenement="{{ evenement.id }}" required />

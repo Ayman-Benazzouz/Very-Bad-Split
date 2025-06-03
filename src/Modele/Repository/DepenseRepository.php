@@ -16,25 +16,14 @@ class DepenseRepository implements DepenseRepositoryInterface
     public function ajouter(Depense $depense): bool
     {
         $map = [
-            "loginProprietaire" => $depense->getEvenement()->getProprietaire()->getLogin(),
-            "nomProprietaire" => $depense->getEvenement()->getProprietaire()->getNom(),
-            "prenomProprietaire" => $depense->getEvenement()->getProprietaire()->getPrenom(),
-            "emailProprietaire" => $depense->getEvenement()->getProprietaire()->getEmail(),
-            "mdpHacheProprietaire" => $depense->getEvenement()->getProprietaire()->getMdpHache(),
-            "mdpProprietaire" => $depense->getEvenement()->getProprietaire()->getMdp(),
-            "idEvenement" => $depense->getEvenement()->getId(),
-            "codeSecretEvenement" => $depense->getEvenement()->getCodeSecret(),
-            "titreEvenement" => $depense->getEvenement()->getTitre(),
-            "dateEvenement" => $depense->getEvenement()->getDate()->format('Y-m-d H:i:s'),
-            "membresEvenement" => Utilisateur::formatJsonListeUtilisateurs($depense->getEvenement()->getMembres()),
             "idDepense" => $depense->getId(),
             "titreDepense" => $depense->getTitre(),
             "dateDepense" => $depense->getDate()->format('Y-m-d H:i:s'),
             "montantDepense" => $depense->getMontant(),
             "loginPayeur" => $depense->getPayeur()->getLogin(),
-            "nomPayeur" => $depense->getPayeur()->getNom(),
-            "prenomPayeur" => $depense->getPayeur()->getPrenom(),
-            "participantsDepense" => Utilisateur::formatJsonListeUtilisateurs($depense->getParticipants())
+            "devise" => $depense->getDevise(),
+            "montantDevise" => $depense->getMontantDevise(),
+            "idEvenement" => $depense->getEvenement()->getId(),
         ];
 
         $nomsColonnes = array_keys($map);
@@ -45,7 +34,7 @@ class DepenseRepository implements DepenseRepositoryInterface
         }, $nomsColonnes);
         $valueString = '(' . join(', ', $partiesValues) . ')';
 
-        $sql = "INSERT INTO app_db $insertString VALUES $valueString";
+        $sql = "INSERT INTO Depense $insertString VALUES $valueString";
         $pdoStatement = $this->connexionBaseDeDonnees->getPdo()->prepare($sql);
 
         try {
@@ -63,10 +52,8 @@ class DepenseRepository implements DepenseRepositoryInterface
     public function recuperer(int $id): ?Depense
     {
         $pdoStatement = $this->connexionBaseDeDonnees->getPdo()->prepare(
-            "SELECT idDepense, titreDepense, dateDepense, montantDepense, loginPayeur, nomPayeur, prenomPayeur, participantsDepense,
-                           idEvenement, codeSecretEvenement, membresEvenement, loginProprietaire, nomProprietaire, prenomProprietaire,
-                           loginProprietaire
-                        FROM app_db
+            "SELECT idDepense, titreDepense, dateDepense, montantDepense, loginPayeur, idEvenement
+                        FROM Depense
                         WHERE idDepense = :idDepense");
         $pdoStatement->execute(['idDepense' => $id]);
         $data = $pdoStatement->fetch(PDO::FETCH_ASSOC);
@@ -80,20 +67,12 @@ class DepenseRepository implements DepenseRepositoryInterface
             montant: $data['montantDepense'],
             payeur: new Utilisateur(
                 login: $data['loginPayeur'],
-                nom: $data['nomPayeur'],
-                prenom: $data['prenomPayeur'],
             ),
             evenement: new Evenement(
                 id: $data['idEvenement'],
-                codeSecret: $data['codeSecretEvenement'],
-                proprietaire: new Utilisateur(
-                    login: $data['loginProprietaire'],
-                    nom: $data['nomProprietaire'],
-                    prenom: $data['prenomProprietaire']
-                ),
-                membres: Utilisateur::construireUtilisateursDepuisListe(json_decode($data['membresEvenement'], true))
             ),
-            participants: Utilisateur::construireUtilisateursDepuisListe(json_decode($data['participantsDepense'], true))
+            devise: $data['devise'],
+            montantDevise: $data['montantDevise']
         );
     }
 
@@ -103,10 +82,8 @@ class DepenseRepository implements DepenseRepositoryInterface
     public function recupererDepensesPayeesOuParticipeUtilisateur(string $login): array
     {
         $pdoStatement = $this->connexionBaseDeDonnees->getPdo()->prepare(
-            "SELECT DISTINCT idDepense, titreDepense, dateDepense, montantDepense, 
-                                   loginPayeur, nomPayeur, prenomPayeur, 
-                                   participantsDepense
-                        FROM app_db
+            "SELECT DISTINCT idDepense, titreDepense, dateDepense, montantDepense, loginPayeur, idEvenement, devise, montantDevise
+                        FROM Depense
                         WHERE JSON_CONTAINS(participantsDepense, JSON_OBJECT('login', :login)) OR loginPayeur = '$login'");
         $pdoStatement->execute(['login' => $login]);
         $data = $pdoStatement->fetchAll(PDO::FETCH_ASSOC);
@@ -122,10 +99,12 @@ class DepenseRepository implements DepenseRepositoryInterface
                 montant: $depense['montantDepense'],
                 payeur: new Utilisateur(
                     login: $depense['loginPayeur'],
-                    nom: $depense['nomPayeur'],
-                    prenom: $depense['prenomPayeur'],
                 ),
-                participants: Utilisateur::construireUtilisateursDepuisListe(json_decode($depense['participantsDepense'], true))
+                evenement: new Evenement(
+                    id: $depense['idEvenement'],
+                ),
+                devise: $depense['devise'],
+                montantDevise: $depense['montantDevise']
             );
         }
         return $depenses;
@@ -138,9 +117,9 @@ class DepenseRepository implements DepenseRepositoryInterface
             "dateDepense" => $depense->getDate()->format('Y-m-d H:i:s'),
             "montantDepense" => $depense->getMontant(),
             "loginPayeur" => $depense->getPayeur()->getLogin(),
-            "nomPayeur" => $depense->getPayeur()->getNom(),
-            "prenomPayeur" => $depense->getPayeur()->getPrenom(),
-            "participantsDepense" => Utilisateur::formatJsonListeUtilisateurs($depense->getParticipants())
+            "devise" => $depense->getDevise(),
+            "montantDevise" => $depense->getMontantDevise(),
+            "idEvenement" => $depense->getEvenement()->getId()
         ];
 
         $nomsColonnes = array_keys($map);
@@ -155,7 +134,7 @@ class DepenseRepository implements DepenseRepositoryInterface
 
     public function supprimer(int $id): bool
     {
-        $sql = "DELETE FROM app_db WHERE idDepense=:idDepense";
+        $sql = "DELETE FROM Depense WHERE idDepense=:idDepense";
         $pdoStatement = $this->connexionBaseDeDonnees->getPDO()->prepare($sql);
         $pdoStatement->execute(["idDepense" => $id]);
         return ($pdoStatement->rowCount() > 0);
@@ -163,7 +142,7 @@ class DepenseRepository implements DepenseRepositoryInterface
 
     public function getNextId() : int
     {
-        $query = $this->connexionBaseDeDonnees->getPdo()->query("SELECT MAX(idDepense) FROM app_db");
+        $query = $this->connexionBaseDeDonnees->getPdo()->query("SELECT MAX(idDepense) FROM Depense");
         $obj = $query->fetch();
         return $obj[0] === null ? 0 : $obj[0] + 1;
     }
@@ -175,5 +154,18 @@ class DepenseRepository implements DepenseRepositoryInterface
         $pdoStatement->execute(['idEvenement' => $idEvenement]);
         $obj = $pdoStatement->fetch();
         return $obj[0] === null ? 0 : $obj[0];
+    }
+
+    public function estParticipant(int $idDepense, string $login): bool
+    {
+        $sql = "SELECT COUNT(*) FROM participantDepense 
+            WHERE idDepense = :idDepense AND loginParticipant = :login";
+        $stmt = $this->connexionBaseDeDonnees->getPdo()->prepare($sql);
+        $stmt->execute([
+            'idDepense' => $idDepense,
+            'login' => $login
+        ]);
+
+        return $stmt->fetchColumn() > 0;
     }
 }

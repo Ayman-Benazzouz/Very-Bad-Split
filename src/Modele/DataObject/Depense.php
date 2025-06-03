@@ -73,35 +73,13 @@ class Depense
         $this->evenement = $evenement;
     }
 
-    /**
-     * @return Utilisateur[]|null
-     */
-    public function getParticipants(): ?array
-    {
-        return $this->participants;
-    }
 
-    /**
-     * @param Utilisateur[]|null $participants
-     */
-    public function setParticipants(?array $participants): void
-    {
-        $this->participants = $participants;
-    }
 
     public function estPayeur($login): bool
     {
         return $this->payeur->getLogin() === $login;
     }
 
-    public function estParticipant($login): bool {
-        foreach ($this->participants as $participant) {
-            if ($participant->getLogin() === $login) {
-                return true;
-            }
-        }
-        return false;
-    }
 
     public function getDevise(): string
     {

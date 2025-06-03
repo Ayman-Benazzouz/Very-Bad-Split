@@ -16,29 +16,13 @@ class EvenementRepository implements EvenementRepositoryInterface
     private function recupererPar($critere, $valeur) : ?Evenement
     {
         $pdoStatement = $this->connexionBaseDeDonnees->getPdo()->prepare(
-            "SELECT * FROM app_db WHERE $critere = '$valeur'"
+            "SELECT * FROM Evenement WHERE $critere = :valeur"
         );
-        $pdoStatement->execute();
+        $pdoStatement->execute(['valeur' => $valeur]);
 
         $data = $pdoStatement->fetchAll(PDO::FETCH_ASSOC);
         if(!$data) {
             return null;
-        }
-
-        $depenses = [];
-        foreach ($data as $depense) {
-            $depenses[] = new Depense(
-                id: $depense['idDepense'],
-                titre: $depense['titreDepense'],
-                date: new DateTime($depense['dateDepense']),
-                montant: $depense['montantDepense'],
-                payeur: new Utilisateur(
-                    login: $depense['loginPayeur'],
-                    nom: $depense['nomPayeur'],
-                    prenom: $depense['prenomPayeur'],
-                ),
-                participants: Utilisateur::construireUtilisateursDepuisListe(json_decode($depense['participantsDepense'], true))
-            );
         }
 
         $premiereLigne = $data[0];
@@ -53,10 +37,7 @@ class EvenementRepository implements EvenementRepositoryInterface
                 prenom: $premiereLigne['prenomProprietaire'],
                 email: $premiereLigne['emailProprietaire'],
                 mdpHache: $premiereLigne['mdpHacheProprietaire'],
-                mdp: $premiereLigne['mdpProprietaire']
             ),
-            membres: Utilisateur::construireUtilisateursDepuisListe(json_decode($premiereLigne['membresEvenement'], true)),
-            depenses: $depenses
         );
     }
 
@@ -76,10 +57,12 @@ class EvenementRepository implements EvenementRepositoryInterface
     public function recupererEvenementsUtilisateur($login) : array
     {
         $pdoStatement = $this->connexionBaseDeDonnees->getPdo()->prepare(
-            "SELECT DISTINCT idEvenement, codeSecretEvenement, titreEvenement, dateEvenement,
-                           loginProprietaire, nomProprietaire, prenomProprietaire, membresEvenement
-                        FROM app_db
-                        WHERE JSON_CONTAINS(membresEvenement, JSON_OBJECT('login', :login))"
+            "SELECT DISTINCT Evenement.idEvenement, codeSecretEvenement, titreEvenement, dateEvenement,
+                           loginProprietaire
+                        FROM Evenement
+                        JOIN membreEvenement ON Evenement.idEvenement = membreEvenement.idEvenement
+                        WHERE MembreEvenement.loginMembre = :login OR 
+                              Evenement.loginProprietaire = :login"
         );
         $pdoStatement->execute(['login' => $login]);
         $data = $pdoStatement->fetchAll(PDO::FETCH_ASSOC);
@@ -95,8 +78,7 @@ class EvenementRepository implements EvenementRepositoryInterface
                 date: new DateTime($evenement['dateEvenement']),
                 proprietaire: new Utilisateur(
                     login: $evenement['loginProprietaire']
-                ),
-                membres: Utilisateur::construireUtilisateursDepuisListe(json_decode($evenement['membresEvenement'], true))
+                ) ?? null,
             );
         }
         return $evenements;
@@ -109,7 +91,7 @@ class EvenementRepository implements EvenementRepositoryInterface
             "codeSecretEvenement" => $evenement->getCodeSecret(),
             "titreEvenement" => $evenement->getTitre(),
             "dateEvenement" => $evenement->getDate()->format('Y-m-d H:i:s'),
-            "membresEvenement" => Utilisateur::formatJsonListeUtilisateurs($evenement->getMembres())
+            "loginProprietaire" => $evenement->getProprietaire()->getLogin(),
         ];
 
         $nomsColonnes = array_keys($map);
@@ -117,22 +99,23 @@ class EvenementRepository implements EvenementRepositoryInterface
             return "$nomcolonne=:$nomcolonne";
         }, $nomsColonnes);
         $setString = join(', ', $setArray);
-        $sql = "UPDATE app_db SET $setString WHERE idEvenement=:idEvenement";
+        $sql = "UPDATE Evenement SET $setString WHERE idEvenement=:idEvenement";
         $pdoStatement = $this->connexionBaseDeDonnees->getPdo()->prepare($sql);
         $pdoStatement->execute($map);
     }
 
     public function supprimer(int $id): bool
     {
-        $sql = "DELETE FROM app_db WHERE idEvenement=:idEvenement";
-        $pdoStatement = $this->connexionBaseDeDonnees->getPDO()->prepare($sql);
+        $sql = "DELETE FROM Evenement WHERE idEvenement=:idEvenement";
+        $pdoStatement = $this->connexionBaseDeDonnees->getPdo()->prepare($sql);
         $pdoStatement->execute(['idEvenement' => $id]);
         return ($pdoStatement->rowCount() > 0);
     }
 
+    //Implémenter sur la base de données?
     public function getNextId() : int
     {
-        $query = $this->connexionBaseDeDonnees->getPdo()->query("SELECT MAX(idEvenement) FROM app_db");
+        $query = $this->connexionBaseDeDonnees->getPdo()->query("SELECT MAX(idEvenement) FROM Evenement");
         $query->execute();
         $obj = $query->fetch();
         return $obj[0] === null ? 0 : $obj[0] + 1;
@@ -140,17 +123,29 @@ class EvenementRepository implements EvenementRepositoryInterface
 
     public function compterNombreEvenementProprietaire($loginProprietaire): int
     {
-        $sql = "SELECT COUNT(DISTINCT idEvenement) FROM app_db WHERE loginProprietaire=:loginProprietaire";
-        $pdoStatement = $this->connexionBaseDeDonnees->getPDO()->prepare($sql);
+        $sql = "SELECT COUNT(DISTINCT idEvenement) FROM Evenement WHERE loginProprietaire = :loginProprietaire";
+        $pdoStatement = $this->connexionBaseDeDonnees->getPdo()->prepare($sql);
         $pdoStatement->execute(["loginProprietaire" => $loginProprietaire]);
-        $obj = $pdoStatement->fetch();
-        return $obj[0] === null ? 0 : $obj[0];
+        return (int)$pdoStatement->fetchColumn();
     }
 
     public function unlog()
     {
-        if(ConnexionUtilisateurSession::estConnecte()) {
+        if((new ConnexionUtilisateurSession)->estConnecte()) {
             echo "To-DO unlog";
         }
+    }
+
+    public function estMembre(int $idEvenement, string $login): bool
+    {
+        $sql = "SELECT COUNT(*) FROM membreEvenement 
+            WHERE idEvenement = :idEvenement AND loginMembre = :login";
+        $stmt = $this->connexionBaseDeDonnees->getPdo()->prepare($sql);
+        $stmt->execute([
+            'idEvenement' => $idEvenement,
+            'login' => $login
+        ]);
+
+        return $stmt->fetchColumn() > 0;
     }
 }

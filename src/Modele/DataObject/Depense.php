@@ -10,13 +10,13 @@ class Depense
         private int          $id,
         private ?string      $titre = null,
         private ?DateTime    $date = null,
-        private ?float      $montant = null,
+        private ?float       $montant = null,
         private ?Utilisateur $payeur = null,
         private ?Evenement   $evenement = null,
-        private ?array       $participants = [],
+        private string       $devise,
+        private int          $montantDevise,
     )
-    {
-    }
+    {}
 
     public function getId(): int
     {
@@ -102,4 +102,26 @@ class Depense
         }
         return false;
     }
+
+    public function getDevise(): string
+    {
+        return $this->devise;
+    }
+
+    public function getMontantDevise(): int
+    {
+        return $this->montantDevise;
+    }
+
+    public function setDevise(string $devise): void
+    {
+        $this->devise = $devise;
+    }
+
+    public function setMontantDevise(int $montantDevise): void
+    {
+        $this->montantDevise = $montantDevise;
+    }
+
+
 }

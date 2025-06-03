@@ -33,11 +33,12 @@ class UtilisateurRepository implements UtilisateurRepositoryInterface
      * @return Utilisateur[]
      */
     public function recupererParEmail($email) : array {
-        $pdoStatement = $this->connexionBaseDeDonnees->getPdo()->query(
+        $pdoStatement = $this->connexionBaseDeDonnees->getPdo()->prepare(
             "SELECT DISTINCT 
                         loginUtilisateur, nomUtilisateur, prenomUtilisateur, emailUtilisateur, mdpHacheUtilisateur
                         FROM Utilisateur
-                        WHERE emailUtilisateur = '$email'");
+                        WHERE emailUtilisateur = :email");
+        $pdoStatement->execute(['email' => $email]);
         $data = $pdoStatement->fetchAll(PDO::FETCH_ASSOC);
         if(!$data) {
             return [];
@@ -59,12 +60,23 @@ class UtilisateurRepository implements UtilisateurRepositoryInterface
     {
         $pdo = $this->connexionBaseDeDonnees->getPdo();
 
-        $stmt = $pdo->prepare("
-        UPDATE reinitialisation_mdp
-        SET token = :token,
-            date_expiration = :expiration
-        WHERE email = :email
-    ");
+        $checkStmt = $pdo->prepare("SELECT COUNT(*) FROM reinitialisation_mdp WHERE email = :email");
+        $checkStmt->execute(['email' => $email]);
+
+        if ($checkStmt->fetchColumn() > 0) {
+            $stmt = $pdo->prepare("
+                UPDATE reinitialisation_mdp
+                SET token = :token,
+                    date_expiration = :expiration
+                WHERE email = :email
+            ");
+        } else {
+            $stmt = $pdo->prepare("
+                INSERT INTO reinitialisation_mdp (email, token, date_expiration)
+                VALUES (:email, :token, :expiration)
+            ");
+        }
+
         $stmt->execute([
             'email' => $email,
             'token' => $token,
@@ -96,6 +108,7 @@ class UtilisateurRepository implements UtilisateurRepositoryInterface
             nom: $data["nomUtilisateur"],
             prenom: $data["prenomUtilisateur"],
             email: $data["emailUtilisateur"],
+            mdpHache: $data["mdpHacheUtilisateur"]
         );
     }
 
@@ -174,7 +187,7 @@ class UtilisateurRepository implements UtilisateurRepositoryInterface
     public function supprimer(string $login): bool
     {
         $sql = "DELETE FROM Utilisateur WHERE loginUtilisateur=:loginUtilisateur";
-        $pdoStatement = $this->connexionBaseDeDonnees->getPDO()->prepare($sql);
+        $pdoStatement = $this->connexionBaseDeDonnees->getPdo()->prepare($sql);
         $pdoStatement->execute(['loginUtilisateur' => $login]);
         if (!($pdoStatement->rowCount() > 0)) {
             return false;

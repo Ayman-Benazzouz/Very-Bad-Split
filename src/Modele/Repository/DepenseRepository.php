@@ -127,7 +127,7 @@ class DepenseRepository implements DepenseRepositoryInterface
             return "$nomcolonne=:{$nomcolonne}";
         }, $nomsColonnes);
         $setString = join(', ', $setArray);
-        $sql = "UPDATE app_db SET $setString WHERE idDepense=:idDepense";
+        $sql = "UPDATE Depense SET $setString WHERE idDepense=:idDepense";
         $pdoStatement = $this->connexionBaseDeDonnees->getPdo()->prepare($sql);
         $pdoStatement->execute($map);
     }

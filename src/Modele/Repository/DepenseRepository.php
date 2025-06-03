@@ -82,15 +82,21 @@ class DepenseRepository implements DepenseRepositoryInterface
     public function recupererDepensesPayeesOuParticipeUtilisateur(string $login): array
     {
         $pdoStatement = $this->connexionBaseDeDonnees->getPdo()->prepare(
-            "SELECT DISTINCT idDepense, titreDepense, dateDepense, montantDepense, loginPayeur, idEvenement, devise, montantDevise
-                        FROM Depense
-                        WHERE JSON_CONTAINS(participantsDepense, JSON_OBJECT('login', :login)) OR loginPayeur = '$login'");
+            "SELECT DISTINCT d.idDepense, d.titreDepense, d.dateDepense, d.montantDepense, d.loginPayeur, d.idEvenement, d.devise, d.montantDevise
+             FROM Depense d
+             LEFT JOIN participantDepense pd ON d.idDepense = pd.idDepense
+             WHERE pd.loginParticipant = :login OR d.loginPayeur = :login"
+        );
+
         $pdoStatement->execute(['login' => $login]);
         $data = $pdoStatement->fetchAll(PDO::FETCH_ASSOC);
+
         if (!$data) {
             return [];
         }
+
         $depenses = [];
+
         foreach ($data as $depense) {
             $depenses[] = new Depense(
                 id: $depense['idDepense'],
@@ -135,22 +141,22 @@ class DepenseRepository implements DepenseRepositoryInterface
     public function supprimer(int $id): bool
     {
         $sql = "DELETE FROM Depense WHERE idDepense=:idDepense";
-        $pdoStatement = $this->connexionBaseDeDonnees->getPDO()->prepare($sql);
+        $pdoStatement = $this->connexionBaseDeDonnees->getPdo()->prepare($sql);
         $pdoStatement->execute(["idDepense" => $id]);
         return ($pdoStatement->rowCount() > 0);
     }
 
     public function getNextId() : int
     {
-        $query = $this->connexionBaseDeDonnees->getPdo()->query("SELECT MAX(idDepense) FROM Depense");
-        $obj = $query->fetch();
-        return $obj[0] === null ? 0 : $obj[0] + 1;
+        $query = $this->connexionBaseDeDonnees->getPdo()->prepare("SELECT MAX(idDepense) FROM Depense");
+        $query->execute();
+        return (int)($query->fetchColumn() ?? 0) + 1;
     }
 
     public function compterNombreDepensesEvenement($idEvenement): int
     {
         $sql = "SELECT COUNT(DISTINCT idDepense) FROM Depense WHERE idEvenement=:idEvenement";
-        $pdoStatement = $this->connexionBaseDeDonnees->getPDO()->prepare($sql);
+        $pdoStatement = $this->connexionBaseDeDonnees->getPdo()->prepare($sql);
         $pdoStatement->execute(['idEvenement' => $idEvenement]);
         return (int)$pdoStatement->fetchColumn();
     }

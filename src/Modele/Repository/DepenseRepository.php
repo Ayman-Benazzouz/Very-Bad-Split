@@ -149,11 +149,10 @@ class DepenseRepository implements DepenseRepositoryInterface
 
     public function compterNombreDepensesEvenement($idEvenement): int
     {
-        $sql = "SELECT COUNT(DISTINCT idDepense) FROM app_db WHERE idEvenement=:idEvenement";
+        $sql = "SELECT COUNT(DISTINCT idDepense) FROM Depense WHERE idEvenement=:idEvenement";
         $pdoStatement = $this->connexionBaseDeDonnees->getPDO()->prepare($sql);
         $pdoStatement->execute(['idEvenement' => $idEvenement]);
-        $obj = $pdoStatement->fetch();
-        return $obj[0] === null ? 0 : $obj[0];
+        return (int)$pdoStatement->fetchColumn();
     }
 
     public function estParticipant(int $idDepense, string $login): bool

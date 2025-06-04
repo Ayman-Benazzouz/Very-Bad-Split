@@ -64,15 +64,6 @@ class Evenement implements JsonSerializable
         return $this->proprietaire->getLogin() === $login;
     }
 
-    public function estMembre($login): bool {
-        foreach ($this->membres as $membre) {
-            if ($membre->getLogin() === $login) {
-                return true;
-            }
-        }
-        return false;
-    }
-
 
     public function jsonSerialize(): mixed
     {

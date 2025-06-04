@@ -3,6 +3,7 @@
 namespace App\VeryBadSplit\Service;
 
 use App\VeryBadSplit\Lib\ConnexionUtilisateurSession;
+use App\VeryBadSplit\Lib\MotDePasse;
 use App\VeryBadSplit\Modele\DataObject\Depense;
 use App\VeryBadSplit\Modele\DataObject\Evenement;
 use App\VeryBadSplit\Modele\Repository\DepenseRepositoryInterface;
@@ -57,7 +58,7 @@ class EvenementService implements EvenementServiceInterface
             payeur: $utilisateur,
             evenement: new Evenement(
                 id: $idEvenement,
-                codeSecret: hash("sha256", $login.$idEvenement),
+                codeSecret: MotDePasse::genererChaineAleatoire(32),
                 titre: $nomEvenement,
                 date: new \DateTime(),
                 proprietaire: $utilisateur,

@@ -101,5 +101,19 @@ class Depense
         $this->montantDevise = $montantDevise;
     }
 
+    public function jsonSerialize(): mixed
+    {
+        return [
+            "id" => $this->getId(),
+            "titre" => $this->getTitre(),
+            "date" => $this->getDate(),
+            "montant" => $this->getMontant(),
+            "payeur" => $this->getPayeur(),
+            "evenement" => $this->getEvenement(),
+            "devise" => $this->getDevise(),
+            "montantDevise" => $this->getMontantDevise()
+        ];
+    }
+
 
 }

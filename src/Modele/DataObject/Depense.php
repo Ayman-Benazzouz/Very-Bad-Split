@@ -3,8 +3,9 @@
 namespace App\VeryBadSplit\Modele\DataObject;
 
 use DateTime;
+use JsonSerializable;
 
-class Depense
+class Depense implements JsonSerializable
 {
     public function __construct(
         private int          $id,

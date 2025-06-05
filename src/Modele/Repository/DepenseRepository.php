@@ -2,77 +2,61 @@
 
 namespace App\VeryBadSplit\Modele\Repository;
 
+use App\VeryBadSplit\Modele\DataObject\AbstractDataObject;
 use App\VeryBadSplit\Modele\DataObject\Depense;
 use App\VeryBadSplit\Modele\DataObject\Evenement;
 use App\VeryBadSplit\Modele\DataObject\Utilisateur;
 use DateTime;
 use PDO;
-use PDOException;
 
-class DepenseRepository implements DepenseRepositoryInterface
+class DepenseRepository extends AbstractRepository implements DepenseRepositoryInterface
 {
-    public function __construct(private ConnexionBaseDeDonneesInterface $connexionBaseDeDonnees) {}
-
-    public function ajouter(Depense $depense): bool
-    {
-        $map = [
-            "idDepense" => $depense->getId(),
-            "titreDepense" => $depense->getTitre(),
-            "dateDepense" => $depense->getDate()->format('Y-m-d H:i:s'),
-            "montantDepense" => $depense->getMontant(),
-            "loginPayeur" => $depense->getPayeur()->getLogin(),
-            "devise" => $depense->getDevise(),
-            "montantDevise" => $depense->getMontantDevise(),
-            "idEvenement" => $depense->getEvenement()->getId(),
-        ];
-
-        $nomsColonnes = array_keys($map);
-        $insertString = '(' . join(', ', $nomsColonnes) . ')';
-
-        $partiesValues = array_map(function ($nomcolonne) {
-            return ":{$nomcolonne}";
-        }, $nomsColonnes);
-        $valueString = '(' . join(', ', $partiesValues) . ')';
-
-        $sql = "INSERT INTO Depense $insertString VALUES $valueString";
-        $pdoStatement = $this->connexionBaseDeDonnees->getPdo()->prepare($sql);
-
-        try {
-            $pdoStatement->execute($map);
-            return true;
-        } catch (PDOException $exception) {
-            if ($pdoStatement->errorCode() === "23000") {
-                return false;
-            } else {
-                throw $exception;
-            }
-        }
+    public function __construct(ConnexionBaseDeDonneesInterface $connexionBaseDeDonnees,
+                                private readonly EvenementRepositoryInterface $evenementRepository,
+                                private readonly UtilisateurRepositoryInterface $utilisateurRepository) {
+        parent::__construct($connexionBaseDeDonnees);
     }
 
-    public function recuperer(int $id): ?Depense
+    protected function getNomTable(): string
     {
-        $pdoStatement = $this->connexionBaseDeDonnees->getPdo()->prepare(
-            "SELECT idDepense, titreDepense, dateDepense, montantDepense, loginPayeur, idEvenement, devise, montantDevise
-                        FROM Depense
-                        WHERE idDepense = :idDepense");
-        $pdoStatement->execute(['idDepense' => $id]);
-        $data = $pdoStatement->fetch(PDO::FETCH_ASSOC);
-        if (!$data) {
-            return null;
-        }
-        return new Depense(
-            id: $data['idDepense'],
-            titre: $data['titreDepense'],
-            date: new DateTime($data['dateDepense']),
-            montant: $data['montantDepense'],
-            payeur: new Utilisateur(
-                login: $data['loginPayeur'],
-            ),
-            evenement: new Evenement(
-                id: $data['idEvenement'],
-            ),
-            devise: $data['devise'],
-            montantDevise: $data['montantDevise']
+        return "Depense";
+    }
+
+    protected function getNomClePrimaire(): string
+    {
+        return "idDepense";
+    }
+
+    protected function getNomsColonnes(): array
+    {
+        return ["idDepense", "idEvenement", "titreDepense", "dateDepense", "montantDepense", "loginPayeur", "devise", "montantDevise"];
+    }
+
+    protected function construireDepuisTableauSQL(array $objetTableau): AbstractDataObject
+    {
+        return new Depense($objetTableau['idDepense'],
+            $this->evenementRepository->recupererParClePrimaire($objetTableau['idEvenement']),
+            $objetTableau['titreDepense'],
+            new DateTime($objetTableau['dateDepense']),
+            $objetTableau['montantDepense'],
+            $this->utilisateurRepository->recupererParClePrimaire($objetTableau['loginPayeur']),
+            $objetTableau['devise'],
+            $objetTableau['montantDevise']
+        );
+    }
+
+    protected function formatTableauSQL(AbstractDataObject $objet): array
+    {
+        /** @var Depense $objet */
+        return array(
+            'idDepense' => $objet->getId(),
+            'idEvenement' => $objet->getEvenement()->getId(),
+            'titreDepense' => $objet->getTitre(),
+            'dateDepense' => $objet->getDate()->format('d-m-Y'),
+            'montantDepense' => $objet->getMontant(),
+            'loginPayeur' => $objet->getPayeur()->getLogin(),
+            'devise' => $objet->getDevise(),
+            'montantDevise' => $objet->getMontantDevise()
         );
     }
 
@@ -114,36 +98,6 @@ class DepenseRepository implements DepenseRepositoryInterface
             );
         }
         return $depenses;
-    }
-    public function mettreAJour(Depense $depense): void
-    {
-        $map = [
-            "idDepense" => $depense->getId(),
-            "titreDepense" => $depense->getTitre(),
-            "dateDepense" => $depense->getDate()->format('Y-m-d H:i:s'),
-            "montantDepense" => $depense->getMontant(),
-            "loginPayeur" => $depense->getPayeur()->getLogin(),
-            "devise" => $depense->getDevise(),
-            "montantDevise" => $depense->getMontantDevise(),
-            "idEvenement" => $depense->getEvenement()->getId()
-        ];
-
-        $nomsColonnes = array_keys($map);
-        $setArray = array_map(function ($nomcolonne) {
-            return "$nomcolonne=:{$nomcolonne}";
-        }, $nomsColonnes);
-        $setString = join(', ', $setArray);
-        $sql = "UPDATE Depense SET $setString WHERE idDepense=:idDepense";
-        $pdoStatement = $this->connexionBaseDeDonnees->getPdo()->prepare($sql);
-        $pdoStatement->execute($map);
-    }
-
-    public function supprimer(int $id): bool
-    {
-        $sql = "DELETE FROM Depense WHERE idDepense=:idDepense";
-        $pdoStatement = $this->connexionBaseDeDonnees->getPdo()->prepare($sql);
-        $pdoStatement->execute(["idDepense" => $id]);
-        return ($pdoStatement->rowCount() > 0);
     }
 
     public function getNextId() : int

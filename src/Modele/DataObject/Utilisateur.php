@@ -4,7 +4,7 @@ namespace App\VeryBadSplit\Modele\DataObject;
 
 use JsonSerializable;
 
-class Utilisateur implements JsonSerializable
+class Utilisateur extends AbstractDataObject implements JsonSerializable
 {
     public function __construct(
         private string  $login,

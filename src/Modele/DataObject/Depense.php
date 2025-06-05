@@ -5,15 +5,15 @@ namespace App\VeryBadSplit\Modele\DataObject;
 use DateTime;
 use JsonSerializable;
 
-class Depense implements JsonSerializable
+class Depense extends AbstractDataObject implements JsonSerializable
 {
     public function __construct(
         private int          $id,
+        private ?Evenement   $evenement = null,
         private ?string      $titre = null,
         private ?DateTime    $date = null,
         private ?float       $montant = null,
         private ?Utilisateur $payeur = null,
-        private ?Evenement   $evenement = null,
         private string       $devise,
         private int          $montantDevise,
     )

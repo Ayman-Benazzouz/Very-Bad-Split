@@ -5,7 +5,7 @@ namespace App\VeryBadSplit\Modele\DataObject;
 use DateTime;
 use JsonSerializable;
 
-class Evenement implements JsonSerializable
+class Evenement extends AbstractDataObject implements JsonSerializable
 {
     public function __construct(
         private int $id,

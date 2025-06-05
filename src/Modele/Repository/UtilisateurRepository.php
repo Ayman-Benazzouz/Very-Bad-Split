@@ -2,30 +2,50 @@
 
 namespace App\VeryBadSplit\Modele\Repository;
 
+use App\VeryBadSplit\Modele\DataObject\AbstractDataObject;
 use App\VeryBadSplit\Modele\DataObject\Utilisateur;
 use PDO;
 
-class UtilisateurRepository implements UtilisateurRepositoryInterface
+class UtilisateurRepository extends AbstractRepository implements UtilisateurRepositoryInterface
 {
-    public function __construct(private ConnexionBaseDeDonneesInterface $connexionBaseDeDonnees) {}
+    public function __construct(ConnexionBaseDeDonneesInterface $connexionBaseDeDonnees) {
+        parent::__construct($connexionBaseDeDonnees);
+    }
 
-    public function recuperer($login) : ?Utilisateur {
-        $pdoStatement = $this->connexionBaseDeDonnees->getPdo()->prepare(
-            "SELECT DISTINCT 
-                        loginUtilisateur, nomUtilisateur, prenomUtilisateur, emailUtilisateur, mdpHacheUtilisateur
-                        FROM Utilisateur
-                        WHERE loginUtilisateur = :loginUtilisateur");
-        $pdoStatement->execute(['loginUtilisateur' => $login]);
-        $data = $pdoStatement->fetch(PDO::FETCH_ASSOC);
-        if(!$data) {
-            return null;
-        }
-        return new Utilisateur(
-            login: $data["loginUtilisateur"],
-            nom: $data["nomUtilisateur"],
-            prenom: $data["prenomUtilisateur"],
-            email: $data["emailUtilisateur"],
-            mdpHache: $data["mdpHacheUtilisateur"],
+    protected function getNomTable(): string
+    {
+        return "Utilisateur";
+    }
+
+    protected function getNomClePrimaire(): string
+    {
+        return "loginUtilisateur";
+    }
+
+    protected function getNomsColonnes(): array
+    {
+        return ["loginUtilisateur", "nomUtilisateur", "prenomUtilisateur", "emailUtilisateur", "mdpHacheUtilisateur"];
+    }
+
+    protected function construireDepuisTableauSQL(array $objetTableau): AbstractDataObject
+    {
+        return new Utilisateur($objetTableau['loginUtilisateur'],
+            $objetTableau['nomUtilisateur'],
+            $objetTableau['prenomUtilisateur'],
+            $objetTableau['emailUtilisateur'],
+            $objetTableau['mdpHacheUtilisateur']
+        );
+    }
+
+    protected function formatTableauSQL(AbstractDataObject $objet): array
+    {
+        /** @var Utilisateur $objet */
+        return array(
+            'loginUtilisateur' => $objet->getLogin(),
+            'nomUtilisateur' => $objet->getNom(),
+            'prenomUtilisateur' => $objet->getPrenom(),
+            'emailUtilisateur' => $objet->getEmail(),
+            'mdpHacheUtilisateur' => $objet->getMdpHache()
         );
     }
 
@@ -162,54 +182,5 @@ class UtilisateurRepository implements UtilisateurRepositoryInterface
             );
         }
         return $utilisateurs;
-    }
-
-    public function creer(Utilisateur $utilisateur): bool
-    {
-        $sql = "INSERT INTO Utilisateur (loginUtilisateur, nomUtilisateur, prenomUtilisateur, emailUtilisateur, mdpHacheUtilisateur) 
-            VALUES (:loginUtilisateur, :nomUtilisateur, :prenomUtilisateur, :emailUtilisateur, :mdpHacheUtilisateur)";
-
-        $pdoStatement = $this->connexionBaseDeDonnees->getPdo()->prepare($sql);
-
-        $resultat = $pdoStatement->execute([
-            'loginUtilisateur' => $utilisateur->getLogin(),
-            'nomUtilisateur' => $utilisateur->getNom(),
-            'prenomUtilisateur' => $utilisateur->getPrenom(),
-            'emailUtilisateur' => $utilisateur->getEmail(),
-            'mdpHacheUtilisateur' => $utilisateur->getMdpHache()
-        ]);
-
-        return $resultat;
-    }
-
-    public function mettreAJour(Utilisateur $utilisateur): void
-    {
-        $map = [
-            "loginUtilisateur" => $utilisateur->getLogin(),
-            "nomUtilisateur" => $utilisateur->getNom(),
-            "prenomUtilisateur" => $utilisateur->getPrenom(),
-            "emailUtilisateur" => $utilisateur->getEmail(),
-            "mdpHacheUtilisateur" => $utilisateur->getMdpHache(),
-        ];
-
-        $nomsColonnes = array_keys($map);
-        $setArray = array_map(function ($nomcolonne) {
-            return "$nomcolonne=:$nomcolonne";
-        }, $nomsColonnes);
-        $setString = join(', ', $setArray);
-        $sql = "UPDATE Utilisateur SET $setString WHERE loginUtilisateur=:loginUtilisateur";
-        $pdoStatement = $this->connexionBaseDeDonnees->getPdo()->prepare($sql);
-        $pdoStatement->execute($map);
-    }
-
-    public function supprimer(string $login): bool
-    {
-        $sql = "DELETE FROM Utilisateur WHERE loginUtilisateur=:loginUtilisateur";
-        $pdoStatement = $this->connexionBaseDeDonnees->getPdo()->prepare($sql);
-        $pdoStatement->execute(['loginUtilisateur' => $login]);
-        if (!($pdoStatement->rowCount() > 0)) {
-            return false;
-        }
-        return true;
     }
 }

@@ -164,6 +164,24 @@ class UtilisateurRepository implements UtilisateurRepositoryInterface
         return $utilisateurs;
     }
 
+    public function creer(Utilisateur $utilisateur): bool
+    {
+        $sql = "INSERT INTO Utilisateur (loginUtilisateur, nomUtilisateur, prenomUtilisateur, emailUtilisateur, mdpHacheUtilisateur) 
+            VALUES (:loginUtilisateur, :nomUtilisateur, :prenomUtilisateur, :emailUtilisateur, :mdpHacheUtilisateur)";
+
+        $pdoStatement = $this->connexionBaseDeDonnees->getPdo()->prepare($sql);
+
+        $resultat = $pdoStatement->execute([
+            'loginUtilisateur' => $utilisateur->getLogin(),
+            'nomUtilisateur' => $utilisateur->getNom(),
+            'prenomUtilisateur' => $utilisateur->getPrenom(),
+            'emailUtilisateur' => $utilisateur->getEmail(),
+            'mdpHacheUtilisateur' => $utilisateur->getMdpHache()
+        ]);
+
+        return $resultat;
+    }
+
     public function mettreAJour(Utilisateur $utilisateur): void
     {
         $map = [

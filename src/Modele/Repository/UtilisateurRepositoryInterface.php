@@ -18,6 +18,8 @@ interface UtilisateurRepositoryInterface
      */
     public function recupererUtilisateursOrdonnesPrenomNom(): array;
 
+    public function creer(Utilisateur $utilisateur): bool;
+
     public function mettreAJour(Utilisateur $utilisateur): void;
 
     public function supprimer(string $login): bool;

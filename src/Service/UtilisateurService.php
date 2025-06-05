@@ -61,32 +61,10 @@ class UtilisateurService implements UtilisateurServiceInterface
             nom: $nom,
             prenom: $prenom,
             email: $email,
-            mdpHache: MotDePasse::hacher($mdp),
-            mdp: $mdp
+            mdpHache: MotDePasse::hacher($mdp)
         );
 
-        $idEvenement = $this->evenementRepository->getNextId();
-
-        $idDepense = $this->depenseRepository->getNextId();
-
-        $object = new Depense(
-            id: $idDepense,
-            titre: "Exemple de dépense",
-            date: new \DateTime(),
-            montant: 50,
-            payeur: $utilisateur,
-            evenement: new Evenement(
-                id: $idEvenement,
-                codeSecret: hash("sha256", $login.$idEvenement),
-                titre: "Evenement d'exemple",
-                date: new \DateTime(),
-                proprietaire: $utilisateur,
-                membres: [$utilisateur]
-            ),
-            participants: [$utilisateur]
-        );
-
-        if (!$this->depenseRepository->ajouter($object)) {
+        if (!$this->utilisateurRepository->creer($utilisateur)) {
             throw new ServiceException("Une erreur est survenue lors de la création de l'utilisateur.");
         }
     }

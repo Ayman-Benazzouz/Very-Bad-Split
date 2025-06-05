@@ -3,22 +3,61 @@
 namespace App\VeryBadSplit\Modele\Repository;
 
 use App\VeryBadSplit\Lib\ConnexionUtilisateurSession;
-use App\VeryBadSplit\Modele\DataObject\Depense;
+use App\VeryBadSplit\Modele\DataObject\AbstractDataObject;
 use App\VeryBadSplit\Modele\DataObject\Evenement;
 use App\VeryBadSplit\Modele\DataObject\Utilisateur;
 use DateTime;
 use PDO;
 
-class EvenementRepository implements EvenementRepositoryInterface
+class EvenementRepository extends AbstractRepository implements EvenementRepositoryInterface
 {
-    public function __construct(private ConnexionBaseDeDonneesInterface $connexionBaseDeDonnees) {}
+    public function __construct(ConnexionBaseDeDonneesInterface $connexionBaseDeDonnees) {
+        parent::__construct($connexionBaseDeDonnees);
+    }
 
-    private function recupererPar($critere, $valeur) : ?Evenement
+    protected function getNomTable(): string
+    {
+        return "Evenement";
+    }
+
+    protected function getNomClePrimaire(): string
+    {
+        return "idEvenement";
+    }
+
+    protected function getNomsColonnes(): array
+    {
+        return ["idEvenement", "loginProprietaire", "codeSecretEvenement", "titreEvenement", "dateEvenement"];
+    }
+
+    protected function construireDepuisTableauSQL(array $objetTableau): AbstractDataObject
+    {
+        return new Evenement($objetTableau['idEvenement'],
+            $objetTableau['loginProprietaire'],
+            $objetTableau['codeSecretEvenement'],
+            $objetTableau['titreEvenement'],
+            $objetTableau['dateEvenement']
+        );
+    }
+
+    protected function formatTableauSQL(AbstractDataObject $objet): array
+    {
+        /** @var Evenement $objet */
+        return array(
+            'idEvenement' => $objet->getId(),
+            'loginProprietaire' => $objet->getProprietaire()->getLogin(),
+            'codeSecretEvenement' => $objet->getCodeSecret(),
+            'titreEvenement' => $objet->getTitre(),
+            'dateEvenement' => $objet->getDate()->format('d-m-Y')
+        );
+    }
+
+    public function recupererParCodeSecret($code) : ?Evenement
     {
         $pdoStatement = $this->connexionBaseDeDonnees->getPdo()->prepare(
-            "SELECT * FROM Evenement WHERE $critere = :valeur"
+            "SELECT * FROM Evenement WHERE codeSecretEvenement = :code"
         );
-        $pdoStatement->execute(['valeur' => $valeur]);
+        $pdoStatement->execute(['code' => $code]);
 
         $data = $pdoStatement->fetchAll(PDO::FETCH_ASSOC);
         if(!$data) {
@@ -41,26 +80,15 @@ class EvenementRepository implements EvenementRepositoryInterface
         );
     }
 
-    public function recuperer($id) : ?Evenement
-    {
-       return $this->recupererPar("idEvenement", $id);
-    }
-
-    public function recupererParCodeSecret($code) : ?Evenement
-    {
-        return $this->recupererPar("codeSecretEvenement", $code);
-    }
-
     /**
      * @return Evenement[]
      */
-    public function recupererEvenementsUtilisateur($login) : array
+    public function recupererEvenementsParLogin($login) : array
     {
         $pdoStatement = $this->connexionBaseDeDonnees->getPdo()->prepare(
-            "SELECT DISTINCT Evenement.idEvenement, codeSecretEvenement, titreEvenement, dateEvenement,
-                           loginProprietaire
+            "SELECT DISTINCT Evenement.idEvenement, loginProprietaire, codeSecretEvenement, titreEvenement, dateEvenement,
                         FROM Evenement
-                        JOIN membreEvenement ON Evenement.idEvenement = membreEvenement.idEvenement
+                        JOIN MembreEvenement ON Evenement.idEvenement = MembreEvenement.idEvenement
                         WHERE MembreEvenement.loginMembre = :login OR 
                               Evenement.loginProprietaire = :login"
         );
@@ -73,8 +101,8 @@ class EvenementRepository implements EvenementRepositoryInterface
         foreach ($data as $evenement) {
             $evenements[] = new Evenement(
                 id: $evenement['idEvenement'],
-                codeSecret: $evenement['codeSecretEvenement'] ?? null,
-                titre: $evenement['titreEvenement'] ?? null,
+                codeSecret: $evenement['codeSecretEvenement'],
+                titre: $evenement['titreEvenement'],
                 date: new DateTime($evenement['dateEvenement']),
                 proprietaire: new Utilisateur(
                     login: $evenement['loginProprietaire']
@@ -82,34 +110,6 @@ class EvenementRepository implements EvenementRepositoryInterface
             );
         }
         return $evenements;
-    }
-
-    public function mettreAJour(Evenement $evenement): void
-    {
-        $map = [
-            "idEvenement" => $evenement->getId(),
-            "codeSecretEvenement" => $evenement->getCodeSecret(),
-            "titreEvenement" => $evenement->getTitre(),
-            "dateEvenement" => $evenement->getDate()->format('Y-m-d H:i:s'),
-            "loginProprietaire" => $evenement->getProprietaire()->getLogin(),
-        ];
-
-        $nomsColonnes = array_keys($map);
-        $setArray = array_map(function ($nomcolonne) {
-            return "$nomcolonne=:$nomcolonne";
-        }, $nomsColonnes);
-        $setString = join(', ', $setArray);
-        $sql = "UPDATE Evenement SET $setString WHERE idEvenement=:idEvenement";
-        $pdoStatement = $this->connexionBaseDeDonnees->getPdo()->prepare($sql);
-        $pdoStatement->execute($map);
-    }
-
-    public function supprimer(int $id): bool
-    {
-        $sql = "DELETE FROM Evenement WHERE idEvenement=:idEvenement";
-        $pdoStatement = $this->connexionBaseDeDonnees->getPdo()->prepare($sql);
-        $pdoStatement->execute(['idEvenement' => $id]);
-        return ($pdoStatement->rowCount() > 0);
     }
 
     //Implémenter sur la base de données?

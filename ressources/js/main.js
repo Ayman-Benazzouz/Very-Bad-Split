@@ -164,3 +164,56 @@ function afficherFlash(message, type = "is-success") {
         flash.classList.add("is-hidden");
     }, 5000);
 }
+
+document.addEventListener('DOMContentLoaded', () => {
+    const loginInput = document.getElementById('login');
+    const emailInput = document.getElementById('email');
+    const loginMsg = document.getElementById('message-login');
+    const emailMsg = document.getElementById('message-email');
+    const submitBtn = document.getElementById('btn-submit');
+
+    let loginOK = true;
+    let emailOK = true;
+
+    if (loginInput) {
+        loginInput.addEventListener('input', () => {
+            const login = loginInput.value.trim();
+            if (login.length >= 3) {
+                fetch(`/api/utilisateurs/verifier-login/${encodeURIComponent(login)}`)
+                    .then(res => res.json())
+                    .then(data => {
+                        loginOK = !data.existe;
+                        loginMsg.textContent = loginOK ? '' : 'Ce login est déjà pris.';
+                        updateSubmit();
+                    });
+            }
+        });
+    }
+
+    if (emailInput) {
+        const ancienEmail = emailInput.dataset.ancienEmail ?? null;
+        emailInput.addEventListener('input', () => {
+            const email = emailInput.value.trim();
+            if (ancienEmail && email === ancienEmail) {
+                emailOK = true;
+                emailMsg.textContent = '';
+                updateSubmit();
+                return;
+            }
+
+            if (email.includes('@')) {
+                fetch(`/api/utilisateurs/verifier-email/${encodeURIComponent(email)}`)
+                    .then(res => res.json())
+                    .then(data => {
+                        emailOK = !data.existe;
+                        emailMsg.textContent = emailOK ? '' : 'Cet email est déjà utilisé.';
+                        updateSubmit();
+                    });
+            }
+        });
+    }
+
+    function updateSubmit() {
+        if (submitBtn) submitBtn.disabled = !(loginOK && emailOK);
+    }
+});

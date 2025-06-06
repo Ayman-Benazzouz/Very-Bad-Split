@@ -50,6 +50,22 @@ class ControleurEvenementAPI extends ControleurGenerique
         }
     }
 
+    #[Route(path: '/api/evenements/{idEvenement}/utilisateurs/{login}', name:'ajouterMembreAPI', methods:["POST"])]
+    public function ajouterMembre(Request $request, $idEvenement, $login): Response {
+        try {
+            $csrf = $request->headers->get('CSRF-Token'); // Pas utilisé pour le moment
+            $loginProprietaire = $this->connexionUtilisateur->getLoginUtilisateurConnecte();
+            $membreEvenement = $this->evenementService->ajouterMembreAPI($idEvenement, $loginProprietaire, $login);
+            $response = [
+                'membreEvenement' => $membreEvenement,
+                'loginProprietaire' => $loginProprietaire,
+            ];
+            return new JsonResponse($response, Response::HTTP_CREATED);
+        } catch (\JsonException $e) {
+            return new JsonResponse(["error" => $e->getMessage()], $e->getCode());
+        }
+    }
+
     #[Route(path: '/api/evenements/{idEvenement}/utilisateurs/{login}', name:'supprimerMembreAPI', methods:["DELETE"])]
     public function supprimerMembre(Request $request, $idEvenement, $login): Response {
         try {

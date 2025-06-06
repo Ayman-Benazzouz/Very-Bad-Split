@@ -104,31 +104,4 @@ class ControleurEvenement extends ControleurGenerique
             "codeEvenement" => $evenement->getCodeSecret()
         ]);
     }
-
-    #[Route(path: '/evenements/{idEvenement}/ajoutMembre', name:'ajouterMembre', methods:["POST"])]
-    public function ajouterMembre($idEvenement): Response {
-        if (!$this->connexionUtilisateur->estConnecte()) {
-            return $this->redirection("afficherFormulaireConnexion");
-        }
-
-        /*try {
-            ConnexionUtilisateur::verifierTokenCSRF($_POST['csrf_token'] ?? null);
-        } catch (\Exception $e) {
-            MessageFlash::ajouter("error", $e->getMessage());
-            return $this->redirection("accueil");
-        }*/
-
-        $loginProprietaire = $this->connexionUtilisateur->getLoginUtilisateurConnecte();
-        $login = $_POST['login'] ?? null;
-
-        try {
-            $evenement = $this->evenementService->ajouterMembre($idEvenement, $loginProprietaire, $login);
-        } catch (ServiceException $e) {
-            MessageFlash::ajouter("error", $e->getMessage());
-            return $this->redirection("accueil");
-        }
-
-        MessageFlash::ajouter("success", "Le membre a bien été ajouté");
-        return $this->redirection("afficherEvenement", ["codeEvenement" => $evenement->getCodeSecret()]);
-    }
 }

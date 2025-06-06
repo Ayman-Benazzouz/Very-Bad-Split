@@ -18,9 +18,4 @@ interface UtilisateurRepositoryInterface extends AbstractRepositoryInterface
     public function existeTokenValidePourEmail(string $email): bool;
 
     public function recupererNbEmail(string $email): bool;
-
-    /**
-     * @return Utilisateur[]
-     */
-    public function recupererUtilisateursOrdonnesPrenomNom(): array;
 }

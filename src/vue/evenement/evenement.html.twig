@@ -77,11 +77,24 @@
                                             </button>
                                         {% endif %}
                                     </div>
-                                    <div class="mt-5 has-background-black-ter is-overflow-y-auto scrollable-list pr-3">
+                                    <div id="liste-membre" class="mt-5 has-background-black-ter is-overflow-y-auto scrollable-list pr-3">
                                         {% for membre in membres[evenement.id] %}
                                             {{ include('evenement/composants/composantMembre.html.twig', {'membre': membre}) }}
                                         {% endfor %}
                                     </div>
+                                    <template id="template-membre">
+                                        <div class="box media membre">
+                                            <div class="media-content">
+                                                <div class="is-size-4 is-wrapped">
+                                                    <span><strong class="membre-nom"></strong></span>
+                                                </div>
+                                                <div class="dettes-membre"></div>
+                                            </div>
+                                            <div class="media-right">
+                                                <button class="delete membre" style="display: none;"></button>
+                                            </div>
+                                        </div>
+                                    </template>
                                 </div>
                             </div>
                         </div>
@@ -189,11 +202,12 @@
                             <span class="icon is-left"><ion-icon name="close"></ion-icon></span>
                             <span>Annuler</span>
                         </button>
-                        <button class="button is-primary is-size-4" type="submit">
+                        <button id="ajout-membre" class="button is-primary is-size-4">
                             <span class="icon is-left"><ion-icon name="person-add"></ion-icon></span>
                             <span>Ajouter à l'événement</span>
                         </button>
                     </div>
+                    <input type="hidden" name="idEvenement" value="{{ evenement.id }}">
                 </form>
             </div>
         </div>

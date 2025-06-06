@@ -147,26 +147,4 @@ class UtilisateurRepository extends AbstractRepository implements UtilisateurRep
         $stmt->execute(['email' => $email]);
         return $stmt->fetchColumn() > 0;
     }
-
-
-    /**
-     * @return Utilisateur[]
-     */
-    public function recupererUtilisateursOrdonnesPrenomNom() : array {
-        $pdoStatement = $this->connexionBaseDeDonnees->getPdo()->prepare(
-            "SELECT DISTINCT 
-                        loginUtilisateur, nomUtilisateur, prenomUtilisateur, emailUtilisateur, mdpHacheUtilisateur
-                        FROM Utilisateur
-                        ORDER BY prenomUtilisateur, nomUtilisateur");
-        $pdoStatement->execute();
-        $data = $pdoStatement->fetchAll(PDO::FETCH_ASSOC);
-        if(!$data) {
-            return [];
-        }
-        $utilisateurs = [];
-        foreach ($data as $utilisateur) {
-            $utilisateurs[] = $this->construireDepuisTableauSQL($utilisateur);
-        }
-        return $utilisateurs;
-    }
 }

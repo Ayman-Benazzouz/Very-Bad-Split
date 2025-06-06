@@ -3,6 +3,7 @@
 namespace App\VeryBadSplit\Service;
 
 use App\VeryBadSplit\Modele\DataObject\Evenement;
+use App\VeryBadSplit\Modele\DataObject\MembreEvenement;
 
 interface EvenementServiceInterface
 {
@@ -24,9 +25,9 @@ interface EvenementServiceInterface
 
     public function supprimerEvenement(int $idEvenement, ?string $login): void;
 
-    public function ajouterMembre($idEvenement, $loginProprietaire, $login): Evenement;
+    public function ajouterMembre(int $idEvenement, string $loginProprietaire, ?string $login): MembreEvenement;
 
-    public function supprimerMembre($idEvenement, $loginProprietaire, $login): void;
+    public function supprimerMembre(int $idEvenement, ?string $loginProprietaire, ?string $login): void;
 
     public function quitterEvenement(int $idEvenement, ?string $login): void;
 }

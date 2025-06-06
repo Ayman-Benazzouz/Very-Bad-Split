@@ -8,7 +8,9 @@ function supprimerEvenementListe(button) {
 
     fetch(URL, {method: "DELETE",
                     headers: {
-                        'CSRF-Token': tokenCSRF
+                        'CSRF-Token': tokenCSRF,
+                        'Accept': 'application/json',
+                        'Content-type': 'application/json; charset=UTF-8'
                     }})
         .then(response => {
             if (response.status === 200) {
@@ -34,7 +36,9 @@ function supprimerEvenement(button) {
 
     fetch(URL, {method: "DELETE",
         headers: {
-            'CSRF-Token': tokenCSRF
+            'CSRF-Token': tokenCSRF,
+            'Accept': 'application/json',
+            'Content-type': 'application/json; charset=UTF-8'
         }})
         .then(response => {
             if (response.status === 200) {
@@ -59,7 +63,9 @@ function supprimerDepense(button) {
 
     fetch(URL, {method: "DELETE",
                     headers: {
-                        'CSRF-Token': tokenCSRF
+                        'CSRF-Token': tokenCSRF,
+                        'Accept': 'application/json',
+                        'Content-type': 'application/json; charset=UTF-8'
                     }})
         .then(response => {
             if (response.status === 200) {
@@ -75,6 +81,68 @@ document.querySelectorAll('button.delete.depense').forEach(button => {
     });
 });
 
+function ajouterMembreAvecTemplate(membre, evenement, loginProprietaire) {
+    // 1. Récupérer le template
+    const template = document.getElementById('template-membre');
+    const clone = template.content.cloneNode(true);
+
+    // 2. Remplir les données
+    clone.querySelector('.membre-nom').textContent = `${membre.prenom} ${membre.nom}`;
+    clone.querySelector('.box').setAttribute('data-login', membre.login);
+
+    // 3. Gérer le bouton de suppression
+    const boutonSuppr = clone.querySelector('.delete');
+    if (loginProprietaire === evenement.proprietaire.login &&
+        evenement.proprietaire.login !== membre.login) {
+        boutonSuppr.style.display = 'block';
+        boutonSuppr.setAttribute('data-id-evenement', evenement.idEvenement);
+        boutonSuppr.setAttribute('data-id-membre', membre.login);
+
+        // Attacher l'événement de suppression
+        boutonSuppr.addEventListener('click', function() {
+            supprimerMembre(this);
+        });
+    }
+
+    // 4. Ajouter à la liste des membres
+    document.getElementById('liste-membre').appendChild(clone);
+}
+
+async function ajouterMembre() {
+    const loginElement = document.getElementById('login')
+    const idEvenementElement = document.querySelector('input[name="idEvenement"]');
+
+    let login = loginElement.value;
+    let idEvenement = idEvenementElement.value;
+
+    let URL = apiBase + "evenements/" + idEvenement + "/utilisateurs/" + login;
+
+    let response = await fetch(URL, {
+        // Ajouter la méthode 'POST'
+        method: "POST",
+        headers: {
+            'Accept': 'application/json',
+            'Content-type': 'application/json; charset=UTF-8'
+        }
+    });
+    if (response.status !== 201) {
+        console.log("ca marche pas")
+        return;
+    }
+    let data = await response.json();
+    const membre = data.membreEvenement.membre;
+    const evenement = data.membreEvenement.evenement;
+    const loginProprietaire = data.loginProprietaire;
+
+    ajouterMembreAvecTemplate(membre, evenement, loginProprietaire);
+    closeModal('modal-membre')
+}
+
+document.getElementById('ajout-membre').addEventListener('click', function(event) {
+    event.preventDefault()
+    ajouterMembre();
+});
+
 /**
  * @param {HTMLElement} button La balise <button> cliquée
  */
@@ -86,7 +154,9 @@ function supprimerMembre(button) {
 
     fetch(URL, {method: "DELETE",
                     headers: {
-                        'CSRF-Token': tokenCSRF
+                        'CSRF-Token': tokenCSRF,
+                        'Accept': 'application/json',
+                        'Content-type': 'application/json; charset=UTF-8'
                     }})
         .then(response => {
             if (response.status === 200) {
@@ -112,7 +182,9 @@ function quitterEvenement(button) {
 
     fetch(URL, {method: "DELETE",
                     headers: {
-                        'CSRF-Token': tokenCSRF
+                        'CSRF-Token': tokenCSRF,
+                        'Accept': 'application/json',
+                        'Content-type': 'application/json; charset=UTF-8'
                     }})
         .then(response => {
             if (response.status === 200) {
@@ -140,7 +212,9 @@ function mettreAJourEvenement(input) {
     return fetch(URL, {method: "PATCH",
                     body: JSON.stringify({ titre: nouveauTitre }),
                     headers: {
-                        'CSRF-Token': tokenCSRF
+                        'CSRF-Token': tokenCSRF,
+                        'Accept': 'application/json',
+                        'Content-type': 'application/json; charset=UTF-8'
                     }})
         .then(response => {
             if (response.status === 200) {

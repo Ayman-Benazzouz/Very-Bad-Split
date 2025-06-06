@@ -178,39 +178,42 @@ class EvenementService implements EvenementServiceInterface
         $this->evenementRepository->supprimer($idEvenement);
     }
 
-    public function ajouterMembre($idEvenement, $loginProprietaire, $login): Evenement {
+    public function ajouterMembre(int $idEvenement, string $loginProprietaire, ?string $login): MembreEvenement {
+        if (!isset($loginProprietaire)) {
+            throw new ServiceException("Il faut être connecté pour ajouter un membre", Response::HTTP_UNAUTHORIZED);
+        }
         if (!isset($login)) {
-            throw new ServiceException("Utilisateur manquant");
+            throw new ServiceException("Le login du membre à ajouter est manquant", Response::HTTP_BAD_REQUEST);
         }
 
         /** @var Evenement $evenement */
         $evenement = $this->evenementRepository->recupererParClePrimaire($idEvenement);
 
         if (!isset($evenement)) {
-            throw new ServiceException("Événement inexistant");
+            throw new ServiceException("Événement inexistant", Response::HTTP_NOT_FOUND);
         }
 
         if (!$evenement->estProprietaire($loginProprietaire)) {
-            throw new ServiceException("Vous n'êtes pas propriétaire de cet événement");
+            throw new ServiceException("Vous n'êtes pas propriétaire de cet événement", Response::HTTP_FORBIDDEN);
         }
 
         /** @var Utilisateur $utilisateur */
         $utilisateur = $this->utilisateurRepository->recupererParClePrimaire($login);
 
         if (!isset($utilisateur)) {
-            throw new ServiceException("Utilisateur inexistant");
+            throw new ServiceException("Utilisateur inexistant", Response::HTTP_NOT_FOUND);
         }
 
         if ($this->membreEvenementRepository->recupererParClePrimaire($idEvenement . "," . $login)) {
-            throw new ServiceException("Cet utilisateur est déjà membre de l'événement");
+            throw new ServiceException("Cet utilisateur est déjà membre de l'événement", Response::HTTP_CONFLICT);
         }
 
         $membreEvenement = new MembreEvenement($evenement, $utilisateur);
         $this->membreEvenementRepository->ajouter($membreEvenement);
-        return $evenement;
+        return $membreEvenement;
     }
 
-    public function supprimerMembre($idEvenement, $loginProprietaire, $login): void {
+    public function supprimerMembre(int $idEvenement, ?string $loginProprietaire, ?string $login): void {
         /** @var Evenement $evenement */
         $evenement = $this->evenementRepository->recupererParClePrimaire($idEvenement);
         if (!isset($loginProprietaire)) {

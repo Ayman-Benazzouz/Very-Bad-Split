@@ -23,10 +23,8 @@
                 <a class="icon-container" href="{{ route("afficherFormulaireMiseAJourEvenement", {'idEvenement' : evenement.id}) }}">
                     <span class="icon"><ion-icon name="pencil"></ion-icon></span>
                 </a>
-                <meta name="csrf-token" content="{{ csrf_token }}">
                 <button class="delete evenement" data-id-evenement="{{ evenement.id }}"></button>
             {% else %}
-                <meta name="csrf-token" content="{{ csrf_token }}">
                 <button class="icon-container quitter" data-id-evenement="{{ evenement.id }}">
                     <span class="icon"><ion-icon name="person-remove"></ion-icon></span>
                 </button>

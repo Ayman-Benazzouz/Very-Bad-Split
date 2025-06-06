@@ -40,4 +40,47 @@ class ConnexionUtilisateurJWT implements ConnexionUtilisateurInterface
             $this->getLoginUtilisateurConnecte() == $login
         );
     }
+
+    public function verifierTentatives(): void
+    {
+        // TODO: Implement verifierTentatives() method.
+    }
+
+    public function echecConnexion(): void
+    {
+        // TODO: Implement echecConnexion() method.
+    }
+
+    public function reinitialiserTentatives(): void
+    {
+        // TODO: Implement reinitialiserTentatives() method.
+    }
+
+    public function getTokenCSRF(): ?string
+    {
+        return null;
+
+    }
+
+    public function verifierTokenCSRF(?string $tokenRecu): void
+    {
+        // TODO: Implement verifierTokenCSRF() method.
+    }
+
+    public function genererTokenCSRF(): ?string
+    {
+        return null;
+
+    }
+
+    public function enregistrementToken($token): void
+    {
+        // TODO: Implement enregistrementToken() method.
+    }
+
+    public function getEnregistrementToken(): ?string
+    {
+
+        return null;
+    }
 }

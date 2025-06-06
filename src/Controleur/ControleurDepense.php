@@ -43,7 +43,7 @@ class ControleurDepense extends ControleurGenerique
             MessageFlash::ajouter("danger", "Vous n'avez pas de droits d'éditions sur cet événement");
             return $this->redirection("afficherEvenement", ["codeEvenement" => $evenement->getCodeSecret()]);
         }
-        $csrf_token = ConnexionUtilisateur::genererTokenCSRF();
+        $csrf_token = $this->connexionUtilisateur->genererTokenCSRF();
         return $this->afficherTwig('depense/formulaireCreationDepense.html.twig', [
             "evenement" => $evenement,
             'csrf_token' => $csrf_token
@@ -58,7 +58,7 @@ class ControleurDepense extends ControleurGenerique
         $loginCreateurDepense = $this->connexionUtilisateur->getLoginUtilisateurConnecte();
 
         try {
-            ConnexionUtilisateur::verifierTokenCSRF($_POST['csrf_token'] ?? null);
+            $this->connexionUtilisateur->verifierTokenCSRF($_POST['csrf_token'] ?? null);
         } catch (\Exception $e) {
             MessageFlash::ajouter("error", $e->getMessage());
             return $this->redirection("accueil");
@@ -98,7 +98,7 @@ class ControleurDepense extends ControleurGenerique
             MessageFlash::ajouter("danger", "Vous n'avez pas de droits d'éditions sur cet événement");
             return $this->redirection("afficherEvenement", ["codeEvenement" => $evenement->getCodeSecret()]);
         }
-        $csrf_token = ConnexionUtilisateur::genererTokenCSRF();
+        $csrf_token = $this->connexionUtilisateur->genererTokenCSRF();
 
         return $this->afficherTwig('depense/formulaireMiseAJourDepense.html.twig', [
             "depense" => $depense,
@@ -113,7 +113,7 @@ class ControleurDepense extends ControleurGenerique
         }
 
         try {
-            ConnexionUtilisateur::verifierTokenCSRF($_POST['csrf_token'] ?? null);
+            $this->connexionUtilisateur->verifierTokenCSRF($_POST['csrf_token'] ?? null);
         } catch (\Exception $e) {
             MessageFlash::ajouter("error", $e->getMessage());
             return $this->redirection("accueil");
@@ -143,7 +143,7 @@ class ControleurDepense extends ControleurGenerique
         }
 
         try {
-            ConnexionUtilisateur::verifierTokenCSRF($_POST['csrf_token'] ?? null);
+            $this->connexionUtilisateur->verifierTokenCSRF($_POST['csrf_token'] ?? null);
         } catch (\Exception $e) {
             MessageFlash::ajouter("error", $e->getMessage());
             return $this->redirection("accueil");

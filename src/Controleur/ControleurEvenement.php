@@ -31,7 +31,7 @@ class ControleurEvenement extends ControleurGenerique
             MessageFlash::ajouter("error", $e->getMessage());
             return $this->redirection("accueil");
         }
-        $csrf_token = ConnexionUtilisateur::genererTokenCSRF();
+        $csrf_token = $this->connexionUtilisateur->genererTokenCSRF();
         return $this->afficherTwig('evenement/evenement.html.twig', [
             "evenement" => $donnees["evenement"],
             "coutTotal" => $donnees["coutTotal"],
@@ -52,7 +52,7 @@ class ControleurEvenement extends ControleurGenerique
         $login = $this->connexionUtilisateur->getLoginUtilisateurConnecte();
         $evenements = $this->evenementService->recupererEvenementParLogin($login);
 
-        $csrf_token = ConnexionUtilisateur::genererTokenCSRF();
+        $csrf_token = $this->connexionUtilisateur->genererTokenCSRF();
         return $this->afficherTwig('evenement/listeEvenementsUtilisateur.html.twig', [
             "evenements" => $evenements,
             'csrf_token' => $csrf_token
@@ -64,7 +64,7 @@ class ControleurEvenement extends ControleurGenerique
         if(!$this->connexionUtilisateur->estConnecte()) {
             return $this->redirection("afficherFormulaireConnexion");
         }
-        $csrf_token = ConnexionUtilisateur::genererTokenCSRF();
+        $csrf_token = $this->connexionUtilisateur->genererTokenCSRF();
         return $this->afficherTwig('evenement/formulaireCreationEvenement.html.twig', ['csrf_token' => $csrf_token]);
     }
 
@@ -74,7 +74,7 @@ class ControleurEvenement extends ControleurGenerique
         $login = $this->connexionUtilisateur->getLoginUtilisateurConnecte();
 
         try {
-            ConnexionUtilisateur::verifierTokenCSRF($_POST['csrf_token'] ?? null);
+            $this->connexionUtilisateur->verifierTokenCSRF($_POST['csrf_token'] ?? null);
         } catch (\Exception $e) {
             MessageFlash::ajouter("error", $e->getMessage());
             return $this->redirection("accueil");
@@ -110,7 +110,7 @@ class ControleurEvenement extends ControleurGenerique
             MessageFlash::ajouter("danger", "Vous n'avez pas de droits d'éditions sur cet evenement.");
             return $this->redirection("accueil");
         }
-        $csrf_token = ConnexionUtilisateur::genererTokenCSRF();
+        $csrf_token = $this->connexionUtilisateur->genererTokenCSRF();
         return $this->afficherTwig('evenement/formulaireMiseAJourEvenement.html.twig', [
             "evenement" => $evenement,
             'csrf_token' => $csrf_token
@@ -124,7 +124,7 @@ class ControleurEvenement extends ControleurGenerique
         }
 
         try {
-            ConnexionUtilisateur::verifierTokenCSRF($_POST['csrf_token'] ?? null);
+            $this->connexionUtilisateur->verifierTokenCSRF($_POST['csrf_token'] ?? null);
         } catch (\Exception $e) {
             MessageFlash::ajouter("error", $e->getMessage());
             return $this->redirection("accueil");
@@ -151,7 +151,7 @@ class ControleurEvenement extends ControleurGenerique
         }
 
         try {
-            ConnexionUtilisateur::verifierTokenCSRF($_POST['csrf_token'] ?? null);
+            $this->connexionUtilisateur->verifierTokenCSRF($_POST['csrf_token'] ?? null);
         } catch (\Exception $e) {
             MessageFlash::ajouter("error", $e->getMessage());
             return $this->redirection("accueil");
@@ -182,7 +182,7 @@ class ControleurEvenement extends ControleurGenerique
             MessageFlash::ajouter("error", $e->getMessage());
             return $this->redirection("accueil");
         }
-        $csrf_token = ConnexionUtilisateur::genererTokenCSRF();
+        $csrf_token = $this->connexionUtilisateur->genererTokenCSRF();
         return $this->afficherTwig('evenement/formulaireAjoutMembreEvenement.html.twig', [
             "evenement" => $donnees["evenement"],
             "utilisateurs" => $donnees["utilisateurs"],
@@ -197,7 +197,7 @@ class ControleurEvenement extends ControleurGenerique
         }
 
         try {
-            ConnexionUtilisateur::verifierTokenCSRF($_POST['csrf_token'] ?? null);
+            $this->connexionUtilisateur->verifierTokenCSRF($_POST['csrf_token'] ?? null);
         } catch (\Exception $e) {
             MessageFlash::ajouter("error", $e->getMessage());
             return $this->redirection("accueil");
@@ -224,7 +224,7 @@ class ControleurEvenement extends ControleurGenerique
         }
 
         try {
-            ConnexionUtilisateur::verifierTokenCSRF($_POST['csrf_token'] ?? null);
+            $this->connexionUtilisateur->verifierTokenCSRF($_POST['csrf_token'] ?? null);
         } catch (\Exception $e) {
             MessageFlash::ajouter("error", $e->getMessage());
             return $this->redirection("accueil");
@@ -249,7 +249,7 @@ class ControleurEvenement extends ControleurGenerique
         }
 
         try {
-            ConnexionUtilisateur::verifierTokenCSRF($_POST['csrf_token'] ?? null);
+            $this->connexionUtilisateur->verifierTokenCSRF($_POST['csrf_token'] ?? null);
         } catch (\Exception $e) {
             MessageFlash::ajouter("error", $e->getMessage());
             return $this->redirection("accueil");

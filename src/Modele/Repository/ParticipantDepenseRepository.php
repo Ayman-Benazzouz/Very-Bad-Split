@@ -70,4 +70,27 @@ class ParticipantDepenseRepository extends AbstractRepository implements Partici
 
         return $utilisateurs;
     }
+
+    public function remplacerParticipantsDepense(int $idDepense, array $nouveauxParticipants): void
+    {
+        $sql = "DELETE FROM " . $this->getNomTable() . " WHERE idDepense = :idDepense";
+        $pdoStatement = $this->connexionBaseDeDonnees->getPdo()->prepare($sql);
+        $pdoStatement->execute(['idDepense' => $idDepense]);
+
+        if (!empty($nouveauxParticipants)) {
+            $sql = "INSERT INTO " . $this->getNomTable() . " (idDepense, loginParticipant) VALUES ";
+            $values = [];
+            $params = [];
+
+            foreach ($nouveauxParticipants as $index => $participant) {
+                $values[] = "(:idDepense$index, :loginParticipant$index)";
+                $params["idDepense$index"] = $idDepense;
+                $params["loginParticipant$index"] = $participant->getLogin();
+            }
+
+            $sql .= implode(', ', $values);
+            $pdoStatement = $this->connexionBaseDeDonnees->getPdo()->prepare($sql);
+            $pdoStatement->execute($params);
+        }
+    }
 }

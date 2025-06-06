@@ -25,7 +25,7 @@
                                     <label class="label is-size-4" for="montant">Montant (minimum 0.01€/$/MAD/£/¥/PLN)</label>
                                     <div class="control has-icons-left">
                                         <input id="montant" name="montant" class="input is-large" type="number" step="0.01"
-                                               min="0.01" max="10000" value="{{ depense.montant|e }}" required>
+                                               min="0.01" max="10000" value="{{ depense.montantDevise|e }}" required>
                                         <span class="icon is-small is-left"><ion-icon name="card"></ion-icon></span>
                                     </div>
                                 </div>
@@ -35,12 +35,11 @@
                             <label class="label is-size-4" for="devise">Devise</label>
                             <div class="select is-fullwidth is-size-4">
                                 <select id="devise" name="devise" required>
-                                    <option value="EUR">Euro (€)</option>
-                                    <option value="USD">Dollar ($)</option>
-                                    <option value="MAD">Dirham marocain (MAD)</option>
-                                    <option value="GBP">Livre sterling (£)</option>
-                                    <option value="JPY">Yen japonais (¥)</option>
-                                    <option value="PLN"> Złoty (PLN)</option>
+                                    <option value="EUR" {% if depense.devise == 'EUR' %}selected{% endif %}>Euro (€)</option>
+                                    <option value="USD" {% if depense.devise == 'USD' %}selected{% endif %}>Dollar ($)</option>
+                                    <option value="MAD" {% if depense.devise == 'MAD' %}selected{% endif %}>Dirham marocain (MAD)</option>
+                                    <option value="GBP" {% if depense.devise == 'GBP' %}selected{% endif %}>Livre sterling (£)</option>
+                                    <option value="JPY" {% if depense.devise == 'JPY' %}selected{% endif %}>Yen japonais (¥)</option>
                                 </select>
                             </div>
                         </div>

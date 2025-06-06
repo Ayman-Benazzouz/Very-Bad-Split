@@ -84,7 +84,7 @@ class DepenseService implements DepenseServiceInterface
             montant: floatval($montant),
             payeur: $utilisateurPayeur,
             devise: $devise,
-            montantDevise: $montantDevise
+            montantDevise: floatval($montantDevise)
         );
 
         $nouveauParticipants = [];
@@ -104,7 +104,7 @@ class DepenseService implements DepenseServiceInterface
         return $depense;
     }
 
-    public function mettreAJourDepense($idDepense, $loginModifieurDepense, $titre, $montant, $payeur, $participants): Depense {
+    public function mettreAJourDepense($idDepense, $loginModifieurDepense, $titre, $montant, $payeur, $devise, $montantDevise, $participants): Depense {
         /** @var Depense $depense */
         $depense = $this->depenseRepository->recupererParClePrimaire($idDepense);
         if (!isset($depense)) {
@@ -115,7 +115,7 @@ class DepenseService implements DepenseServiceInterface
         if ($this->membreEvenementRepository->recupererParClePrimaire($evenement->getId() . "," . $loginModifieurDepense) === null) {
             throw new ServiceException("Vous n'avez pas de droits d'éditions sur cet événement");
         }
-        if (!isset($titre, $montant, $payeur, $participants)) {
+        if (!isset($titre, $montant, $payeur, $devise, $montantDevise, $participants)) {
             throw new ServiceException("Attributs manquants");
         }
         if (empty($participants)) {
@@ -124,6 +124,8 @@ class DepenseService implements DepenseServiceInterface
 
         $depense->setTitre($titre);
         $depense->setMontant(floatval($montant));
+        $depense->setDevise($devise);
+        $depense->setMontantDevise(floatval($montantDevise));
 
         /** @var Utilisateur $payeurUtilisateur */
         $payeurUtilisateur = $this->utilisateurRepository->recupererParClePrimaire($payeur);
@@ -144,15 +146,12 @@ class DepenseService implements DepenseServiceInterface
             if($utilisateur === null) {
                 throw new ServiceException("Un des membres affecté à la dépense n'existe pas");
             }
-            if(!in_array($utilisateur->getLogin(), $membresEvenement)) {
+            if(!in_array($utilisateur, $membresEvenement)) {
                 throw new ServiceException("Un des membres affecté à la dépense n'est pas membre de l'événement.");
             }
             $nouveauParticipants[] = $utilisateur;
         }
-        foreach ($nouveauParticipants as $nouveauParticipant) {
-            $participantDepense = new ParticipantDepense($depense, $nouveauParticipant);
-            $this->participantDepenseRepository->mettreAJour($participantDepense);
-        }
+        $this->participantDepenseRepository->remplacerParticipantsDepense($depense->getId(), $nouveauParticipants);
 
         $this->depenseRepository->mettreAJour($depense);
         return $depense;
@@ -187,11 +186,9 @@ class DepenseService implements DepenseServiceInterface
         $evenement = $depense->getEvenement();
 
         if($this->membreEvenementRepository->recupererParClePrimaire($evenement->getId() . "," . $login) === null) {
-            throw new ServiceException("Vous n'avez pas de droits d'éditions sur cette dépense");
+            throw new ServiceException("Vous n'avez pas de droits d'éditions sur cette dépense", Response::HTTP_FORBIDDEN);
         }
-        if($this->depenseRepository->compterNombreDepensesEvenement($evenement->getId()) == 1) {
-            throw new ServiceException("Vous ne pouvez pas supprimer cette dépense car cela entrainera la supression de l'événement");
-        }
+
         $this->depenseRepository->supprimer($idDepense);
     }
 }

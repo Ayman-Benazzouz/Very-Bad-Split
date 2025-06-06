@@ -14,7 +14,7 @@ interface DepenseServiceInterface
 
     public function creerDepense($idEvenement, $loginCreateurDepense, $titre, $montant, $payeur, $devise, $montantDevise, $participants): Depense;
 
-    public function mettreAJourDepense($idDepense, $loginModifieurDepense, $titre, $montant, $payeur, $participants): Depense;
+    public function mettreAJourDepense($idDepense, $loginModifieurDepense, $titre, $montant, $payeur, $devise, $montantDevise, $participants): Depense;
 
     public function supprimerDepense($idDepense, $loginSupprimeurDepense): Depense;
 

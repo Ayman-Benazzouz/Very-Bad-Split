@@ -6,6 +6,8 @@ use App\VeryBadSplit\Modele\DataObject\Depense;
 
 interface DepenseRepositoryInterface extends AbstractRepositoryInterface
 {
+    public function recupererDepensesParEvenement(int $idEvenement): array;
+
     /**
      * @return Depense[]
      */

@@ -4,8 +4,13 @@ namespace App\VeryBadSplit\Service;
 
 use App\VeryBadSplit\Lib\ConnexionUtilisateurSession;
 use App\VeryBadSplit\Modele\DataObject\Depense;
+use App\VeryBadSplit\Modele\DataObject\Evenement;
+use App\VeryBadSplit\Modele\DataObject\ParticipantDepense;
+use App\VeryBadSplit\Modele\DataObject\Utilisateur;
 use App\VeryBadSplit\Modele\Repository\DepenseRepositoryInterface;
 use App\VeryBadSplit\Modele\Repository\EvenementRepositoryInterface;
+use App\VeryBadSplit\Modele\Repository\MembreEvenementRepositoryInterface;
+use App\VeryBadSplit\Modele\Repository\ParticipantDepenseRepositoryInterface;
 use App\VeryBadSplit\Modele\Repository\UtilisateurRepositoryInterface;
 use App\VeryBadSplit\Service\Exception\ServiceException;
 use DateTime;
@@ -13,26 +18,42 @@ use Symfony\Component\HttpFoundation\Response;
 
 class DepenseService implements DepenseServiceInterface
 {
-    public function __construct(private readonly DepenseRepositoryInterface     $depenseRepository,
-                                private readonly EvenementRepositoryInterface   $evenementRepository,
-                                private readonly UtilisateurRepositoryInterface $utilisateurRepository) {}
+    public function __construct(private readonly DepenseRepositoryInterface             $depenseRepository,
+                                private readonly EvenementRepositoryInterface           $evenementRepository,
+                                private readonly UtilisateurRepositoryInterface         $utilisateurRepository,
+                                private readonly ParticipantDepenseRepositoryInterface  $participantDepenseRepository,
+                                private readonly MembreEvenementRepositoryInterface     $membreEvenementRepository) {}
 
     public function recupererDepenseParId($idDepense, $autoriserNull = true) : ?Depense {
-        $depense = $this->depenseRepository->recuperer($idDepense);
+        /** @var Depense $depense */
+        $depense = $this->depenseRepository->recupererParClePrimaire($idDepense);
         if(!$autoriserNull && $depense == null) {
             throw new ServiceException("La dépense n’existe pas !", Response::HTTP_NOT_FOUND);
         }
         return $depense;
     }
 
-    public function creerDepense($idEvenement, $loginCreateurDepense, $titre, $montant, $payeur, $participants): Depense {
+    public function recupererDepenseParEvenement($idEvenement): array {
+        return $this->depenseRepository->recupererDepensesParEvenement($idEvenement);
+    }
+
+    public function recupererParticipantParDepenses($depenses): array {
+        $resultat = [];
+        foreach ($depenses as $depense) {
+            $resultat[$depense->getId()] = $this->participantDepenseRepository->recupererUtilisateursParticipantsParDepense($depense->getId());
+        }
+        return $resultat;
+    }
+
+    public function creerDepense($idEvenement, $loginCreateurDepense, $titre, $montant, $payeur, $devise, $montantDevise, $participants): Depense {
         if (!isset($loginCreateurDepense)) {
             throw new ServiceException("Il faut être connecté pour effectuer cette action", Response::HTTP_NOT_FOUND);
         }
         if(!isset($idEvenement)) {
             throw new ServiceException("Identifiant d'événement manquant");
         }
-        $evenement = $this->evenementRepository->recuperer($idEvenement);
+        /** @var Evenement $evenement */
+        $evenement = $this->evenementRepository->recupererParClePrimaire($idEvenement);
         if(!isset($evenement)) {
             throw new ServiceException("Evenement inexistant");
         }
@@ -42,53 +63,59 @@ class DepenseService implements DepenseServiceInterface
         if(empty($participants)) {
             throw new ServiceException("Il faut au moins un participant.");
         }
-        if(!$evenement->estMembre($loginCreateurDepense)) {
+        if($this->membreEvenementRepository->recupererParClePrimaire($idEvenement . "," . $loginCreateurDepense) === null) {
             throw new ServiceException("Vous n'avez pas de droits d'éditions sur cet événement");
         }
-        $nouveauParticipants = [];
 
-        $payeur = $this->utilisateurRepository->recuperer($payeur);
-        if(!isset($payeur)) {
+        /** @var Utilisateur $utilisateurPayeur */
+        $utilisateurPayeur = $this->utilisateurRepository->recupererParClePrimaire($payeur);
+        if(!isset($utilisateurPayeur)) {
             throw new ServiceException("Le payeur n'existe pas");
         }
-        if(!$evenement->estMembre($payeur->getLogin())) {
+        if($this->membreEvenementRepository->recupererParClePrimaire($idEvenement . "," . $payeur) === null) {
             throw new ServiceException("Le payeur n'est pas membre de l'événement.");
         }
 
-        foreach ($participants as $loginParticipant) {
-            $utilisateur = $this->utilisateurRepository->recuperer($loginParticipant);
-            if(!$utilisateur) {
-                throw new ServiceException("Un des membres affecté à la dépense n'existe pas");
-            }
-            if(!$evenement->estMembre($utilisateur->getLogin())) {
-                throw new ServiceException("Un des membres affecté à la dépense n'est pas membre de l'événement.");
-            }
-            $nouveauParticipants[] = $utilisateur;
-        }
         $depense = new Depense(
             id: $this->depenseRepository->getNextId(),
+            evenement: $evenement,
             titre: $titre,
             date: new DateTime(),
             montant: floatval($montant),
-            payeur: $payeur,
-            evenement: $evenement,
-            participants: $nouveauParticipants
+            payeur: $utilisateurPayeur,
+            devise: $devise,
+            montantDevise: floatval($montantDevise)
         );
+
+        $nouveauParticipants = [];
+        foreach ($participants as $loginParticipant) {
+            /** @var Utilisateur $utilisateur */
+            $utilisateur = $this->utilisateurRepository->recupererParClePrimaire($loginParticipant);
+            if($utilisateur === null) {
+                throw new ServiceException("Un des membres affecté à la dépense n'existe pas");
+            }
+            $nouveauParticipants[] = $utilisateur;
+        }
         $this->depenseRepository->ajouter($depense);
+        foreach ($nouveauParticipants as $nouveauParticipant) {
+            $participantDepense = new ParticipantDepense($depense, $nouveauParticipant);
+            $this->participantDepenseRepository->ajouter($participantDepense);
+        }
         return $depense;
     }
 
-    public function mettreAJourDepense($idDepense, $loginModifieurDepense, $titre, $montant, $payeur, $participants): Depense {
-        $depense = $this->depenseRepository->recuperer($idDepense);
+    public function mettreAJourDepense($idDepense, $loginModifieurDepense, $titre, $montant, $payeur, $devise, $montantDevise, $participants): Depense {
+        /** @var Depense $depense */
+        $depense = $this->depenseRepository->recupererParClePrimaire($idDepense);
         if (!isset($depense)) {
             throw new ServiceException("Dépense inexistante");
         }
 
         $evenement = $depense->getEvenement();
-        if (!$evenement->estMembre($loginModifieurDepense)) {
+        if ($this->membreEvenementRepository->recupererParClePrimaire($evenement->getId() . "," . $loginModifieurDepense) === null) {
             throw new ServiceException("Vous n'avez pas de droits d'éditions sur cet événement");
         }
-        if (!isset($titre, $montant, $payeur, $participants)) {
+        if (!isset($titre, $montant, $payeur, $devise, $montantDevise, $participants)) {
             throw new ServiceException("Attributs manquants");
         }
         if (empty($participants)) {
@@ -97,53 +124,58 @@ class DepenseService implements DepenseServiceInterface
 
         $depense->setTitre($titre);
         $depense->setMontant(floatval($montant));
+        $depense->setDevise($devise);
+        $depense->setMontantDevise(floatval($montantDevise));
 
+        /** @var Utilisateur $payeurUtilisateur */
+        $payeurUtilisateur = $this->utilisateurRepository->recupererParClePrimaire($payeur);
 
-        $payeurUtilisateur = $this->utilisateurRepository->recuperer($payeur);
         if (!isset($payeurUtilisateur)) {
             throw new ServiceException("Le payeur n'existe pas");
         }
-        if (!$evenement->estMembre($payeurUtilisateur->getLogin())) {
+        if ($this->membreEvenementRepository->recupererParClePrimaire($evenement->getId() . "," . $payeur) === null) {
             throw new ServiceException("Le payeur n'est pas membre de l'événement.");
         }
         $depense->setPayeur($payeurUtilisateur);
 
+        $membresEvenement = $this->membreEvenementRepository->recupererUtilisateursParEvenement($evenement->getId());
         $nouveauParticipants = [];
         foreach ($participants as $loginParticipant) {
-            $utilisateur = $this->utilisateurRepository->recuperer($loginParticipant);
-            if (!$utilisateur) {
+            /** @var Utilisateur $utilisateur */
+            $utilisateur = $this->utilisateurRepository->recupererParClePrimaire($loginParticipant);
+            if($utilisateur === null) {
                 throw new ServiceException("Un des membres affecté à la dépense n'existe pas");
             }
-            if (!$evenement->estMembre($utilisateur->getLogin())) {
+            if(!in_array($utilisateur, $membresEvenement)) {
                 throw new ServiceException("Un des membres affecté à la dépense n'est pas membre de l'événement.");
             }
             $nouveauParticipants[] = $utilisateur;
         }
-        $depense->setParticipants($nouveauParticipants);
+        $this->participantDepenseRepository->remplacerParticipantsDepense($depense->getId(), $nouveauParticipants);
+
         $this->depenseRepository->mettreAJour($depense);
         return $depense;
     }
 
     public function supprimerDepense($idDepense, $loginSupprimeurDepense): Depense {
-        $depense = $this->depenseRepository->recuperer($idDepense);
+        /** @var Depense $depense */
+        $depense = $this->depenseRepository->recupererParClePrimaire($idDepense);
         if(!isset($depense)) {
             throw new ServiceException("Dépense inexistante");
         }
 
         $evenement = $depense->getEvenement();
-        if(!$evenement->estMembre($loginSupprimeurDepense)) {
+        if($this->membreEvenementRepository->recupererParClePrimaire($evenement->getId() . "," . $loginSupprimeurDepense) === null) {
             throw new ServiceException("Vous n'avez pas de droits d'éditions sur cet événement");
         }
 
-        if($this->depenseRepository->compterNombreDepensesEvenement($evenement->getId()) == 1) {
-            throw new ServiceException("Vous ne pouvez pas supprimer cette dépense car cela entrainera la supression de l'événement");
-        }
         $this->depenseRepository->supprimer($idDepense);
         return $depense;
     }
 
     public function supprimerDepenseAPI(int $idDepense, ?string $login): void {
-        $depense = $this->depenseRepository->recuperer($idDepense);
+        /** @var Depense $depense */
+        $depense = $this->depenseRepository->recupererParClePrimaire($idDepense);
         if (!isset($login)) {
             throw new ServiceException("Il faut être connecté pour supprimer une dépense", Response::HTTP_UNAUTHORIZED);
         }
@@ -153,12 +185,10 @@ class DepenseService implements DepenseServiceInterface
 
         $evenement = $depense->getEvenement();
 
-        if(!$evenement->estMembre($login)) {
-            throw new ServiceException("Vous n'avez pas de droits d'éditions sur cette dépense");
+        if($this->membreEvenementRepository->recupererParClePrimaire($evenement->getId() . "," . $login) === null) {
+            throw new ServiceException("Vous n'avez pas de droits d'éditions sur cette dépense", Response::HTTP_FORBIDDEN);
         }
-        if($this->depenseRepository->compterNombreDepensesEvenement($evenement->getId()) == 1) {
-            throw new ServiceException("Vous ne pouvez pas supprimer cette dépense car cela entrainera la supression de l'événement");
-        }
+
         $this->depenseRepository->supprimer($idDepense);
     }
 }

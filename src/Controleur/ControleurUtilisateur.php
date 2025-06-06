@@ -107,12 +107,13 @@ class ControleurUtilisateur extends ControleurGenerique
             return $this->redirection("afficherFormulaireConnexion");
         }
 
-        try {
-            $this->connexionUtilisateurSession->verifierTokenCSRF($_POST['csrf_token'] ?? null);
+
+        /*try {
+            ConnexionUtilisateur::verifierTokenCSRF($_POST['csrf_token'] ?? null);
         } catch (\Exception $e) {
             MessageFlash::ajouter("error", $e->getMessage());
             return $this->redirection("afficherFormulaireMiseAJour");
-        }
+        }*/
 
         $login = $this->connexionUtilisateurSession->getLoginUtilisateurConnecte();
         $prenom = $_REQUEST["prenom"] ?? null;

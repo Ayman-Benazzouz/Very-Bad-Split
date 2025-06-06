@@ -4,7 +4,7 @@ namespace App\VeryBadSplit\Modele\DataObject;
 
 use JsonSerializable;
 
-class Utilisateur implements JsonSerializable
+class Utilisateur extends AbstractDataObject implements JsonSerializable
 {
     public function __construct(
         private string  $login,
@@ -12,7 +12,6 @@ class Utilisateur implements JsonSerializable
         private ?string $prenom = null,
         private ?string $email = null,
         private ?string $mdpHache = null,
-        private ?string $mdp = null
     )
     {
     }
@@ -60,42 +59,6 @@ class Utilisateur implements JsonSerializable
     public function setMdpHache(?string $mdpHache): void
     {
         $this->mdpHache = $mdpHache;
-    }
-
-    public function getMdp(): ?string
-    {
-        return $this->mdp;
-    }
-
-    public function setMdp(?string $mdp): void
-    {
-        $this->mdp = $mdp;
-    }
-
-    public static function construireUtilisateursDepuisListe(?array $liste): array
-    {
-        $users = [];
-        foreach ($liste as $utilisateur) {
-            $users[] = new Utilisateur(
-                login: $utilisateur["login"],
-                nom: $utilisateur["nom"],
-                prenom: $utilisateur["prenom"],
-            );
-        }
-        return $users;
-    }
-
-    public static function formatJsonListeUtilisateurs($utilisateurs): string
-    {
-        $utilisateursToJson = [];
-        foreach ($utilisateurs as $utilisateur) {
-            $utilisateursToJson[] = [
-                "login" => $utilisateur->getLogin(),
-                "nom" => $utilisateur->getNom(),
-                "prenom" => $utilisateur->getPrenom(),
-            ];
-        };
-        return json_encode($utilisateursToJson);
     }
 
     public function jsonSerialize(): mixed

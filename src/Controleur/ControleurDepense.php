@@ -39,13 +39,14 @@ class ControleurDepense extends ControleurGenerique
             return $this->redirection("afficherListeMesEvenements");
         }
 
-        if(!$evenement->estMembre($this->connexionUtilisateur->getLoginUtilisateurConnecte())) {
+        if($this->evenementService->estMembre($idEvenement, $this->connexionUtilisateur->getLoginUtilisateurConnecte() === null)) {
             MessageFlash::ajouter("danger", "Vous n'avez pas de droits d'éditions sur cet événement");
             return $this->redirection("afficherEvenement", ["codeEvenement" => $evenement->getCodeSecret()]);
         }
         $csrf_token = $this->connexionUtilisateur->genererTokenCSRF();
         return $this->afficherTwig('depense/formulaireCreationDepense.html.twig', [
             "evenement" => $evenement,
+            "membres" => $this->evenementService->recupererMembreParEvenements(array($evenement)),
             'csrf_token' => $csrf_token
         ]);
     }
@@ -57,21 +58,24 @@ class ControleurDepense extends ControleurGenerique
 
         $loginCreateurDepense = $this->connexionUtilisateur->getLoginUtilisateurConnecte();
 
-        try {
-            $this->connexionUtilisateur->verifierTokenCSRF($_POST['csrf_token'] ?? null);
+
+        /*try {
+            ConnexionUtilisateur::verifierTokenCSRF($_POST['csrf_token'] ?? null);
         } catch (\Exception $e) {
             MessageFlash::ajouter("error", $e->getMessage());
             return $this->redirection("accueil");
-        }
+        }*/
 
         $idEvenement = $_REQUEST["idEvenement"] ?? null;
         $titre = $_REQUEST["titre"] ?? null;
         $montant_eur = $_REQUEST["montant_eur"] ?? null;
         $payeur = $_REQUEST["payeur"] ?? null;
         $participants = $_REQUEST["participants"] ?? null;
+        $devise = $_REQUEST["devise"] ?? null;
+        $montantDevise = $_REQUEST["montant"] ?? null;
 
         try {
-            $depense = $this->depenseService->creerDepense($idEvenement, $loginCreateurDepense, $titre, $montant_eur, $payeur, $participants);
+            $depense = $this->depenseService->creerDepense($idEvenement, $loginCreateurDepense, $titre, $montant_eur, $payeur, $devise, $montantDevise, $participants);
         } catch (ServiceException $e) {
             MessageFlash::ajouter("error", $e->getMessage());
             return $this->redirection("accueil");
@@ -94,7 +98,7 @@ class ControleurDepense extends ControleurGenerique
         }
 
         $evenement = $depense->getEvenement();
-        if(!$evenement->estMembre($this->connexionUtilisateur->getLoginUtilisateurConnecte())) {
+        if($this->evenementService->estMembre($evenement->getId(), $this->connexionUtilisateur->getLoginUtilisateurConnecte()) === null) {
             MessageFlash::ajouter("danger", "Vous n'avez pas de droits d'éditions sur cet événement");
             return $this->redirection("afficherEvenement", ["codeEvenement" => $evenement->getCodeSecret()]);
         }
@@ -102,6 +106,8 @@ class ControleurDepense extends ControleurGenerique
 
         return $this->afficherTwig('depense/formulaireMiseAJourDepense.html.twig', [
             "depense" => $depense,
+            "membres" => $this->evenementService->recupererMembreParEvenements(array($evenement)),
+            "participants" => $this->depenseService->recupererParticipantParDepenses(array($depense)),
             'csrf_token' => $csrf_token
         ]);
     }
@@ -112,21 +118,24 @@ class ControleurDepense extends ControleurGenerique
             return $this->redirection("afficherFormulaireConnexion");
         }
 
-        try {
-            $this->connexionUtilisateur->verifierTokenCSRF($_POST['csrf_token'] ?? null);
+
+        /*try {
+            ConnexionUtilisateur::verifierTokenCSRF($_POST['csrf_token'] ?? null);
         } catch (\Exception $e) {
             MessageFlash::ajouter("error", $e->getMessage());
             return $this->redirection("accueil");
-        }
+        }*/
 
         $loginModifieurDepense = $this->connexionUtilisateur->getLoginUtilisateurConnecte();
         $titre = $_POST['titre'] ?? null;
         $montant_eur = $_REQUEST["montant_eur"] ?? null;
         $payeur = $_POST['payeur'] ?? null;
         $participants = $_POST['participants'] ?? null;
+        $devise = $_REQUEST["devise"] ?? null;
+        $montantDevise = $_REQUEST["montant"] ?? null;
 
         try {
-            $depense = $this->depenseService->mettreAJourDepense($idDepense, $loginModifieurDepense, $titre, $montant_eur, $payeur, $participants);
+            $depense = $this->depenseService->mettreAJourDepense($idDepense, $loginModifieurDepense, $titre, $montant_eur, $payeur, $devise, $montantDevise, $participants);
         } catch (ServiceException $e) {
             MessageFlash::ajouter("error", $e->getMessage());
             return $this->redirection("accueil");

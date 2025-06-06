@@ -3,23 +3,18 @@
 namespace App\VeryBadSplit\Service;
 
 use App\VeryBadSplit\Lib\MotDePasse;
-use App\VeryBadSplit\Modele\DataObject\Depense;
-use App\VeryBadSplit\Modele\DataObject\Evenement;
 use App\VeryBadSplit\Modele\DataObject\Utilisateur;
-use App\VeryBadSplit\Modele\Repository\DepenseRepositoryInterface;
-use App\VeryBadSplit\Modele\Repository\EvenementRepositoryInterface;
 use App\VeryBadSplit\Modele\Repository\UtilisateurRepositoryInterface;
 use App\VeryBadSplit\Service\Exception\ServiceException;
 use Symfony\Component\HttpFoundation\Response;
 
 class UtilisateurService implements UtilisateurServiceInterface
 {
-    public function __construct(private readonly DepenseRepositoryInterface     $depenseRepository,
-                                private readonly EvenementRepositoryInterface   $evenementRepository,
-                                private readonly UtilisateurRepositoryInterface $utilisateurRepository) {}
+    public function __construct(private readonly UtilisateurRepositoryInterface $utilisateurRepository) {}
 
     public function recupererUtilisateurParLogin($loginUtilisateur, $autoriserNull = true) : ?Utilisateur {
-        $utilisateur = $this->utilisateurRepository->recuperer($loginUtilisateur);
+        /** @var Utilisateur $utilisateur */
+        $utilisateur = $this->utilisateurRepository->recupererParClePrimaire($loginUtilisateur);
         if(!$autoriserNull && $utilisateur == null) {
             throw new ServiceException("L’utilisateur n’existe pas !", Response::HTTP_NOT_FOUND);
         }
@@ -45,7 +40,7 @@ class UtilisateurService implements UtilisateurServiceInterface
             throw new ServiceException("Email non valide");
         }
 
-        $checkUtilisateur = $this->utilisateurRepository->recuperer($login);
+        $checkUtilisateur = $this->utilisateurRepository->recupererParClePrimaire($login);
 
 
         if($checkUtilisateur) {
@@ -61,32 +56,10 @@ class UtilisateurService implements UtilisateurServiceInterface
             nom: $nom,
             prenom: $prenom,
             email: $email,
-            mdpHache: MotDePasse::hacher($mdp),
-            mdp: $mdp
+            mdpHache: MotDePasse::hacher($mdp)
         );
 
-        $idEvenement = $this->evenementRepository->getNextId();
-
-        $idDepense = $this->depenseRepository->getNextId();
-
-        $object = new Depense(
-            id: $idDepense,
-            titre: "Exemple de dépense",
-            date: new \DateTime(),
-            montant: 50,
-            payeur: $utilisateur,
-            evenement: new Evenement(
-                id: $idEvenement,
-                codeSecret: hash("sha256", $login.$idEvenement),
-                titre: "Evenement d'exemple",
-                date: new \DateTime(),
-                proprietaire: $utilisateur,
-                membres: [$utilisateur]
-            ),
-            participants: [$utilisateur]
-        );
-
-        if (!$this->depenseRepository->ajouter($object)) {
+        if (!$this->utilisateurRepository->ajouter($utilisateur)) {
             throw new ServiceException("Une erreur est survenue lors de la création de l'utilisateur.");
         }
     }
@@ -97,7 +70,8 @@ class UtilisateurService implements UtilisateurServiceInterface
             throw new ServiceException("Login, nom, prenom, email, mot de passe actuel ou nouveaux mots de passes manquants.");
         }
 
-        $utilisateur = $this->utilisateurRepository->recuperer($login);
+        /** @var Utilisateur $utilisateur */
+        $utilisateur = $this->utilisateurRepository->recupererParClePrimaire($login);
 
         if(!$utilisateur) {
             throw new ServiceException("L'utilisateur n'existe pas");
@@ -109,7 +83,7 @@ class UtilisateurService implements UtilisateurServiceInterface
             throw new ServiceException("Mots de passe distincts.");
         }
 
-        if ($this->utilisateurRepository->recupererNbEmail($email)) {
+        if ($utilisateur->getEmail() !== $email && $this->utilisateurRepository->recupererNbEmail($email)) {
             throw new ServiceException("Cet email existe déjà.");
         }
 
@@ -117,42 +91,12 @@ class UtilisateurService implements UtilisateurServiceInterface
         $utilisateur->setPrenom($prenom);
         $utilisateur->setEmail($email);
         $utilisateur->setMdpHache(MotDePasse::hacher($mdp));
-        $utilisateur->setMdp($mdp);
         $this->utilisateurRepository->mettreAJour($utilisateur);
-
-        foreach ($this->evenementRepository->recupererEvenementsUtilisateur($login) as $evenement) {
-            $membres = array_filter($evenement->getMembres(), function ($u) use ($login) {return $u->getLogin() !== $login;});
-            $membres[] = $utilisateur;
-            $evenement->setMembres($membres);
-            $this->evenementRepository->mettreAJour($evenement);
-        }
     }
 
     public function supprimer($login) : void {
         if (!isset($login)) {
             throw new ServiceException("Login manquant");
-        }
-
-        foreach ($this->evenementRepository->recupererEvenementsUtilisateur($login) as $evenement) {
-            $membres = array_filter($evenement->getMembres(), function ($u) use ($login) {return $u->getLogin() !== $login;});
-            $evenement->setMembres($membres);
-            $this->evenementRepository->mettreAJour($evenement);
-        }
-
-        foreach ($this->depenseRepository->recupererDepensesPayeesOuParticipeUtilisateur($login) as $depense) {
-            if ($depense->estPayeur($login)) {
-                $this->depenseRepository->supprimer($depense->getId());
-            }
-            else if ($depense->estParticipant($login)) {
-                $participants = array_filter($depense->getParticipants(), function ($u) use ($login) {return $u->getLogin() !== $login;});
-                if (empty($participants)) {
-                    $this->depenseRepository->supprimer($depense->getId());
-                }
-                else {
-                    $depense->setParticipants($participants);
-                    $this->depenseRepository->mettreAJour($depense);
-                }
-            }
         }
 
         $this->utilisateurRepository->supprimer($login);
@@ -164,7 +108,8 @@ class UtilisateurService implements UtilisateurServiceInterface
             throw new ServiceException("Login ou mot de passe manquant.");
         }
 
-        $utilisateur = $this->utilisateurRepository->recuperer($login);
+        /** @var Utilisateur $utilisateur */
+        $utilisateur = $this->utilisateurRepository->recupererParClePrimaire($login);
 
         if ($utilisateur == null || !MotDePasse::verifier($mdp, $utilisateur->getMdpHache())) {
             throw new ServiceException("Login ou mot de passe incorrect.");
@@ -205,7 +150,8 @@ class UtilisateurService implements UtilisateurServiceInterface
             throw new ServiceException("Le mot de passe doit contenir entre 6 et 50 caractères, avec au moins une minuscule, une majuscule, un chiffre et un caractère spécial.");
         }
 
-        $utilisateur = $this->utilisateurRepository->recuperer($login); // si le login est modif
+        /** @var Utilisateur $utilisateur */
+        $utilisateur = $this->utilisateurRepository->recupererParClePrimaire($login); // si le login est modif
         if (!$utilisateur) {
             throw new ServiceException("Utilisateur introuvable.");
         }

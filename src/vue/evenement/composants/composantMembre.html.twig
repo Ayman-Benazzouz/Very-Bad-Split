@@ -8,7 +8,6 @@
     </div>
     <div class="media-right">
         {% if evenement.estProprietaire(connexionUtilisateur.loginUtilisateurConnecte) and evenement.proprietaire.login != membre.login %}
-            <meta name="csrf-token" content="{{ csrf_token }}">
             <button class="delete membre" data-id-evenement="{{ evenement.id }}" data-id-membre="{{ membre.login |e('html_attr') }}"></button>
         {% endif %}
     </div>

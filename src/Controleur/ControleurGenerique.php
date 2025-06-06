@@ -8,6 +8,7 @@ use Psr\Container\ContainerInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Response;
 use JetBrains\PhpStorm\NoReturn;
+use Symfony\Component\Routing\Attribute\Route;
 use Twig\Environment;
 
 abstract class ControleurGenerique {
@@ -53,5 +54,10 @@ abstract class ControleurGenerique {
 
         $reponse->setStatusCode($statusCode);
         return $reponse;
+    }
+
+    #[Route(path: '/', name:'accueil', methods:["GET"])]
+    public function accueil() : Response {
+        return $this->afficherTwig('base/accueil.html.twig');
     }
 }

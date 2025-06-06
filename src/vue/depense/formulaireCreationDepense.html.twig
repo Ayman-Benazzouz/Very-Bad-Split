@@ -43,7 +43,7 @@
                             <label class="label is-size-4" for="payeur">Payé par</label>
                             <div class="select is-size-4 is-fullwidth">
                                 <select required id="payeur" name="payeur">
-                                    {% for membre in evenement.membres %}
+                                    {% for membre in membres[evenement.id] %}
                                         <option value="{{ membre.login|e }}">{{ membre.prenom|e }} {{ membre.nom|e }} ({{ membre.login|e }})</option>
                                     {% endfor %}
                                 </select>
@@ -52,8 +52,8 @@
                         <div class="field">
                             <label class="label is-size-4" for="participants">Participants</label>
                             <div class="select is-multiple is-size-4 is-fullwidth">
-                                <select required id="participants" name="participants[]" multiple size="{{ evenement.membres|length > 4 ? 4 : evenement.membres|length }}">
-                                    {% for membre in evenement.membres %}
+                                <select required id="participants" name="participants[]" multiple size="{{ membres|length > 4 ? 4 : membres|length }}">
+                                    {% for membre in membres[evenement.id] %}
                                         <option value="{{ membre.login|e }}">{{ membre.prenom|e }} {{ membre.nom|e }} ({{ membre.login|e }})</option>
                                     {% endfor %}
                                 </select>

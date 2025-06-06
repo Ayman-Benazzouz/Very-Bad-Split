@@ -5,7 +5,7 @@ namespace App\VeryBadSplit\Modele\DataObject;
 use DateTime;
 use JsonSerializable;
 
-class Evenement implements JsonSerializable
+class Evenement extends AbstractDataObject implements JsonSerializable
 {
     public function __construct(
         private int $id,
@@ -13,8 +13,6 @@ class Evenement implements JsonSerializable
         private ?string $titre = null,
         private ?DateTime $date = null,
         private ?Utilisateur $proprietaire = null,
-        private ?array $membres = [],
-        private ?array $depenses = [],
     ){}
 
     public function getId(): int
@@ -62,46 +60,10 @@ class Evenement implements JsonSerializable
         $this->proprietaire = $proprietaire;
     }
 
-    /**
-     * @return Utilisateur[]|null
-     */
-    public function getMembres(): ?array
-    {
-        return $this->membres;
-    }
-
-    /**
-     * @param Utilisateur[]|null $membres
-     */
-    public function setMembres(?array $membres): void
-    {
-        $this->membres = $membres;
-    }
-
-    /**
-     * @return Depense[]|null
-     */
-    public function getDepenses(): ?array
-    {
-        return $this->depenses;
-    }
-
     public function estProprietaire($login): bool {
         return $this->proprietaire->getLogin() === $login;
     }
 
-    public function estMembre($login): bool {
-        foreach ($this->membres as $membre) {
-            if ($membre->getLogin() === $login) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    public function getNombreDeMembres() {
-        return count($this->membres);
-    }
 
     public function jsonSerialize(): mixed
     {

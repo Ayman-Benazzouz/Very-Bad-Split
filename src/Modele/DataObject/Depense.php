@@ -3,20 +3,21 @@
 namespace App\VeryBadSplit\Modele\DataObject;
 
 use DateTime;
+use JsonSerializable;
 
-class Depense
+class Depense extends AbstractDataObject implements JsonSerializable
 {
     public function __construct(
         private int          $id,
+        private ?Evenement   $evenement = null,
         private ?string      $titre = null,
         private ?DateTime    $date = null,
-        private ?float      $montant = null,
+        private ?float       $montant = null,
         private ?Utilisateur $payeur = null,
-        private ?Evenement   $evenement = null,
-        private ?array       $participants = [],
+        private ?string      $devise = null,
+        private ?int         $montantDevise = null,
     )
-    {
-    }
+    {}
 
     public function getId(): int
     {
@@ -73,33 +74,47 @@ class Depense
         $this->evenement = $evenement;
     }
 
-    /**
-     * @return Utilisateur[]|null
-     */
-    public function getParticipants(): ?array
-    {
-        return $this->participants;
-    }
 
-    /**
-     * @param Utilisateur[]|null $participants
-     */
-    public function setParticipants(?array $participants): void
-    {
-        $this->participants = $participants;
-    }
 
     public function estPayeur($login): bool
     {
         return $this->payeur->getLogin() === $login;
     }
 
-    public function estParticipant($login): bool {
-        foreach ($this->participants as $participant) {
-            if ($participant->getLogin() === $login) {
-                return true;
-            }
-        }
-        return false;
+
+    public function getDevise(): string
+    {
+        return $this->devise;
     }
+
+    public function getMontantDevise(): int
+    {
+        return $this->montantDevise;
+    }
+
+    public function setDevise(string $devise): void
+    {
+        $this->devise = $devise;
+    }
+
+    public function setMontantDevise(int $montantDevise): void
+    {
+        $this->montantDevise = $montantDevise;
+    }
+
+    public function jsonSerialize(): mixed
+    {
+        return [
+            "id" => $this->getId(),
+            "titre" => $this->getTitre(),
+            "date" => $this->getDate(),
+            "montant" => $this->getMontant(),
+            "payeur" => $this->getPayeur(),
+            "evenement" => $this->getEvenement(),
+            "devise" => $this->getDevise(),
+            "montantDevise" => $this->getMontantDevise()
+        ];
+    }
+
+
 }

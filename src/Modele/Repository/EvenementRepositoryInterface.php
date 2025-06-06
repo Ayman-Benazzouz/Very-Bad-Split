@@ -4,20 +4,14 @@ namespace App\VeryBadSplit\Modele\Repository;
 
 use App\VeryBadSplit\Modele\DataObject\Evenement;
 
-interface EvenementRepositoryInterface
+interface EvenementRepositoryInterface extends AbstractRepositoryInterface
 {
-    public function recuperer($id): ?Evenement;
-
     public function recupererParCodeSecret($code): ?Evenement;
 
     /**
      * @return Evenement[]
      */
-    public function recupererEvenementsUtilisateur($login): array;
-
-    public function mettreAJour(Evenement $evenement): void;
-
-    public function supprimer(int $id): bool;
+    public function recupererEvenementsParLogin($login): array;
 
     public function getNextId(): int;
 

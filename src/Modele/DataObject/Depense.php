@@ -14,8 +14,8 @@ class Depense extends AbstractDataObject implements JsonSerializable
         private ?DateTime    $date = null,
         private ?float       $montant = null,
         private ?Utilisateur $payeur = null,
-        private string       $devise,
-        private int          $montantDevise,
+        private ?string      $devise = null,
+        private ?int         $montantDevise = null,
     )
     {}
 

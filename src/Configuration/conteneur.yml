@@ -23,24 +23,32 @@ services:
 
   App\VeryBadSplit\Modele\Repository\EvenementRepository:
     class: App\VeryBadSplit\Modele\Repository\EvenementRepository
-    arguments: [ '@App\VeryBadSplit\Modele\Repository\ConnexionBaseDeDonnees' ]
+    arguments: [ '@App\VeryBadSplit\Modele\Repository\ConnexionBaseDeDonnees', '@App\VeryBadSplit\Modele\Repository\UtilisateurRepository' ]
 
   App\VeryBadSplit\Modele\Repository\DepenseRepository:
     class: App\VeryBadSplit\Modele\Repository\DepenseRepository
-    arguments: [ '@App\VeryBadSplit\Modele\Repository\ConnexionBaseDeDonnees' ]
+    arguments: [ '@App\VeryBadSplit\Modele\Repository\ConnexionBaseDeDonnees', '@App\VeryBadSplit\Modele\Repository\EvenementRepository', '@App\VeryBadSplit\Modele\Repository\UtilisateurRepository' ]
+
+  App\VeryBadSplit\Modele\Repository\MembreEvenementRepository:
+    class: App\VeryBadSplit\Modele\Repository\MembreEvenementRepository
+    arguments: [ '@App\VeryBadSplit\Modele\Repository\ConnexionBaseDeDonnees', '@App\VeryBadSplit\Modele\Repository\UtilisateurRepository', '@App\VeryBadSplit\Modele\Repository\EvenementRepository' ]
+
+  App\VeryBadSplit\Modele\Repository\ParticipantDepenseRepository:
+    class: App\VeryBadSplit\Modele\Repository\ParticipantDepenseRepository
+    arguments: [ '@App\VeryBadSplit\Modele\Repository\ConnexionBaseDeDonnees', '@App\VeryBadSplit\Modele\Repository\DepenseRepository', '@App\VeryBadSplit\Modele\Repository\UtilisateurRepository' ]
 
   #Services
   App\VeryBadSplit\Service\UtilisateurService:
     class: App\VeryBadSplit\Service\UtilisateurService
-    arguments: ['@App\VeryBadSplit\Modele\Repository\DepenseRepository', '@App\VeryBadSplit\Modele\Repository\EvenementRepository', '@App\VeryBadSplit\Modele\Repository\UtilisateurRepository']
+    arguments: ['@App\VeryBadSplit\Modele\Repository\UtilisateurRepository']
 
   App\VeryBadSplit\Service\EvenementService:
     class: App\VeryBadSplit\Service\EvenementService
-    arguments: [ '@App\VeryBadSplit\Modele\Repository\DepenseRepository', '@App\VeryBadSplit\Modele\Repository\EvenementRepository', '@App\VeryBadSplit\Modele\Repository\UtilisateurRepository']
+    arguments: ['@App\VeryBadSplit\Modele\Repository\EvenementRepository', '@App\VeryBadSplit\Modele\Repository\UtilisateurRepository', '@App\VeryBadSplit\Modele\Repository\MembreEvenementRepository']
 
   App\VeryBadSplit\Service\DepenseService:
     class: App\VeryBadSplit\Service\DepenseService
-    arguments: [ '@App\VeryBadSplit\Modele\Repository\DepenseRepository', '@App\VeryBadSplit\Modele\Repository\EvenementRepository', '@App\VeryBadSplit\Modele\Repository\UtilisateurRepository']
+    arguments: [ '@App\VeryBadSplit\Modele\Repository\DepenseRepository', '@App\VeryBadSplit\Modele\Repository\EvenementRepository', '@App\VeryBadSplit\Modele\Repository\UtilisateurRepository', '@App\VeryBadSplit\Modele\Repository\ParticipantDepenseRepository', '@App\VeryBadSplit\Modele\Repository\MembreEvenementRepository']
 
   App\VeryBadSplit\Service\PhpMailerService:
     class: App\VeryBadSplit\Service\PhpMailerService
@@ -62,7 +70,7 @@ services:
 
   App\VeryBadSplit\Controleur\ControleurEvenement:
     class: App\VeryBadSplit\Controleur\ControleurEvenement
-    arguments: ['@service_container', '@App\VeryBadSplit\Lib\ConnexionUtilisateurSession', '@App\VeryBadSplit\Service\EvenementService']
+    arguments: ['@service_container', '@App\VeryBadSplit\Lib\ConnexionUtilisateurSession', '@App\VeryBadSplit\Service\EvenementService', '@App\VeryBadSplit\Service\DepenseService']
 
   App\VeryBadSplit\Controleur\ControleurEvenementAPI:
     class: App\VeryBadSplit\Controleur\ControleurEvenementAPI

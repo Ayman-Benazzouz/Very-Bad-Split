@@ -8,7 +8,11 @@ interface DepenseServiceInterface
 {
     public function recupererDepenseParId($idDepense, $autoriserNull = true): ?Depense;
 
-    public function creerDepense($idEvenement, $loginCreateurDepense, $titre, $montant, $payeur, $participants): Depense;
+    public function recupererDepenseParEvenement($idEvenement): array;
+
+    public function recupererParticipantParDepenses($depenses): array;
+
+    public function creerDepense($idEvenement, $loginCreateurDepense, $titre, $montant, $payeur, $devise, $montantDevise, $participants): Depense;
 
     public function mettreAJourDepense($idDepense, $loginModifieurDepense, $titre, $montant, $payeur, $participants): Depense;
 

@@ -6,12 +6,14 @@ use App\VeryBadSplit\Lib\ConnexionUtilisateurSession;
 use App\VeryBadSplit\Modele\DataObject\AbstractDataObject;
 use App\VeryBadSplit\Modele\DataObject\Evenement;
 use App\VeryBadSplit\Modele\DataObject\Utilisateur;
+use Cassandra\Date;
 use DateTime;
 use PDO;
 
 class EvenementRepository extends AbstractRepository implements EvenementRepositoryInterface
 {
-    public function __construct(ConnexionBaseDeDonneesInterface $connexionBaseDeDonnees) {
+    public function __construct(ConnexionBaseDeDonneesInterface $connexionBaseDeDonnees,
+                                private readonly UtilisateurRepositoryInterface $utilisateurRepository) {
         parent::__construct($connexionBaseDeDonnees);
     }
 
@@ -33,10 +35,10 @@ class EvenementRepository extends AbstractRepository implements EvenementReposit
     protected function construireDepuisTableauSQL(array $objetTableau): AbstractDataObject
     {
         return new Evenement($objetTableau['idEvenement'],
-            $objetTableau['loginProprietaire'],
             $objetTableau['codeSecretEvenement'],
             $objetTableau['titreEvenement'],
-            $objetTableau['dateEvenement']
+            new DateTime($objetTableau['dateEvenement']),
+            $this->utilisateurRepository->recupererParClePrimaire($objetTableau['loginProprietaire'])
         );
     }
 
@@ -44,11 +46,11 @@ class EvenementRepository extends AbstractRepository implements EvenementReposit
     {
         /** @var Evenement $objet */
         return array(
-            'idEvenement' => $objet->getId(),
-            'loginProprietaire' => $objet->getProprietaire()->getLogin(),
-            'codeSecretEvenement' => $objet->getCodeSecret(),
-            'titreEvenement' => $objet->getTitre(),
-            'dateEvenement' => $objet->getDate()->format('d-m-Y')
+            'idEvenementTag' => $objet->getId(),
+            'loginProprietaireTag' => $objet->getProprietaire()->getLogin(),
+            'codeSecretEvenementTag' => $objet->getCodeSecret(),
+            'titreEvenementTag' => $objet->getTitre(),
+            'dateEvenementTag' => $objet->getDate()->format('Y-m-d H:i:s')
         );
     }
 
@@ -70,13 +72,7 @@ class EvenementRepository extends AbstractRepository implements EvenementReposit
             codeSecret: $premiereLigne['codeSecretEvenement'],
             titre: $premiereLigne['titreEvenement'],
             date: new DateTime($premiereLigne['dateEvenement']),
-            proprietaire: new Utilisateur(
-                login: $premiereLigne['loginProprietaire'],
-                nom: $premiereLigne['nomProprietaire'],
-                prenom: $premiereLigne['prenomProprietaire'],
-                email: $premiereLigne['emailProprietaire'],
-                mdpHache: $premiereLigne['mdpHacheProprietaire'],
-            ),
+            proprietaire: $this->utilisateurRepository->recupererParClePrimaire($premiereLigne['loginProprietaire'])
         );
     }
 
@@ -86,7 +82,7 @@ class EvenementRepository extends AbstractRepository implements EvenementReposit
     public function recupererEvenementsParLogin($login) : array
     {
         $pdoStatement = $this->connexionBaseDeDonnees->getPdo()->prepare(
-            "SELECT DISTINCT Evenement.idEvenement, loginProprietaire, codeSecretEvenement, titreEvenement, dateEvenement,
+            "SELECT DISTINCT Evenement.idEvenement, loginProprietaire, codeSecretEvenement, titreEvenement, dateEvenement
                         FROM Evenement
                         JOIN MembreEvenement ON Evenement.idEvenement = MembreEvenement.idEvenement
                         WHERE MembreEvenement.loginMembre = :login OR 

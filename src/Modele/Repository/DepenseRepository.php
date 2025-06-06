@@ -49,14 +49,14 @@ class DepenseRepository extends AbstractRepository implements DepenseRepositoryI
     {
         /** @var Depense $objet */
         return array(
-            'idDepense' => $objet->getId(),
-            'idEvenement' => $objet->getEvenement()->getId(),
-            'titreDepense' => $objet->getTitre(),
-            'dateDepense' => $objet->getDate()->format('d-m-Y'),
-            'montantDepense' => $objet->getMontant(),
-            'loginPayeur' => $objet->getPayeur()->getLogin(),
-            'devise' => $objet->getDevise(),
-            'montantDevise' => $objet->getMontantDevise()
+            'idDepenseTag' => $objet->getId(),
+            'idEvenementTag' => $objet->getEvenement()->getId(),
+            'titreDepenseTag' => $objet->getTitre(),
+            'dateDepenseTag' => $objet->getDate()->format('Y-m-d H:i:s'),
+            'montantDepenseTag' => $objet->getMontant(),
+            'loginPayeurTag' => $objet->getPayeur()->getLogin(),
+            'deviseTag' => $objet->getDevise(),
+            'montantDeviseTag' => $objet->getMontantDevise()
         );
     }
 

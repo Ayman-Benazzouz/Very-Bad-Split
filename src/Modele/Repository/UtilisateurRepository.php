@@ -41,11 +41,11 @@ class UtilisateurRepository extends AbstractRepository implements UtilisateurRep
     {
         /** @var Utilisateur $objet */
         return array(
-            'loginUtilisateur' => $objet->getLogin(),
-            'nomUtilisateur' => $objet->getNom(),
-            'prenomUtilisateur' => $objet->getPrenom(),
-            'emailUtilisateur' => $objet->getEmail(),
-            'mdpHacheUtilisateur' => $objet->getMdpHache()
+            'loginUtilisateurTag' => $objet->getLogin(),
+            'nomUtilisateurTag' => $objet->getNom(),
+            'prenomUtilisateurTag' => $objet->getPrenom(),
+            'emailUtilisateurTag' => $objet->getEmail(),
+            'mdpHacheUtilisateurTag' => $objet->getMdpHache()
         );
     }
 

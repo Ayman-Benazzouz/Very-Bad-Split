@@ -213,9 +213,6 @@ class EvenementService implements EvenementServiceInterface
         if (!$evenement->estProprietaire($login)) {
             throw new ServiceException("Vous n'êtes pas propriétaire de cet événement", Response::HTTP_FORBIDDEN);
         }
-        if ($this->evenementRepository->compterNombreEvenementProprietaire($login) == 1) {
-            throw new ServiceException("Vous ne pouvez pas supprimer cet événement car cela entrainera la supression du compte", Response::HTTP_CONFLICT);
-        }
         $this->evenementRepository->supprimer($idEvenement);
     }
 

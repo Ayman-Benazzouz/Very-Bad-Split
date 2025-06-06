@@ -60,6 +60,30 @@ class DepenseRepository extends AbstractRepository implements DepenseRepositoryI
         );
     }
 
+    public function recupererDepensesParEvenement(int $idEvenement): array
+    {
+        $sql = "SELECT 
+                idDepense, idEvenement, titreDepense, dateDepense, montantDepense, loginPayeur, devise, montantDevise
+            FROM Depense
+            WHERE idEvenement = :idEvenement
+            ORDER BY dateDepense DESC";
+
+        $pdoStatement = $this->connexionBaseDeDonnees->getPdo()->prepare($sql);
+        $pdoStatement->execute(['idEvenement' => $idEvenement]);
+        $data = $pdoStatement->fetchAll(PDO::FETCH_ASSOC);
+
+        if (!$data) {
+            return [];
+        }
+
+        $depenses = [];
+        foreach ($data as $depenseData) {
+            $depenses[] = $this->construireDepuisTableauSQL($depenseData);
+        }
+
+        return $depenses;
+    }
+
     /**
      * @return Depense[]
      */

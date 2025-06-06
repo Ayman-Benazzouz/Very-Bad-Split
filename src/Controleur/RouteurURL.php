@@ -68,11 +68,11 @@ class RouteurURL
 
             $reponse = call_user_func_array($controleur, $arguments);
         } catch (ResourceNotFoundException $exception) {
-            $reponse = $conteneur->get('App\VeryBadSplit\Controleur\ControleurBase')->afficherErreur($exception->getMessage(), 404);
+            $reponse = $conteneur->get('App\VeryBadSplit\Controleur\ControleurGenerique')->afficherErreur($exception->getMessage(), 404);
         } catch (MethodNotAllowedException $exception) {
-            $reponse = $conteneur->get('App\VeryBadSplit\Controleur\ControleurBase')->afficherErreur($exception->getMessage(), 405);
+            $reponse = $conteneur->get('App\VeryBadSplit\Controleur\ControleurGenerique')->afficherErreur($exception->getMessage(), 405);
         } catch (\Exception $exception) {
-            $reponse = $conteneur->get('App\VeryBadSplit\Controleur\ControleurBase')->afficherErreur($exception->getMessage()) ;
+            $reponse = $conteneur->get('App\VeryBadSplit\Controleur\ControleurGenerique')->afficherErreur($exception->getMessage()) ;
         }
         return $reponse;
     }

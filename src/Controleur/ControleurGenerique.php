@@ -11,7 +11,7 @@ use JetBrains\PhpStorm\NoReturn;
 use Symfony\Component\Routing\Attribute\Route;
 use Twig\Environment;
 
-abstract class ControleurGenerique {
+class ControleurGenerique {
 
     public function __construct(private ContainerInterface $container) {}
 

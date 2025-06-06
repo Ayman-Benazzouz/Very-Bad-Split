@@ -44,7 +44,6 @@
                                                 <span class="icon is-left"><ion-icon name="person-remove"></ion-icon></span>
                                                 <span>Quitter</span>
                                             </button>
-                                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                                         </form>
                                     {% endif %}
                                 {% endif %}
@@ -55,10 +54,10 @@
                                 <div class="has-text-centered">
                                     <p class="is-size-4"><strong>Dépenses</strong></p>
                                     {% if estMembre %}
-                                        <a class="button has-background-black has-text-white-ter is-size-4" href="{{ route('afficherFormulaireCreationDepense', {'idEvenement': evenement.id}) }}">
+                                        <button class="button has-background-black has-text-white-ter is-size-4" onclick="openModal('modal-depense')">
                                             <span class="icon is-left"><ion-icon name="add-circle"></ion-icon></span>
                                             <span>Ajouter une dépense</span>
-                                        </a>
+                                        </button>
                                     {% endif %}
                                 </div>
                                 <div class="mt-5 is-overflow-y-auto scrollable-list pr-3">
@@ -72,10 +71,10 @@
                                     <div class="has-text-centered">
                                         <p class="is-size-4"><strong>Membres</strong></p>
                                         {% if evenement.estProprietaire(connexionUtilisateur.loginUtilisateurConnecte) %}
-                                            <a class="button hasinclude-background-black has-text-white-ter is-size-4" href="{{ route('afficherFormulaireAjoutMembre', {'idEvenement': evenement.id}) }}">
+                                            <button class="button has-background-black has-text-white-ter is-size-4" onclick="openModal('modal-membre')">
                                                 <span class="icon is-left"><ion-icon name="person-add"></ion-icon></span>
                                                 <span>Ajouter un membre</span>
-                                            </a>
+                                            </button>
                                         {% endif %}
                                     </div>
                                     <div class="mt-5 has-background-black-ter is-overflow-y-auto scrollable-list pr-3">
@@ -91,5 +90,115 @@
             </div>
         </div>
     </div>
+
+    <!-- Modale pour l'ajout de dépense -->
+    <div id="modal-depense" class="modal">
+        <div class="modal-background" onclick="closeModal('modal-depense')"></div>
+        <div class="modal-content">
+            <div class="box has-background-black-ter">
+                <p class="is-size-2 has-text-centered has-text-white">Ajout d'une dépense</p>
+                <form id="form-depense" action="{{ route('creerDepense') }}" method="post">
+                    <div class="field">
+                        <label class="label is-size-4 has-text-white" for="titre">Titre de la dépense</label>
+                        <div class="control has-icons-left">
+                            <input id="titre" name="titre" class="input is-large" type="text"
+                                   placeholder="Ma super dépense" minlength="1" maxlength="50" required>
+                            <span class="icon is-left"><ion-icon name="newspaper"></ion-icon></span>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label class="label is-size-4 has-text-white" for="montant">Montant (minimum 0.01€/$/MAD/£/¥/PLN)</label>
+                        <div class="control has-icons-left">
+                            <input id="montant" name="montant" class="input is-large" type="number" step="0.01" min="0.01" max="10000" value="1.0" required>
+                            <span class="icon is-left"><ion-icon name="card"></ion-icon></span>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label class="label is-size-4 has-text-white" for="devise">Devise</label>
+                        <div class="select is-fullwidth is-size-4">
+                            <select id="devise" name="devise" required>
+                                <option value="EUR">Euro (€)</option>
+                                <option value="USD">Dollar ($)</option>
+                                <option value="MAD">Dirham marocain (MAD)</option>
+                                <option value="GBP">Livre sterling (£)</option>
+                                <option value="JPY">Yen japonais (¥)</option>
+                                <option value="PLN"> Złoty (PLN)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label class="label is-size-4 has-text-white" for="payeur">Payé par</label>
+                        <div class="select is-size-4 is-fullwidth">
+                            <select required id="payeur" name="payeur">
+                                {% for membre in membres[evenement.id] %}
+                                    <option value="{{ membre.login|e }}">{{ membre.prenom|e }} {{ membre.nom|e }} ({{ membre.login|e }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label class="label is-size-4 has-text-white" for="participants">Participants</label>
+                        <div class="select is-multiple is-size-4 is-fullwidth">
+                            <select required id="participants" name="participants[]" multiple size="{{ membres[evenement.id]|length > 4 ? 4 : membres[evenement.id]|length }}">
+                                {% for membre in membres[evenement.id] %}
+                                    <option value="{{ membre.login|e }}">{{ membre.prenom|e }} {{ membre.nom|e }} ({{ membre.login|e }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <input type="hidden" id="montant_eur" name="montant_eur">
+                    <input type="hidden" name="idEvenement" value="{{ evenement.id|e }}">
+                    <div class="buttons is-centered mt-6">
+                        <button class="button has-background-black has-text-white is-size-4" type="button" onclick="closeModal('modal-depense')">
+                            <span class="icon is-left"><ion-icon name="close"></ion-icon></span>
+                            <span>Annuler</span>
+                        </button>
+                        <button class="button is-primary is-size-4" type="submit">
+                            <span class="icon is-left"><ion-icon name="add-circle"></ion-icon></span>
+                            <span>Enregistrer la dépense</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <button class="modal-close is-large" aria-label="close" onclick="closeModal('modal-depense')"></button>
+    </div>
+
+    <!-- Modale pour l'ajout de membre -->
+    <div id="modal-membre" class="modal">
+        <div class="modal-background" onclick="closeModal('modal-membre')"></div>
+        <div class="modal-content">
+            <div class="box has-background-black-ter">
+                <p class="is-size-2 has-text-centered has-text-white">Ajout d'un membre à l'événement</p>
+                <form action="{{ route('ajouterMembre', {'idEvenement': evenement.id, 'login': ''}) }}" method="post">
+                    <div class="field">
+                        <label class="label is-size-4 has-text-white" for="login">Utilisateur à ajouter</label>
+                        <div class="select is-size-4 is-fullwidth">
+                            <select required id="login" name="login">
+                                {% for utilisateur in utilisateurs %}
+                                    <option value="{{ utilisateur.login|e }}">
+                                        {{ utilisateur.prenom|e }} {{ utilisateur.nom|e }} ({{ utilisateur.login|e }})
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="buttons is-centered mt-4">
+                        <button class="button has-background-black has-text-white is-size-4" type="button" onclick="closeModal('modal-membre')">
+                            <span class="icon is-left"><ion-icon name="close"></ion-icon></span>
+                            <span>Annuler</span>
+                        </button>
+                        <button class="button is-primary is-size-4" type="submit">
+                            <span class="icon is-left"><ion-icon name="person-add"></ion-icon></span>
+                            <span>Ajouter à l'événement</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <button class="modal-close is-large" aria-label="close" onclick="closeModal('modal-membre')"></button>
+    </div>
+
     <div id="soldes-data" data-json="{{ soldes|json_encode()|e('html_attr') }}"></div>
 {% endblock %}

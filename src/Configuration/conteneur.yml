@@ -56,6 +56,10 @@ services:
 
 
   #Controleurs
+  App\VeryBadSplit\Controleur\ControleurGenerique:
+    class: App\VeryBadSplit\Controleur\ControleurGenerique
+    arguments: ['@service_container']
+
   App\VeryBadSplit\Controleur\ControleurUtilisateur:
     class: App\VeryBadSplit\Controleur\ControleurUtilisateur
     arguments: ['@service_container', '@App\VeryBadSplit\Lib\ConnexionUtilisateurSession', '@App\VeryBadSplit\Lib\ConnexionUtilisateurJWT', '@App\VeryBadSplit\Service\UtilisateurService', '@App\VeryBadSplit\Service\PhpMailerService']
@@ -66,7 +70,7 @@ services:
 
   App\VeryBadSplit\Controleur\ControleurEvenement:
     class: App\VeryBadSplit\Controleur\ControleurEvenement
-    arguments: ['@service_container', '@App\VeryBadSplit\Lib\ConnexionUtilisateurSession', '@App\VeryBadSplit\Service\EvenementService', '@App\VeryBadSplit\Service\DepenseService']
+    arguments: ['@service_container', '@App\VeryBadSplit\Lib\ConnexionUtilisateurSession', '@App\VeryBadSplit\Service\EvenementService', '@App\VeryBadSplit\Service\DepenseService', '@App\VeryBadSplit\Service\UtilisateurService']
 
   App\VeryBadSplit\Controleur\ControleurEvenementAPI:
     class: App\VeryBadSplit\Controleur\ControleurEvenementAPI

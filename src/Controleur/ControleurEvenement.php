@@ -10,6 +10,7 @@ use App\VeryBadSplit\Modele\DataObject\Evenement;
 use App\VeryBadSplit\Service\DepenseServiceInterface;
 use App\VeryBadSplit\Service\EvenementServiceInterface;
 use App\VeryBadSplit\Service\Exception\ServiceException;
+use App\VeryBadSplit\Service\UtilisateurServiceInterface;
 use Psr\Container\ContainerInterface;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -19,7 +20,8 @@ class ControleurEvenement extends ControleurGenerique
     public function __construct(ContainerInterface                              $container,
                                 private readonly ConnexionUtilisateurInterface  $connexionUtilisateur,
                                 private readonly EvenementServiceInterface      $evenementService,
-                                private readonly DepenseServiceInterface        $depenseService)
+                                private readonly DepenseServiceInterface        $depenseService,
+                                private readonly UtilisateurServiceInterface    $utilisateurService)
     {
         parent::__construct($container);
     }
@@ -43,6 +45,7 @@ class ControleurEvenement extends ControleurGenerique
             "membres" => $this->evenementService->recupererMembreParEvenements(array($evenement)),
             "depenses" => $depenses,
             "participants" => $this->depenseService->recupererParticipantParDepenses($depenses),
+            "utilisateurs" => $this->utilisateurService->recupererUtilisateurs(),
             "coutTotal" => $donnees["coutTotal"],
             "dettes" => $donnees["dettes"],
             'soldes' => $donnees['soldes'],

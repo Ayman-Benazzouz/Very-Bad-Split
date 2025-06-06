@@ -58,3 +58,85 @@ html {
 .icon-container {
     color: inherit;
 }
+
+/* Overlay de la modale */
+.modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.8);
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    box-sizing: border-box;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.modal-overlay.is-active {
+    display: flex;
+    opacity: 1;
+}
+
+/* Contenu de la modale */
+.modal-content {
+    background: hsl(0, 0%, 14%);
+    border-radius: 6px;
+    padding: 2rem;
+    max-width: 90vw;
+    max-height: 90vh;
+    overflow-y: auto;
+    position: relative;
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+    transform: scale(0.9);
+    transition: transform 0.3s ease;
+}
+
+.modal-overlay.is-active .modal-content {
+    transform: scale(1);
+}
+
+/* Bouton de fermeture */
+.modal-close {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    color: #fff;
+    cursor: pointer;
+    z-index: 1001;
+    transition: color 0.2s ease;
+}
+
+.modal-close:hover {
+    color: #ff3860;
+}
+
+/* Responsivité pour les modales */
+@media screen and (max-width: 768px) {
+    .modal-content {
+        padding: 1rem;
+        margin: 10px;
+        max-width: calc(100vw - 20px);
+    }
+
+    .modal-close {
+        top: 0.5rem;
+        right: 0.5rem;
+    }
+}
+
+/* Amélioration pour les formulaires dans les modales */
+.modal-content .label {
+    color: #fff !important;
+}
+
+.modal-content .field:not(:last-child) {
+    margin-bottom: 1.5rem;
+}

@@ -12,6 +12,10 @@ class UtilisateurService implements UtilisateurServiceInterface
 {
     public function __construct(private readonly UtilisateurRepositoryInterface $utilisateurRepository) {}
 
+    public function recupererUtilisateurs(): array {
+        return $this->utilisateurRepository->recuperer();
+    }
+
     public function recupererUtilisateurParLogin($loginUtilisateur, $autoriserNull = true) : ?Utilisateur {
         /** @var Utilisateur $utilisateur */
         $utilisateur = $this->utilisateurRepository->recupererParClePrimaire($loginUtilisateur);

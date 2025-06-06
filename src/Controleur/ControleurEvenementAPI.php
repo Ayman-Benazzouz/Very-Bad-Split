@@ -55,7 +55,7 @@ class ControleurEvenementAPI extends ControleurGenerique
         try {
             $csrf = $request->headers->get('CSRF-Token'); // Pas utilisé pour le moment
             $loginProprietaire = $this->connexionUtilisateur->getLoginUtilisateurConnecte();
-            $membreEvenement = $this->evenementService->ajouterMembreAPI($idEvenement, $loginProprietaire, $login);
+            $membreEvenement = $this->evenementService->ajouterMembre($idEvenement, $loginProprietaire, $login);
             $response = [
                 'membreEvenement' => $membreEvenement,
                 'loginProprietaire' => $loginProprietaire,

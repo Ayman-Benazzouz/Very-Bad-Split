@@ -184,7 +184,7 @@
         <div class="modal-content">
             <div class="box has-background-black-ter">
                 <p class="is-size-2 has-text-centered has-text-white">Ajout d'un membre à l'événement</p>
-                <form action="{{ route('ajouterMembre', {'idEvenement': evenement.id, 'login': ''}) }}" method="post">
+                <form id="form-ajout-membre">
                     <div class="field">
                         <label class="label is-size-4 has-text-white" for="login">Utilisateur à ajouter</label>
                         <div class="select is-size-4 is-fullwidth">
@@ -202,7 +202,7 @@
                             <span class="icon is-left"><ion-icon name="close"></ion-icon></span>
                             <span>Annuler</span>
                         </button>
-                        <button id="ajout-membre" class="button is-primary is-size-4">
+                        <button id="ajout-membre" class="button is-primary is-size-4" type="submit">
                             <span class="icon is-left"><ion-icon name="person-add"></ion-icon></span>
                             <span>Ajouter à l'événement</span>
                         </button>

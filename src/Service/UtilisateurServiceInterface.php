@@ -17,4 +17,8 @@ interface UtilisateurServiceInterface
     public function supprimer($login): void;
 
     public function verifierConnexionUtilisateur($login, $mdp): string;
+
+    public function genererEtEnregistrerTokenReinitialisation(string $email): string;
+
+    public function reinitialiserMotDePasse(string $login, string $mdp, string $mdp2): void;
 }

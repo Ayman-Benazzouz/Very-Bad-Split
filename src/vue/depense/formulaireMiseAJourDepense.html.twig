@@ -50,7 +50,7 @@
                                     <label class="label is-size-4" for="payeur">Payé par</label>
                                     <div class="select is-size-4 is-fullwidth">
                                         <select required id="payeur" name="payeur">
-                                            {% for membre in depense.evenement.membres %}
+                                            {% for membre in membres[depense.evenement.id] %}
                                                 <option value="{{ membre.login|e }}" {{ depense.estPayeur(membre.login) ? 'selected' : '' }}>
                                                     {{ membre.prenom }} {{ membre.nom }} ({{ membre.login }})
                                                 </option>
@@ -62,9 +62,9 @@
                                     <label class="label is-size-4" for="participants">Participants</label>
                                     <div class="select is-multiple is-size-4 is-fullwidth">
                                         <select required id="participants" name="participants[]" multiple
-                                                size="{{ depense.evenement.membres|length > 4 ? 4 : depense.evenement.membres|length }}">
-                                            {% for membre in depense.evenement.membres %}
-                                                <option value="{{ membre.login|e }}" {{ depense.estParticipant(membre.login) ? 'selected' : '' }}>
+                                                size="{{ membres[depense.evenement.id]|length > 4 ? 4 : membres[depense.evenement.id]|length }}">
+                                            {% for membre in membres[depense.evenement.id] %}
+                                                <option value="{{ membre.login|e }}" {{ membre in participants[depense.id] ? 'selected' : '' }}>
                                                     {{ membre.prenom }} {{ membre.nom }} ({{ membre.login }})
                                                 </option>
                                             {% endfor %}

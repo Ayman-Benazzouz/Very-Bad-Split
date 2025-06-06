@@ -61,32 +61,6 @@ class Utilisateur extends AbstractDataObject implements JsonSerializable
         $this->mdpHache = $mdpHache;
     }
 
-    public static function construireUtilisateursDepuisListe(?array $liste): array
-    {
-        $users = [];
-        foreach ($liste as $utilisateur) {
-            $users[] = new Utilisateur(
-                login: $utilisateur["login"],
-                nom: $utilisateur["nom"],
-                prenom: $utilisateur["prenom"],
-            );
-        }
-        return $users;
-    }
-
-    public static function formatJsonListeUtilisateurs($utilisateurs): string
-    {
-        $utilisateursToJson = [];
-        foreach ($utilisateurs as $utilisateur) {
-            $utilisateursToJson[] = [
-                "login" => $utilisateur->getLogin(),
-                "nom" => $utilisateur->getNom(),
-                "prenom" => $utilisateur->getPrenom(),
-            ];
-        };
-        return json_encode($utilisateursToJson);
-    }
-
     public function jsonSerialize(): mixed
     {
         return [

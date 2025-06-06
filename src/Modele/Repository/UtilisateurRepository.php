@@ -65,13 +65,7 @@ class UtilisateurRepository extends AbstractRepository implements UtilisateurRep
         }
         $utilisateurs = [];
         foreach ($data as $utilisateur) {
-            $utilisateurs[] = new Utilisateur(
-                login: $utilisateur["loginUtilisateur"],
-                nom: $utilisateur["nomUtilisateur"],
-                prenom: $utilisateur["prenomUtilisateur"],
-                email: $utilisateur["emailUtilisateur"],
-                mdpHache: $utilisateur["mdpHacheUtilisateur"]
-            );
+            $utilisateurs[] = $this->construireDepuisTableauSQL($utilisateur);
         }
         return $utilisateurs;
     }
@@ -122,14 +116,10 @@ class UtilisateurRepository extends AbstractRepository implements UtilisateurRep
         $data = $stmt->fetch(\PDO::FETCH_ASSOC);
 
         if (!$data) return null;
-        
-        return new Utilisateur(
-            login: $data["loginUtilisateur"],
-            nom: $data["nomUtilisateur"],
-            prenom: $data["prenomUtilisateur"],
-            email: $data["emailUtilisateur"],
-            mdpHache: $data["mdpHacheUtilisateur"]
-        );
+
+        /** @var Utilisateur $utilisateur */
+        $utilisateur = $this->construireDepuisTableauSQL($data);
+        return $utilisateur;
     }
 
     public function existeTokenValidePourEmail(string $email): bool
@@ -165,7 +155,7 @@ class UtilisateurRepository extends AbstractRepository implements UtilisateurRep
     public function recupererUtilisateursOrdonnesPrenomNom() : array {
         $pdoStatement = $this->connexionBaseDeDonnees->getPdo()->prepare(
             "SELECT DISTINCT 
-                        loginUtilisateur, nomUtilisateur, prenomUtilisateur
+                        loginUtilisateur, nomUtilisateur, prenomUtilisateur, emailUtilisateur, mdpHacheUtilisateur
                         FROM Utilisateur
                         ORDER BY prenomUtilisateur, nomUtilisateur");
         $pdoStatement->execute();
@@ -175,11 +165,7 @@ class UtilisateurRepository extends AbstractRepository implements UtilisateurRep
         }
         $utilisateurs = [];
         foreach ($data as $utilisateur) {
-            $utilisateurs[] = new Utilisateur(
-                login: $utilisateur["loginUtilisateur"],
-                nom: $utilisateur["nomUtilisateur"],
-                prenom: $utilisateur["prenomUtilisateur"]
-            );
+            $utilisateurs[] = $this->construireDepuisTableauSQL($utilisateur);
         }
         return $utilisateurs;
     }

@@ -67,13 +67,9 @@ class EvenementRepository extends AbstractRepository implements EvenementReposit
         }
 
         $premiereLigne = $data[0];
-        return new Evenement(
-            id: $premiereLigne['idEvenement'],
-            codeSecret: $premiereLigne['codeSecretEvenement'],
-            titre: $premiereLigne['titreEvenement'],
-            date: new DateTime($premiereLigne['dateEvenement']),
-            proprietaire: $this->utilisateurRepository->recupererParClePrimaire($premiereLigne['loginProprietaire'])
-        );
+        /** @var Evenement $evenement */
+        $evenement = $this->construireDepuisTableauSQL($premiereLigne);
+        return $evenement;
     }
 
     /**
@@ -95,15 +91,7 @@ class EvenementRepository extends AbstractRepository implements EvenementReposit
         }
         $evenements = [];
         foreach ($data as $evenement) {
-            $evenements[] = new Evenement(
-                id: $evenement['idEvenement'],
-                codeSecret: $evenement['codeSecretEvenement'],
-                titre: $evenement['titreEvenement'],
-                date: new DateTime($evenement['dateEvenement']),
-                proprietaire: new Utilisateur(
-                    login: $evenement['loginProprietaire']
-                ) ?? null,
-            );
+            $evenements[] = $this->construireDepuisTableauSQL($evenement);
         }
         return $evenements;
     }
@@ -130,18 +118,5 @@ class EvenementRepository extends AbstractRepository implements EvenementReposit
         if((new ConnexionUtilisateurSession)->estConnecte()) {
             echo "To-DO unlog";
         }
-    }
-
-    public function estMembre(int $idEvenement, string $login): bool
-    {
-        $sql = "SELECT COUNT(*) FROM membreEvenement 
-            WHERE idEvenement = :idEvenement AND loginMembre = :login";
-        $stmt = $this->connexionBaseDeDonnees->getPdo()->prepare($sql);
-        $stmt->execute([
-            'idEvenement' => $idEvenement,
-            'login' => $login
-        ]);
-
-        return $stmt->fetchColumn() > 0;
     }
 }

@@ -24,35 +24,6 @@ class ControleurDepense extends ControleurGenerique
         parent::__construct($container);
     }
 
-
-    #[Route(path: '/depenses/creer', name:'afficherFormulaireCreationDepense', methods:["GET"])]
-    public function afficherFormulaireCreationDepense(): Response {
-        if(!$this->connexionUtilisateur->estConnecte()) {
-            return $this->redirection("afficherFormulaireConnexion");
-        }
-        $idEvenement = $_REQUEST["idEvenement"];
-
-        try {
-            $evenement = $this->evenementService->recupererEvenementParId($idEvenement, false);
-        } catch (ServiceException $e) {
-            MessageFlash::ajouter("error", $e->getMessage());
-            return $this->redirection("afficherListeMesEvenements");
-        }
-
-        if($this->evenementService->estMembre($idEvenement, $this->connexionUtilisateur->getLoginUtilisateurConnecte() === null)) {
-            MessageFlash::ajouter("danger", "Vous n'avez pas de droits d'éditions sur cet événement");
-            return $this->redirection("afficherEvenement", ["codeEvenement" => $evenement->getCodeSecret()]);
-        }
-        $csrf_token = ConnexionUtilisateur::genererTokenCSRF();
-        return $this->afficherTwig('depense/formulaireCreationDepense.html.twig', [
-            "evenement" => $evenement,
-            "membres" => $this->evenementService->recupererMembreParEvenements(array($evenement)),
-            'csrf_token' => $csrf_token
-        ]);
-    }
-
-
-
     #[Route(path: '/depenses/creer', name:'creerDepense', methods:["POST"])]
     public function creerDepense(): Response {
 
@@ -140,31 +111,6 @@ class ControleurDepense extends ControleurGenerique
         }
 
         MessageFlash::ajouter("success", "La dépense a été mise à jour avec succès");
-        return $this->redirection("afficherEvenement", ["codeEvenement" => $depense->getEvenement()->getCodeSecret()]);
-    }
-
-    #[Route(path: '/depenses/{idDepense}/supprimer', name:'supprimerDepense', methods:["POST"])]
-    public function supprimerDepense($idDepense): Response {
-        if(!$this->connexionUtilisateur->estConnecte()) {
-            return $this->redirection("afficherFormulaireConnexion");
-        }
-
-        try {
-            ConnexionUtilisateur::verifierTokenCSRF($_POST['csrf_token'] ?? null);
-        } catch (\Exception $e) {
-            MessageFlash::ajouter("error", $e->getMessage());
-            return $this->redirection("accueil");
-        }
-
-        $loginSupprimeurDepense = $this->connexionUtilisateur->getLoginUtilisateurConnecte();
-        try {
-            $depense = $this->depenseService->supprimerDepense($idDepense, $loginSupprimeurDepense);
-        } catch (ServiceException $e) {
-            MessageFlash::ajouter("error", $e->getMessage());
-            return $this->redirection("accueil");
-        }
-
-        MessageFlash::ajouter("success", "La dépense a été supprimée avec succès");
         return $this->redirection("afficherEvenement", ["codeEvenement" => $depense->getEvenement()->getCodeSecret()]);
     }
 }

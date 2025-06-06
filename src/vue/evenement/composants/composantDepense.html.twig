@@ -13,13 +13,13 @@
         </div>
         <div class="has-text-left is-size-5 mt-2">
             <span class="icon is-left"><ion-icon name="person"></ion-icon></span>
-            {% for participant in depense.participants %}
+            {% for participant in participants[depense.id] %}
                 <span class="liste-membre-item">{{ participant.prenom|upper|first|e }}{{ participant.nom|upper|first|e }}</span>
             {% endfor %}
         </div>
     </div>
     <div class="media-right">
-        {% if evenement.estMembre(connexionUtilisateur.loginUtilisateurConnecte) %}
+        {% if estMembre %}
             <a class="icon-container" href="{{ route('afficherFormulaireMiseAJourDepense', {'idDepense': depense.id}) }}">
                 <span class="icon pb-3"><ion-icon name="pencil"></ion-icon></span>
             </a>

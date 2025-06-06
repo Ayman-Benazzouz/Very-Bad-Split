@@ -157,23 +157,7 @@ class DepenseService implements DepenseServiceInterface
         return $depense;
     }
 
-    public function supprimerDepense($idDepense, $loginSupprimeurDepense): Depense {
-        /** @var Depense $depense */
-        $depense = $this->depenseRepository->recupererParClePrimaire($idDepense);
-        if(!isset($depense)) {
-            throw new ServiceException("Dépense inexistante");
-        }
-
-        $evenement = $depense->getEvenement();
-        if($this->membreEvenementRepository->recupererParClePrimaire($evenement->getId() . "," . $loginSupprimeurDepense) === null) {
-            throw new ServiceException("Vous n'avez pas de droits d'éditions sur cet événement");
-        }
-
-        $this->depenseRepository->supprimer($idDepense);
-        return $depense;
-    }
-
-    public function supprimerDepenseAPI(int $idDepense, ?string $login): void {
+    public function supprimerDepense(int $idDepense, ?string $login): void {
         /** @var Depense $depense */
         $depense = $this->depenseRepository->recupererParClePrimaire($idDepense);
         if (!isset($login)) {

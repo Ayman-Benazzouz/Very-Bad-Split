@@ -16,7 +16,5 @@ interface DepenseServiceInterface
 
     public function mettreAJourDepense($idDepense, $loginModifieurDepense, $titre, $montant, $payeur, $devise, $montantDevise, $participants): Depense;
 
-    public function supprimerDepense($idDepense, $loginSupprimeurDepense): Depense;
-
-    public function supprimerDepenseAPI(int $idDepense, ?string $login): void;
+    public function supprimerDepense(int $idDepense, ?string $login): void;
 }

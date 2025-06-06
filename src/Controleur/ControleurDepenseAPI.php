@@ -25,7 +25,7 @@ class ControleurDepenseAPI extends ControleurGenerique
         try {
             $csrf = $request->headers->get('CSRF-Token'); // Pas utilisé pour le moment
             $login = $this->connexionUtilisateur->getLoginUtilisateurConnecte();
-            $this->depenseService->supprimerDepenseAPI($idDepense, $login);
+            $this->depenseService->supprimerDepense($idDepense, $login);
             return new JsonResponse('', Response::HTTP_OK);
         } catch (ServiceException $e) {
             return new JsonResponse(["error" => $e->getMessage()], $e->getCode());

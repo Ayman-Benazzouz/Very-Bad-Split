@@ -141,28 +141,7 @@ class EvenementService implements EvenementServiceInterface
         ];
     }
 
-    public function mettreAJourEvenement($idEvenement, $loginProprietaire, $nomEvenement): string {
-        if (!isset($nomEvenement)) {
-            throw new ServiceException("Nom de l'événement manquant");
-        }
-
-        /** @var Evenement $evenement */
-        $evenement = $this->evenementRepository->recupererParClePrimaire($idEvenement);
-
-        if (!isset($evenement)) {
-            throw new ServiceException("Événement inexistant");
-        }
-        if (!$this->membreEvenementRepository->recupererParClePrimaire($idEvenement . "," . $loginProprietaire) !== null) {
-            throw new ServiceException("Vous n'avez pas de droits d'édition sur cet événement");
-        }
-
-        $evenement->setTitre($nomEvenement);
-        $this->evenementRepository->mettreAJour($evenement);
-
-        return $evenement->getCodeSecret();
-    }
-
-    public function mettreAJourEvenementAPI(int $idEvenement, ?string $loginProprietaire, ?string $nomEvenement): void {
+    public function mettreAJourEvenement(int $idEvenement, ?string $loginProprietaire, ?string $nomEvenement): void {
         if (!isset($loginProprietaire)) {
             throw new ServiceException("Il faut être connecté pour mettre à jour un événement", Response::HTTP_UNAUTHORIZED);
         }
@@ -184,24 +163,7 @@ class EvenementService implements EvenementServiceInterface
         $this->evenementRepository->mettreAJour($evenement);
     }
 
-    public function supprimerEvenement($idEvenement, $loginProprietaire): void {
-        /** @var Evenement $evenement */
-        $evenement = $this->evenementRepository->recupererParClePrimaire($idEvenement);
-
-        if(!isset($evenement)) {
-            throw new ServiceException("Evenement inexistant");
-        }
-        if(!$evenement->estProprietaire($loginProprietaire)) {
-            throw new ServiceException("Vous n'êtes pas propriétaire de cet événement");
-        }
-        if($this->evenementRepository->compterNombreEvenementProprietaire($loginProprietaire) == 1) {
-            throw new ServiceException("Vous ne pouvez pas supprimer cet événement car cela entrainera la supression du compte");
-        }
-
-        $this->evenementRepository->supprimer($idEvenement);
-    }
-
-    public function supprimerEvenementAPI(int $idEvenement, ?string $login): void {
+    public function supprimerEvenement(int $idEvenement, ?string $login): void {
         /** @var Evenement $evenement */
         $evenement = $this->evenementRepository->recupererParClePrimaire($idEvenement);
         if (!isset($login)) {
@@ -214,32 +176,6 @@ class EvenementService implements EvenementServiceInterface
             throw new ServiceException("Vous n'êtes pas propriétaire de cet événement", Response::HTTP_FORBIDDEN);
         }
         $this->evenementRepository->supprimer($idEvenement);
-    }
-
-    public function recupererDonneesAjoutMembre($idEvenement, $loginProprietaire): array {
-        /** @var Evenement $evenement */
-        $evenement = $this->evenementRepository->recupererParClePrimaire($idEvenement);
-        if(!isset($evenement)) {
-            throw new ServiceException("Evenement inexistant");
-        }
-        if(!$evenement->estProprietaire($loginProprietaire)) {
-            throw new ServiceException("Vous n'êtes pas propriétaire de cet événement");
-        }
-
-        $utilisateurs = $this->utilisateurRepository->recupererUtilisateursOrdonnesPrenomNom();
-        $membresEvenement = $this->membreEvenementRepository->recupererUtilisateursParEvenement($evenement->getId());
-        $filtredUtilisateurs = array_filter($utilisateurs, function ($u) use ($membresEvenement) {
-            return !in_array($u->getLogin(), $membresEvenement);
-        });
-
-        if(empty($filtredUtilisateurs)) {
-            throw new ServiceException("Il n'est pas possible d'ajouter plus de membre à cet événement.");
-        }
-
-        return [
-            "evenement" => $evenement,
-            "utilisateurs" => $filtredUtilisateurs
-        ];
     }
 
     public function ajouterMembre($idEvenement, $loginProprietaire, $login): Evenement {
@@ -274,35 +210,7 @@ class EvenementService implements EvenementServiceInterface
         return $evenement;
     }
 
-    public function supprimerMembre($idEvenement, $loginProprietaire, $login): Evenement {
-        /** @var Evenement $evenement */
-        $evenement = $this->evenementRepository->recupererParClePrimaire($idEvenement);
-        if(!isset($evenement)) {
-            throw new ServiceException("Evenement inexistant");
-        }
-
-        if(!$evenement->estProprietaire($loginProprietaire)) {
-            throw new ServiceException("Vous n'êtes pas propriétaire de cet événement");
-        }
-
-        /** @var Utilisateur $utilisateur */
-        $utilisateur = $this->utilisateurRepository->recupererParClePrimaire($login);
-
-        if(!isset($utilisateur)) {
-            throw new ServiceException("Utilisateur inexistant");
-        }
-        if($evenement->estProprietaire($utilisateur->getLogin())) {
-            throw new ServiceException("Vous ne pouvez pas vous supprimer de cet événement.");
-        }
-        if($this->membreEvenementRepository->recupererParClePrimaire($idEvenement . "," . $login) === null) {
-            throw new ServiceException("Cet utilisateur n'est pas membre de cet événemment.");
-        }
-
-        $this->membreEvenementRepository->supprimer($idEvenement . "," . $login);
-        return $evenement;
-    }
-
-    public function supprimerMembreAPI($idEvenement, $loginProprietaire, $login): void {
+    public function supprimerMembre($idEvenement, $loginProprietaire, $login): void {
         /** @var Evenement $evenement */
         $evenement = $this->evenementRepository->recupererParClePrimaire($idEvenement);
         if (!isset($loginProprietaire)) {
@@ -334,30 +242,7 @@ class EvenementService implements EvenementServiceInterface
         $this->membreEvenementRepository->supprimer($idEvenement . "," . $login);
     }
 
-    public function quitterEvenement($idEvenement, $login): void {
-        if(!isset($idEvenement)) {
-            throw new ServiceException("Identifiant de l'événement manquant");
-        }
-        /** @var Evenement $evenement */
-        $evenement = $this->evenementRepository->recupererParClePrimaire($idEvenement);
-        if(!isset($evenement)) {
-            throw new ServiceException("Evenement inexistant");
-        }
-
-        /** @var Utilisateur $utilisateur */
-        $utilisateur = $this->utilisateurRepository->recupererParClePrimaire($login);
-
-        if($evenement->estProprietaire($utilisateur->getLogin())) {
-            throw new ServiceException("Vous ne pouvez pas quitter cet événement");
-        }
-        if($this->membreEvenementRepository->recupererParClePrimaire($idEvenement . "," . $login) === null) {
-            throw new ServiceException("Vous n'appartenez pas à cet événement");
-        }
-
-        $this->membreEvenementRepository->supprimer($idEvenement . "," . $login);
-    }
-
-    public function quitterEvenementAPI(int $idEvenement, ?string $login): void {
+    public function quitterEvenement(int $idEvenement, ?string $login): void {
         if (!isset($login)) {
             throw new ServiceException("Il faut être connecté pour supprimer un membre", Response::HTTP_UNAUTHORIZED);
         }

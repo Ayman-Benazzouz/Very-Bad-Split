@@ -31,7 +31,7 @@ class ControleurEvenementAPI extends ControleurGenerique
             }
             $csrf = $request->headers->get('CSRF-Token'); // Pas utilisé pour le moment
             $login = $this->connexionUtilisateur->getLoginUtilisateurConnecte();
-            $this->evenementService->mettreAJourEvenementAPI($idEvenement, $login, $nomEvenement);
+            $this->evenementService->mettreAJourEvenement($idEvenement, $login, $nomEvenement);
             return new JsonResponse('', Response::HTTP_OK);
         } catch (ServiceException $e) {
             return new JsonResponse(["error" => $e->getMessage()], $e->getCode());
@@ -43,7 +43,7 @@ class ControleurEvenementAPI extends ControleurGenerique
         try {
             $csrf = $request->headers->get('CSRF-Token'); // Pas utilisé pour le moment
             $login = $this->connexionUtilisateur->getLoginUtilisateurConnecte();
-            $this->evenementService->supprimerEvenementAPI($idEvenement, $login);
+            $this->evenementService->supprimerEvenement($idEvenement, $login);
             return new JsonResponse('', Response::HTTP_OK);
         } catch (ServiceException $e) {
             return new JsonResponse(["error" => $e->getMessage()], $e->getCode());
@@ -55,7 +55,7 @@ class ControleurEvenementAPI extends ControleurGenerique
         try {
             $csrf = $request->headers->get('CSRF-Token'); // Pas utilisé pour le moment
             $loginProprietaire = $this->connexionUtilisateur->getLoginUtilisateurConnecte();
-            $this->evenementService->supprimerMembreAPI($idEvenement, $loginProprietaire, $login);
+            $this->evenementService->supprimerMembre($idEvenement, $loginProprietaire, $login);
             return new JsonResponse('', Response::HTTP_OK);
         } catch (ServiceException $e) {
             return new JsonResponse(["error" => $e->getMessage()], $e->getCode());
@@ -67,7 +67,7 @@ class ControleurEvenementAPI extends ControleurGenerique
         try {
             $csrf = $request->headers->get('CSRF-Token'); // Pas utilisé pour le moment
             $login = $this->connexionUtilisateur->getLoginUtilisateurConnecte();
-            $this->evenementService->quitterEvenementAPI($idEvenement, $login);
+            $this->evenementService->quitterEvenement($idEvenement, $login);
             return new JsonResponse('', Response::HTTP_OK);
         } catch (ServiceException $e) {
             return new JsonResponse(["error" => $e->getMessage()], $e->getCode());

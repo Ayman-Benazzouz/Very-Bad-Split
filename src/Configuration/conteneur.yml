@@ -56,10 +56,6 @@ services:
 
 
   #Controleurs
-  App\VeryBadSplit\Controleur\ControleurBase:
-    class: App\VeryBadSplit\Controleur\ControleurBase
-    arguments: ['@service_container']
-
   App\VeryBadSplit\Controleur\ControleurUtilisateur:
     class: App\VeryBadSplit\Controleur\ControleurUtilisateur
     arguments: ['@service_container', '@App\VeryBadSplit\Lib\ConnexionUtilisateurSession', '@App\VeryBadSplit\Lib\ConnexionUtilisateurJWT', '@App\VeryBadSplit\Service\UtilisateurService', '@App\VeryBadSplit\Service\PhpMailerService']

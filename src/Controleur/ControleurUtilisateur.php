@@ -60,12 +60,12 @@ class ControleurUtilisateur extends ControleurGenerique
             return $this->redirection("afficherListeMesEvenements");
         }
 
-       /* try {
+        try {
             $this->connexionUtilisateurSession->verifierTokenCSRF($_POST['csrf_token'] ?? null);
         } catch (\Exception $e) {
             MessageFlash::ajouter("error", $e->getMessage());
             return $this->redirection("accueil");
-        }*/
+        }
 
         $login = $_REQUEST["login"] ?? null;
         $prenom = $_REQUEST["prenom"] ?? null;
@@ -114,12 +114,12 @@ class ControleurUtilisateur extends ControleurGenerique
         }
 
 
-        /*try {
-            ConnexionUtilisateur::verifierTokenCSRF($_POST['csrf_token'] ?? null);
+        try {
+            $this->connexionUtilisateurSession->verifierTokenCSRF($_POST['csrf_token'] ?? null);
         } catch (\Exception $e) {
             MessageFlash::ajouter("error", $e->getMessage());
             return $this->redirection("afficherFormulaireMiseAJour");
-        }*/
+        }
 
         $login = $this->connexionUtilisateurSession->getLoginUtilisateurConnecte();
         $prenom = $_REQUEST["prenom"] ?? null;
@@ -401,7 +401,7 @@ class ControleurUtilisateur extends ControleurGenerique
         try {
             $utilisateur = $this->utilisateurService->recupererUtilisateurParTokenConfirmation($token);
         } catch (ServiceException $e) {
-            MessageFlash::ajouter('danger', "Aucun compte associé à ce lien.");
+            MessageFlash::ajouter('danger', "Email déjà vérifié.");
             return $this->redirection("accueil");
         }
 

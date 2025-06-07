@@ -232,6 +232,13 @@ class UtilisateurService implements UtilisateurServiceInterface
     }
 
 
+    /**
+     * Génère et enregistre un token de réinitialisation de mot de passe
+     *
+     * @param string $email Email de l'utilisateur
+     * @return string Le token généré
+     * @throws ServiceException Si un token valide existe déjà pour cet email
+     */
     public function genererEtEnregistrerTokenReinitialisation(string $email): string
     {
         if ($this->utilisateurRepository->existeTokenValidePourEmail($email)) {

@@ -16,7 +16,7 @@ use Symfony\Component\Routing\Attribute\Route;
 class ControleurEvenement extends ControleurGenerique
 {
     public function __construct(ContainerInterface                              $container,
-                                private readonly ConnexionUtilisateurInterface  $connexionUtilisateur,
+                                private readonly ConnexionUtilisateurInterface  $connexionUtilisateurSession,
                                 private readonly EvenementServiceInterface      $evenementService,
                                 private readonly DepenseServiceInterface        $depenseService,
                                 private readonly UtilisateurServiceInterface    $utilisateurService)
@@ -37,7 +37,7 @@ class ControleurEvenement extends ControleurGenerique
             MessageFlash::ajouter("error", $e->getMessage());
             return $this->redirection("accueil");
         }
-        $csrf_token = $this->connexionUtilisateur->genererTokenCSRF();
+        $csrf_token = $this->connexionUtilisateurSession->genererTokenCSRF();
         return $this->afficherTwig('evenement/evenement.html.twig', [
             "evenement" => $evenement,
             "membres" => $this->evenementService->recupererMembreParEvenements(array($evenement)),
@@ -47,7 +47,7 @@ class ControleurEvenement extends ControleurGenerique
             "coutTotal" => $donnees["coutTotal"],
             "dettes" => $donnees["dettes"],
             'soldes' => $donnees['soldes'],
-            'estMembre' => $this->evenementService->estMembre($evenement->getId(), $this->connexionUtilisateur->getLoginUtilisateurConnecte()),
+            'estMembre' => $this->evenementService->estMembre($evenement->getId(), $this->connexionUtilisateurSession->getLoginUtilisateurConnecte()),
             'csrf_token' => $csrf_token
         ]);
     }
@@ -58,10 +58,10 @@ class ControleurEvenement extends ControleurGenerique
         if(!$this->connexionUtilisateur->estConnecte()) {
             return $this->redirection("afficherFormulaireConnexion");
         }
-        $login = $this->connexionUtilisateur->getLoginUtilisateurConnecte();
+        $login = $this->connexionUtilisateurSession->getLoginUtilisateurConnecte();
         $evenements = $this->evenementService->recupererEvenementParLogin($login);
 
-        $csrf_token = $this->connexionUtilisateur->genererTokenCSRF();
+        $csrf_token = $this->connexionUtilisateurSession->genererTokenCSRF();
         return $this->afficherTwig('evenement/listeEvenementsUtilisateur.html.twig', [
             "evenements" => $evenements,
             "membres" => $this->evenementService->recupererMembreParEvenements($evenements),
@@ -71,17 +71,17 @@ class ControleurEvenement extends ControleurGenerique
 
     #[Route(path: '/evenements/creer', name:'afficherFormulaireCreationEvenement', methods:["GET"])]
     public function afficherFormulaireCreationEvenement(): Response {
-        if(!$this->connexionUtilisateur->estConnecte()) {
+        if(!$this->connexionUtilisateurSession->estConnecte()) {
             return $this->redirection("afficherFormulaireConnexion");
         }
-        $csrf_token = $this->connexionUtilisateur->genererTokenCSRF();
+        $csrf_token = $this->connexionUtilisateurSession->genererTokenCSRF();
         return $this->afficherTwig('evenement/formulaireCreationEvenement.html.twig', ['csrf_token' => $csrf_token]);
     }
 
     #[Route(path: '/evenements/creer', name:'creerEvenement', methods:["POST"])]
     public function creerEvenement(): Response {
         $nomEvenement = $_REQUEST["nomEvenement"];
-        $login = $this->connexionUtilisateur->getLoginUtilisateurConnecte();
+        $login = $this->connexionUtilisateurSession->getLoginUtilisateurConnecte();
 
         /*try {
             ConnexionUtilisateur::verifierTokenCSRF($_POST['csrf_token'] ?? null);

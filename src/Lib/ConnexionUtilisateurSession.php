@@ -126,6 +126,10 @@ class ConnexionUtilisateurSession implements ConnexionUtilisateurInterface
         return $token;
     }
 
+
+
+
+
     public function enregistrementToken($token): void
     {
         $session = Session::getInstance();

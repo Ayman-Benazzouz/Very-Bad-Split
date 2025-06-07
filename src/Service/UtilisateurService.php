@@ -137,7 +137,20 @@ class UtilisateurService implements UtilisateurServiceInterface
 
 
 
-    public function mettreAJour($login, $prenom, $nom, $mdpActuel, $mdp, $mdp2, $email): void
+    /**
+     * Met à jour les informations d'un utilisateur
+     *
+     * @param string $login Login de l'utilisateur
+     * @param string $prenom Nouveau prénom
+     * @param string $nom Nouveau nom
+     * @param string $mdpActuel Mot de passe actuel
+     * @param string $mdp Nouveau mot de passe
+     * @param string $mdp2 Confirmation du nouveau mot de passe
+     * @param string $email Nouvel email
+     * @return void
+     * @throws ServiceException Si les données sont invalides ou si l'utilisateur n'existe pas
+     */
+    public function mettreAJour(string $login, string $prenom, string $nom, string $mdpActuel, string $mdp, string $mdp2, string $email): void
     {
         if (!isset($login, $nom, $prenom, $mdpActuel, $mdp, $mdp2, $email)) {
             throw new ServiceException("Login, nom, prenom, email, mot de passe actuel ou nouveaux mots de passes manquants.");

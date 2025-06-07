@@ -180,7 +180,15 @@ class UtilisateurService implements UtilisateurServiceInterface
         $this->utilisateurRepository->mettreAJour($utilisateur);
     }
 
-    public function supprimer($login) : void {
+    /**
+     * Supprime un utilisateur
+     *
+     * @param string $login Login de l'utilisateur à supprimer
+     * @return void
+     * @throws ServiceException Si le login est manquant
+     */
+    public function supprimer(string $login): void
+    {
         if (!isset($login)) {
             throw new ServiceException("Login manquant");
         }

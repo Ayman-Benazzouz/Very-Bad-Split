@@ -2,15 +2,14 @@
 
 namespace App\VeryBadSplit\Controleur;
 
-use App\VeryBadSplit\Lib\ConnexionUtilisateur;
 use App\VeryBadSplit\Lib\MessageFlash;
 use App\VeryBadSplit\Lib\ConnexionUtilisateurInterface;
 use App\VeryBadSplit\Lib\MotDePasse;
-use App\VeryBadSplit\Modele\HTTP\Session;
+use App\VeryBadSplit\Modele\DataObject\Utilisateur;
 use App\VeryBadSplit\Service\Exception\ServiceException;
 use App\VeryBadSplit\Service\PhpMailerServiceInterface;
 use App\VeryBadSplit\Service\UtilisateurServiceInterface;
-use Psr\Container\ContainerInterface;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 

@@ -33,6 +33,7 @@ class RouteurURL
         $loader = new YamlFileLoader($conteneur, new FileLocator(__DIR__."/../Configuration"));
         //On remplit le conteneur avec les données fournies dans le fichier de configuration
         $loader->load("conteneur.yml");
+        $conteneur->compile();
 
         $fileLocator = new FileLocator(__DIR__);
         $attrClassLoader = new AttributeRouteControllerLoader();

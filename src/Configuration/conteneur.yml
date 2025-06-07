@@ -1,95 +1,49 @@
-parameters:
-
 services:
+  _defaults:
+    autowire: true  # Active le branchement automatique pour tous les services
 
-  App\VeryBadSplit\Configuration\ConfigurationBDD:
-    class: App\VeryBadSplit\Configuration\ConfigurationBDD
+  # Chargement automatique de toutes les classes dans App\VeryBadSplit\
+  App\VeryBadSplit\:
+    resource: '%project_root%/src/'
 
-  App\VeryBadSplit\Modele\Repository\ConnexionBaseDeDonnees:
-    class: App\VeryBadSplit\Modele\Repository\ConnexionBaseDeDonnees
-    arguments: ['@App\VeryBadSplit\Configuration\ConfigurationBDD']
+  # Configuration des interfaces
+  App\VeryBadSplit\Configuration\ConfigurationBDDInterface: '@App\VeryBadSplit\Configuration\ConfigurationBDD'
+  Symfony\Component\DependencyInjection\ContainerInterface: '@service_container'
 
-  #Connexion utilisateur
-  App\VeryBadSplit\Lib\ConnexionUtilisateurSession:
-    class: App\VeryBadSplit\Lib\ConnexionUtilisateurSession
+  # Gestion des deux implémentations de ConnexionUtilisateurInterface
+  App\VeryBadSplit\Lib\ConnexionUtilisateurInterface: '@App\VeryBadSplit\Lib\ConnexionUtilisateurSession'
+  App\VeryBadSplit\Lib\ConnexionUtilisateurInterface $connexionUtilisateurJWT: '@App\VeryBadSplit\Lib\ConnexionUtilisateurJWT'
 
-  App\VeryBadSplit\Lib\ConnexionUtilisateurJWT:
-    class: App\VeryBadSplit\Lib\ConnexionUtilisateurJWT
-
-  #Repositories
-  App\VeryBadSplit\Modele\Repository\UtilisateurRepository:
-    class: App\VeryBadSplit\Modele\Repository\UtilisateurRepository
-    arguments: ['@App\VeryBadSplit\Modele\Repository\ConnexionBaseDeDonnees']
-
-  App\VeryBadSplit\Modele\Repository\EvenementRepository:
-    class: App\VeryBadSplit\Modele\Repository\EvenementRepository
-    arguments: [ '@App\VeryBadSplit\Modele\Repository\ConnexionBaseDeDonnees', '@App\VeryBadSplit\Modele\Repository\UtilisateurRepository' ]
-
-  App\VeryBadSplit\Modele\Repository\DepenseRepository:
-    class: App\VeryBadSplit\Modele\Repository\DepenseRepository
-    arguments: [ '@App\VeryBadSplit\Modele\Repository\ConnexionBaseDeDonnees', '@App\VeryBadSplit\Modele\Repository\EvenementRepository', '@App\VeryBadSplit\Modele\Repository\UtilisateurRepository' ]
-
-  App\VeryBadSplit\Modele\Repository\MembreEvenementRepository:
-    class: App\VeryBadSplit\Modele\Repository\MembreEvenementRepository
-    arguments: [ '@App\VeryBadSplit\Modele\Repository\ConnexionBaseDeDonnees', '@App\VeryBadSplit\Modele\Repository\UtilisateurRepository', '@App\VeryBadSplit\Modele\Repository\EvenementRepository' ]
-
-  App\VeryBadSplit\Modele\Repository\ParticipantDepenseRepository:
-    class: App\VeryBadSplit\Modele\Repository\ParticipantDepenseRepository
-    arguments: [ '@App\VeryBadSplit\Modele\Repository\ConnexionBaseDeDonnees', '@App\VeryBadSplit\Modele\Repository\DepenseRepository', '@App\VeryBadSplit\Modele\Repository\UtilisateurRepository' ]
-
-  #Services
-  App\VeryBadSplit\Service\UtilisateurService:
-    class: App\VeryBadSplit\Service\UtilisateurService
-    arguments: ['@App\VeryBadSplit\Modele\Repository\UtilisateurRepository']
-
-  App\VeryBadSplit\Service\EvenementService:
-    class: App\VeryBadSplit\Service\EvenementService
-    arguments: ['@App\VeryBadSplit\Modele\Repository\EvenementRepository', '@App\VeryBadSplit\Modele\Repository\UtilisateurRepository', '@App\VeryBadSplit\Modele\Repository\MembreEvenementRepository']
-
-  App\VeryBadSplit\Service\DepenseService:
-    class: App\VeryBadSplit\Service\DepenseService
-    arguments: [ '@App\VeryBadSplit\Modele\Repository\DepenseRepository', '@App\VeryBadSplit\Modele\Repository\EvenementRepository', '@App\VeryBadSplit\Modele\Repository\UtilisateurRepository', '@App\VeryBadSplit\Modele\Repository\ParticipantDepenseRepository', '@App\VeryBadSplit\Modele\Repository\MembreEvenementRepository']
-
-  App\VeryBadSplit\Service\PhpMailerService:
-    class: App\VeryBadSplit\Service\PhpMailerService
-    arguments: [ '@App\VeryBadSplit\Modele\Repository\UtilisateurRepository' ]
-
-
-  #Controleurs
+  # Services publics (accessibles via $container->get())
   App\VeryBadSplit\Controleur\ControleurGenerique:
-    class: App\VeryBadSplit\Controleur\ControleurGenerique
-    arguments: ['@service_container']
+    public: true
 
   App\VeryBadSplit\Controleur\ControleurUtilisateur:
-    class: App\VeryBadSplit\Controleur\ControleurUtilisateur
-    arguments: ['@service_container', '@App\VeryBadSplit\Lib\ConnexionUtilisateurSession', '@App\VeryBadSplit\Lib\ConnexionUtilisateurJWT', '@App\VeryBadSplit\Service\UtilisateurService', '@App\VeryBadSplit\Service\PhpMailerService']
+    public: true
 
   App\VeryBadSplit\Controleur\ControleurUtilisateurAPI:
-    class: App\VeryBadSplit\Controleur\ControleurUtilisateurAPI
-    arguments: [ '@service_container', '@App\VeryBadSplit\Lib\ConnexionUtilisateurJWT', '@App\VeryBadSplit\Service\UtilisateurService' ]
+    public: true
 
   App\VeryBadSplit\Controleur\ControleurEvenement:
-    class: App\VeryBadSplit\Controleur\ControleurEvenement
-    arguments: ['@service_container', '@App\VeryBadSplit\Lib\ConnexionUtilisateurSession', '@App\VeryBadSplit\Service\EvenementService', '@App\VeryBadSplit\Service\DepenseService', '@App\VeryBadSplit\Service\UtilisateurService']
+    public: true
 
   App\VeryBadSplit\Controleur\ControleurEvenementAPI:
-    class: App\VeryBadSplit\Controleur\ControleurEvenementAPI
-    arguments: ['@service_container', '@App\VeryBadSplit\Lib\ConnexionUtilisateurJWT', '@App\VeryBadSplit\Service\EvenementService']
+    public: true
 
   App\VeryBadSplit\Controleur\ControleurDepense:
-    class: App\VeryBadSplit\Controleur\ControleurDepense
-    arguments: ['@service_container']
+    public: true
 
   App\VeryBadSplit\Controleur\ControleurDepenseAPI:
-    class: App\VeryBadSplit\Controleur\ControleurDepenseAPI
-    arguments: [ '@service_container', '@App\VeryBadSplit\Lib\ConnexionUtilisateurJWT', '@App\VeryBadSplit\Service\DepenseService', '@App\VeryBadSplit\Service\EvenementService' ]
+    public: true
 
-  #Twig
+  # Twig
   Twig\Loader\FilesystemLoader:
     class: Twig\Loader\FilesystemLoader
-    arguments: [ '%project_root%/src/vue/' ]
+    arguments: ['%project_root%/src/vue/']
+
   Twig\Environment:
     class: Twig\Environment
+    public: true
     arguments:
       $loader: '@Twig\Loader\FilesystemLoader'
       $options:

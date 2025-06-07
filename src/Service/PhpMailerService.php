@@ -33,13 +33,13 @@ class PhpMailerService implements PhpMailerServiceInterface
             $mail->isHTML(true);
             $mail->Subject = 'Réinitialisation de votre mot de passe';
             $mail->Body = <<<HTML
-Vous avez demandé une réinitialisation de mot de passe.<br><br>
-Cliquez sur le lien suivant pour définir un nouveau mot de passe :<br>
-<a href="$lienVerification" style="color: blue; text-decoration: underline;">Réinitialiser mon mot de passe</a><br><br>
-Si cela ne fonctionne pas, copiez-collez ce lien dans votre navigateur :<br>
-<code>$lienVerification</code><br><br>
-Ce lien expirera dans 15 minutes.
-HTML;
+                    Vous avez demandé une réinitialisation de mot de passe.<br><br>
+                    Cliquez sur le lien suivant pour définir un nouveau mot de passe :<br>
+                    <a href="$lienVerification" style="color: blue; text-decoration: underline;">Réinitialiser mon mot de passe</a><br><br>
+                    Si cela ne fonctionne pas, copiez-collez ce lien dans votre navigateur :<br>
+                    <code>$lienVerification</code><br><br>
+                    Ce lien expirera dans 15 minutes.
+                    HTML;
 
 
 
@@ -88,14 +88,14 @@ HTML;
             $mail->isHTML(true);
             $mail->Subject = 'Confirmation de votre adresse email';
             $mail->Body = <<<HTML
-        Bienvenue sur VeryBadSplit !<br><br>
-        Pour finaliser votre inscription, cliquez ici :<br>
-        <a href="$lienConfirmation" style="color: blue;">Confirmer mon adresse email</a><br><br>
-        Si cela ne fonctionne pas, copiez-collez ce lien dans votre navigateur :<br>
-        $lienConfirmation
-        <br><br>
-        Ce lien expire dans 24 heures.
-        HTML;
+                Bienvenue sur VeryBadSplit !<br><br>
+                Pour finaliser votre inscription, cliquez ici :<br>
+                <a href="$lienConfirmation" style="color: blue;">Confirmer mon adresse email</a><br><br>
+                Si cela ne fonctionne pas, copiez-collez ce lien dans votre navigateur :<br>
+                $lienConfirmation
+                <br><br>
+                Ce lien expire dans 24 heures.
+                HTML;
 
             $mail->send();
         } catch (\Exception $e) {

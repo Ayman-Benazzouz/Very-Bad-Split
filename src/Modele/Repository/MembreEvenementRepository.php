@@ -69,7 +69,10 @@ class MembreEvenementRepository extends AbstractRepository implements MembreEven
                 mdpHache: $utilisateur["mdpHacheUtilisateur"],
                 email_verifie: $utilisateur["email_verifie"],
                 token_verification: $utilisateur["token_verification"],
-                expirationTokenEmail: $utilisateur["expirationTokenEmail"]
+                expirationTokenEmail: isset($utilisateur["expirationTokenEmail"]) && $utilisateur["expirationTokenEmail"] !== null
+                    ? new \DateTime($utilisateur["expirationTokenEmail"])
+                    : null
+
             );
         }
 

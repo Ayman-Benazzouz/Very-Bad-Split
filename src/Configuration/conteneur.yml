@@ -44,7 +44,7 @@ services:
 
   App\VeryBadSplit\Service\EvenementService:
     class: App\VeryBadSplit\Service\EvenementService
-    arguments: ['@App\VeryBadSplit\Modele\Repository\EvenementRepository', '@App\VeryBadSplit\Modele\Repository\UtilisateurRepository', '@App\VeryBadSplit\Modele\Repository\MembreEvenementRepository']
+    arguments: ['@App\VeryBadSplit\Modele\Repository\EvenementRepository', '@App\VeryBadSplit\Modele\Repository\UtilisateurRepository', '@App\VeryBadSplit\Modele\Repository\MembreEvenementRepository', '@App\VeryBadSplit\Modele\Repository\DepenseRepository', '@App\VeryBadSplit\Modele\Repository\ParticipantDepenseRepository']
 
   App\VeryBadSplit\Service\DepenseService:
     class: App\VeryBadSplit\Service\DepenseService

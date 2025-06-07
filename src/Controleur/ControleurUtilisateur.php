@@ -208,6 +208,13 @@ class ControleurUtilisateur extends ControleurGenerique
             }
         } catch (ServiceException | \Exception $e) {
             $this->connexionUtilisateurSession->echecConnexion();
+
+            if (str_contains($e->getMessage(), "confirmation") || str_contains($e->getMessage(), "expiré")) {
+                $utilisateur = $this->utilisateurService->recupererUtilisateurParLogin($login);
+                return $this->afficherTwig('utilisateur/lienExpire.html.twig', [
+                    'email' => $utilisateur->getEmail()
+                ]);
+            }
             MessageFlash::ajouter("error", $e->getMessage());
             return $this->redirection("afficherFormulaireConnexion");
         }
@@ -384,7 +391,7 @@ class ControleurUtilisateur extends ControleurGenerique
     #[Route(path: '/utilisateurs/confirmationEmail', name: 'confirmationEmail', methods: ['GET'])]
     public function confirmationEmail(): Response
     {
-        $token = $_GET['token'] ?? null;
+        $token = $this->connexionUtilisateurSession->getEnregistrementToken();
 
         if (!$token) {
             MessageFlash::ajouter('danger', "Lien de confirmation invalide ou manquant.");

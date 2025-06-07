@@ -150,7 +150,6 @@ async function ajouterDepense() {
         body: JSON.stringify(depenseData)
     });
     if (response.status !== 201) {
-        // (traiter ça)
         return;
     }
     let data = await response.json();

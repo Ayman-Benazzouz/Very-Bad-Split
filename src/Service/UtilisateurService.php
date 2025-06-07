@@ -196,7 +196,15 @@ class UtilisateurService implements UtilisateurServiceInterface
         $this->utilisateurRepository->supprimer($login);
     }
 
-    public function verifierConnexionUtilisateur($login, $mdp): string
+    /**
+     * Vérifie les identifiants de connexion d'un utilisateur
+     *
+     * @param string $login Login de l'utilisateur
+     * @param string $mdp Mot de passe
+     * @return string Le login de l'utilisateur connecté
+     * @throws ServiceException Si les identifiants sont incorrects ou si l'email n'est pas vérifié
+     */
+    public function verifierConnexionUtilisateur(string $login, string $mdp): string
     {
         if (!isset($login, $mdp)) {
             throw new ServiceException("Login ou mot de passe manquant.");

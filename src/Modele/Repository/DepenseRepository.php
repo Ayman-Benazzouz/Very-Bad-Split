@@ -17,21 +17,42 @@ class DepenseRepository extends AbstractRepository implements DepenseRepositoryI
         parent::__construct($connexionBaseDeDonnees);
     }
 
+    /**
+     * Retourne le nom de la table en base de données
+     *
+     * @return string Le nom de la table
+     */
     protected function getNomTable(): string
     {
         return "Depense";
     }
 
+    /**
+     * Retourne le nom de la clé primaire de la table
+     *
+     * @return string Le nom de la clé primaire
+     */
     protected function getNomClePrimaire(): string
     {
         return "idDepense";
     }
 
+    /**
+     * Retourne les noms des colonnes de la table
+     *
+     * @return string[] Les noms des colonnes
+     */
     protected function getNomsColonnes(): array
     {
         return ["idDepense", "idEvenement", "titreDepense", "dateDepense", "montantDepense", "loginPayeur", "devise", "montantDevise"];
     }
 
+    /**
+     * Construit un objet Depense à partir d'un tableau de données SQL
+     *
+     * @param array $objetTableau Les données provenant de la base de données
+     * @return AbstractDataObject L'objet Depense construit
+     */
     protected function construireDepuisTableauSQL(array $objetTableau): AbstractDataObject
     {
         return new Depense($objetTableau['idDepense'],
@@ -45,6 +66,12 @@ class DepenseRepository extends AbstractRepository implements DepenseRepositoryI
         );
     }
 
+    /**
+     * Formate un objet Depense en tableau pour insertion/mise à jour en SQL
+     *
+     * @param AbstractDataObject $objet L'objet à formater
+     * @return array Le tableau formaté pour SQL
+     */
     protected function formatTableauSQL(AbstractDataObject $objet): array
     {
         /** @var Depense $objet */
@@ -60,6 +87,12 @@ class DepenseRepository extends AbstractRepository implements DepenseRepositoryI
         );
     }
 
+    /**
+     * Compte le nombre de dépenses associées à un événement
+     *
+     * @param int $idEvenement L'identifiant de l'événement
+     * @return int Le nombre de dépenses
+     */
     public function recupererDepensesParEvenement(int $idEvenement): array
     {
         $sql = "SELECT 
@@ -85,7 +118,10 @@ class DepenseRepository extends AbstractRepository implements DepenseRepositoryI
     }
 
     /**
-     * @return Depense[]
+     * Récupère toutes les dépenses payées par un utilisateur ou auxquelles il participe
+     *
+     * @param string $login Le login de l'utilisateur
+     * @return Depense[] Tableau d'objets Depense
      */
     public function recupererDepensesPayeesOuParticipeUtilisateur(string $login): array
     {
@@ -111,6 +147,11 @@ class DepenseRepository extends AbstractRepository implements DepenseRepositoryI
         return $depenses;
     }
 
+    /**
+     * Récupère le prochain identifiant disponible pour une dépense
+     *
+     * @return int Le prochain identifiant de dépense
+     */
     public function getNextId() : int
     {
         $query = $this->connexionBaseDeDonnees->getPdo()->prepare("SELECT MAX(idDepense) FROM Depense");
@@ -118,7 +159,13 @@ class DepenseRepository extends AbstractRepository implements DepenseRepositoryI
         return (int)($query->fetchColumn() ?? 0) + 1;
     }
 
-    public function compterNombreDepensesEvenement($idEvenement): int
+    /**
+     * Compte le nombre de dépenses associées à un événement
+     *
+     * @param int $idEvenement L'identifiant de l'événement
+     * @return int Le nombre de dépenses
+     */
+    public function compterNombreDepensesEvenement(int $idEvenement): int
     {
         $sql = "SELECT COUNT(DISTINCT idDepense) FROM Depense WHERE idEvenement=:idEvenement";
         $pdoStatement = $this->connexionBaseDeDonnees->getPdo()->prepare($sql);

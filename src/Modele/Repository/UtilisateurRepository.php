@@ -24,29 +24,47 @@ class UtilisateurRepository extends AbstractRepository implements UtilisateurRep
 
     protected function getNomsColonnes(): array
     {
-        return ["loginUtilisateur", "nomUtilisateur", "prenomUtilisateur", "emailUtilisateur", "mdpHacheUtilisateur"];
+          return [
+        "loginUtilisateur",
+        "nomUtilisateur",
+        "prenomUtilisateur",
+        "emailUtilisateur",
+        "mdpHacheUtilisateur",
+        "email_verifie",
+        "token_verification",
+        "expirationTokenEmail"
+    ];
     }
 
     protected function construireDepuisTableauSQL(array $objetTableau): AbstractDataObject
     {
+
         return new Utilisateur($objetTableau['loginUtilisateur'],
             $objetTableau['nomUtilisateur'],
             $objetTableau['prenomUtilisateur'],
             $objetTableau['emailUtilisateur'],
-            $objetTableau['mdpHacheUtilisateur']
+            $objetTableau['mdpHacheUtilisateur'],
+            $objetTableau['email_verifie'],
+            $objetTableau['token_verification'],
+            expirationTokenEmail: isset($objetTableau['expirationTokenEmail']) && $objetTableau['expirationTokenEmail'] !== null
+                ? new \DateTime($objetTableau['expirationTokenEmail'])
+                : null
         );
     }
 
     protected function formatTableauSQL(AbstractDataObject $objet): array
     {
         /** @var Utilisateur $objet */
-        return array(
+        return [
             'loginUtilisateurTag' => $objet->getLogin(),
             'nomUtilisateurTag' => $objet->getNom(),
             'prenomUtilisateurTag' => $objet->getPrenom(),
             'emailUtilisateurTag' => $objet->getEmail(),
-            'mdpHacheUtilisateurTag' => $objet->getMdpHache()
-        );
+            'mdpHacheUtilisateurTag' => $objet->getMdpHache(),
+            'email_verifieTag' => $objet->getEmailVerifie() ? 1 : 0,
+            'token_verificationTag' => $objet->getTokenVerification(),
+            'expirationTokenEmailTag' => $objet->getExpirationTokenEmail()?->format('Y-m-d H:i:s')
+        ];
     }
 
     /**
@@ -55,7 +73,7 @@ class UtilisateurRepository extends AbstractRepository implements UtilisateurRep
     public function recupererParEmail($email) : array {
         $pdoStatement = $this->connexionBaseDeDonnees->getPdo()->prepare(
             "SELECT DISTINCT 
-                        loginUtilisateur, nomUtilisateur, prenomUtilisateur, emailUtilisateur, mdpHacheUtilisateur
+                        loginUtilisateur, nomUtilisateur, prenomUtilisateur, emailUtilisateur, mdpHacheUtilisateur, email_verifie, token_verification, expirationTokenEmail
                         FROM Utilisateur
                         WHERE emailUtilisateur = :email");
         $pdoStatement->execute(['email' => $email]);
@@ -70,7 +88,10 @@ class UtilisateurRepository extends AbstractRepository implements UtilisateurRep
                 nom: $utilisateur["nomUtilisateur"],
                 prenom: $utilisateur["prenomUtilisateur"],
                 email: $utilisateur["emailUtilisateur"],
-                mdpHache: $utilisateur["mdpHacheUtilisateur"]
+                mdpHache: $utilisateur["mdpHacheUtilisateur"],
+                email_verifie: $utilisateur["email_verifie"],
+                token_verification: $utilisateur["token_verification"],
+                expirationTokenEmail: isset($objetTableau['expirationTokenEmail']) && $objetTableau['expirationTokenEmail'] !== null ? new \DateTime($objetTableau['expirationTokenEmail'])  : null
             );
         }
         return $utilisateurs;
@@ -108,7 +129,7 @@ class UtilisateurRepository extends AbstractRepository implements UtilisateurRep
     public function recupererParToken(string $token): ?Utilisateur
     {
         $sql = "
-        SELECT u.loginUtilisateur, u.nomUtilisateur, u.prenomUtilisateur, u.emailUtilisateur, u.mdpHacheUtilisateur
+        SELECT u.loginUtilisateur, u.nomUtilisateur, u.prenomUtilisateur, u.emailUtilisateur, u.mdpHacheUtilisateur, u.email_verifie, u.token_verification, u.expirationTokenEmail
         FROM Utilisateur u
         JOIN reinitialisation_mdp r ON u.emailUtilisateur = r.email
         WHERE r.token = :token
@@ -128,7 +149,45 @@ class UtilisateurRepository extends AbstractRepository implements UtilisateurRep
             nom: $data["nomUtilisateur"],
             prenom: $data["prenomUtilisateur"],
             email: $data["emailUtilisateur"],
-            mdpHache: $data["mdpHacheUtilisateur"]
+            mdpHache: $data["mdpHacheUtilisateur"],
+            email_verifie: $data["email_verifie"],
+            token_verification: $data["token_verification"],
+            expirationTokenEmail: isset($data["expirationTokenEmail"]) && $data["expirationTokenEmail"] !== null
+                ? new \DateTime($data["expirationTokenEmail"])
+                : null
+        );
+    }
+
+
+    public function recupererParTokenConfirmation(string $token): ?Utilisateur
+    {
+        $sql = "
+        SELECT loginUtilisateur, nomUtilisateur, prenomUtilisateur, emailUtilisateur,
+               mdpHacheUtilisateur, email_verifie, token_verification, expirationTokenEmail
+        FROM Utilisateur
+        WHERE token_verification = :token
+        LIMIT 1
+    ";
+
+        $stmt = $this->connexionBaseDeDonnees->getPdo()->prepare($sql);
+        $stmt->execute(['token' => $token]);
+        $row = $stmt->fetch(\PDO::FETCH_ASSOC);
+
+        if (!$row) {
+            return null;
+        }
+
+        return new Utilisateur(
+            login: $row["loginUtilisateur"],
+            nom: $row["nomUtilisateur"],
+            prenom: $row["prenomUtilisateur"],
+            email: $row["emailUtilisateur"],
+            mdpHache: $row["mdpHacheUtilisateur"],
+            email_verifie: $row["email_verifie"],
+            token_verification: $row["token_verification"],
+            expirationTokenEmail: isset($row["expirationTokenEmail"]) && $row["expirationTokenEmail"] !== null
+                ? new \DateTime($row["expirationTokenEmail"])
+                : null
         );
     }
 
@@ -178,7 +237,7 @@ class UtilisateurRepository extends AbstractRepository implements UtilisateurRep
             $utilisateurs[] = new Utilisateur(
                 login: $utilisateur["loginUtilisateur"],
                 nom: $utilisateur["nomUtilisateur"],
-                prenom: $utilisateur["prenomUtilisateur"]
+                prenom: $utilisateur["prenomUtilisateur"],
             );
         }
         return $utilisateurs;

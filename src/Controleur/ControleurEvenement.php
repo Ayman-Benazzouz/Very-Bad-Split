@@ -55,7 +55,7 @@ class ControleurEvenement extends ControleurGenerique
 
     #[Route(path: '/mesEvenements', name:'afficherListeMesEvenements', methods:["GET"])]
     public function afficherListeMesEvenements() : Response {
-        if(!$this->connexionUtilisateur->estConnecte()) {
+        if(!$this->connexionUtilisateurSession->estConnecte()) {
             return $this->redirection("afficherFormulaireConnexion");
         }
         $login = $this->connexionUtilisateurSession->getLoginUtilisateurConnecte();

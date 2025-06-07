@@ -9,27 +9,57 @@ use PDO;
 
 class ParticipantDepenseRepository extends AbstractRepository implements ParticipantDepenseRepositoryInterface
 {
-    public function __construct(ConnexionBaseDeDonneesInterface $connexionBaseDeDonnees,
-                                private readonly DepenseRepositoryInterface $depenseRepository,
-                                private readonly UtilisateurRepositoryInterface $utilisateurRepository) {
+    /**
+     * Constructeur du repository ParticipantDepense
+     * 
+     * @param ConnexionBaseDeDonneesInterface $connexionBaseDeDonnees Connexion à la base de données
+     * @param DepenseRepositoryInterface $depenseRepository Repository pour les dépenses
+     * @param UtilisateurRepositoryInterface $utilisateurRepository Repository pour les utilisateurs
+     */
+    public function __construct(
+        ConnexionBaseDeDonneesInterface $connexionBaseDeDonnees,
+        private readonly DepenseRepositoryInterface $depenseRepository,
+        private readonly UtilisateurRepositoryInterface $utilisateurRepository
+    ) {
         parent::__construct($connexionBaseDeDonnees);
     }
 
+    /**
+     * Retourne le nom de la table en base de données
+     * 
+     * @return string Nom de la table
+     */
     protected function getNomTable(): string
     {
         return "ParticipantDepense";
     }
 
+    /**
+     * Retourne le nom de la clé primaire de la table
+     * 
+     * @return string Nom de la clé primaire
+     */
     protected function getNomClePrimaire(): string
     {
         return "idDepense,loginParticipant";
     }
 
+    /**
+     * Retourne les noms des colonnes de la table
+     * 
+     * @return array Noms des colonnes
+     */
     protected function getNomsColonnes(): array
     {
         return ["idDepense", "loginParticipant"];
     }
 
+    /**
+     * Construit un objet ParticipantDepense à partir d'un tableau de données SQL
+     * 
+     * @param array $objetTableau Données issues de la base de données
+     * @return AbstractDataObject Objet ParticipantDepense construit
+     */
     protected function construireDepuisTableauSQL(array $objetTableau): AbstractDataObject
     {
         return new ParticipantDepense($this->depenseRepository->recupererParClePrimaire($objetTableau['idDepense']),
@@ -37,6 +67,12 @@ class ParticipantDepenseRepository extends AbstractRepository implements Partici
         );
     }
 
+    /**
+     * Formate un objet ParticipantDepense en tableau pour l'insertion SQL
+     * 
+     * @param AbstractDataObject $objet Objet à formater
+     * @return array Tableau formaté pour SQL
+     */
     protected function formatTableauSQL(AbstractDataObject $objet): array
     {
         /** @var ParticipantDepense $objet */
@@ -46,6 +82,12 @@ class ParticipantDepenseRepository extends AbstractRepository implements Partici
         );
     }
 
+    /**
+     * Récupère tous les utilisateurs qui participent à une dépense
+     *
+     * @param int $idDepense Identifiant de la dépense
+     * @return Utilisateur[] Tableau d'objets Utilisateur participant à la dépense
+     */
     public function recupererUtilisateursParticipantsParDepense(int $idDepense): array
     {
         $sql = "SELECT DISTINCT 
@@ -71,6 +113,13 @@ class ParticipantDepenseRepository extends AbstractRepository implements Partici
         return $utilisateurs;
     }
 
+    /**
+     * Remplace tous les participants d'une dépense par une nouvelle liste
+     *
+     * @param int $idDepense Identifiant de la dépense
+     * @param Utilisateur[] $nouveauxParticipants Tableau des nouveaux utilisateurs participants
+     * @return void
+     */
     public function remplacerParticipantsDepense(int $idDepense, array $nouveauxParticipants): void
     {
         $sql = "DELETE FROM " . $this->getNomTable() . " WHERE idDepense = :idDepense";

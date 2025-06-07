@@ -35,7 +35,12 @@ class UtilisateurService implements UtilisateurServiceInterface
         return $utilisateur;
     }
 
-    public function recupererUtilisateursParEmail($mailUtilisateur, $autoriserNull = true) : ?array {
+    /**
+     * Récupère tous les utilisateurs
+     *
+     * @return Utilisateur[] Tableau d'objets Utilisateur
+     */
+    public function recupererUtilisateursParEmail(string $mailUtilisateur, bool $autoriserNull = true) : ?array {
         $utilisateurs = $this->utilisateurRepository->recupererParEmail($mailUtilisateur);
         if(!$autoriserNull && empty($utilisateurs)) {
             throw new ServiceException("Aucun compte associé à cette adresse email", Response::HTTP_NOT_FOUND);

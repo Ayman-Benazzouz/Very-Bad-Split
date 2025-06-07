@@ -17,7 +17,6 @@
                                         <input id="login" name="login" class="input is-large" type="text" placeholder="rlebreton" minlength="3" maxlength="30" required>
                                         <span class="icon is-left"><ion-icon name="person"></ion-icon></span>
                                     </div>
-                                    <p id="message-login" class="help is-danger"></p>
                                 </div>
                                 <div class="field">
                                     <label class="label is-size-4" for="email">Email</label>
@@ -25,7 +24,6 @@
                                         <input id="email" name="email" class="input is-large" type="email" placeholder="rlebreton@yopmail.com" maxlength="255" required>
                                         <span class="icon is-small is-left"><ion-icon name="mail"></ion-icon></span>
                                     </div>
-                                    <p id="message-email" class="help is-danger"></p>
                                 </div>
                             </div>
                         </div>
@@ -69,7 +67,7 @@
                         <input type="hidden" name="controleur" value="utilisateur">
                         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                         <div class="buttons is-centered">
-                            <button id="btn-submit" class="button has-background-black is-size-4" type="submit">
+                            <button class="button has-background-black is-size-4">
                                 <span class="icon is-left"><ion-icon name="person-add"></ion-icon></span>
                                 <span>S'inscrire</span>
                             </button>

@@ -3,12 +3,10 @@
  */
 function supprimerEvenementListe(button) {
     let idEvenement = button.dataset.idEvenement;
-    let tokenCSRF = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
     let URL = apiBase + "evenements/" + idEvenement;
 
     fetch(URL, {method: "DELETE",
                     headers: {
-                        'CSRF-Token': tokenCSRF,
                         'Accept': 'application/json',
                         'Content-type': 'application/json; charset=UTF-8'
                     }})
@@ -31,12 +29,10 @@ document.querySelectorAll('button.delete.evenement').forEach(button => {
  */
 function supprimerEvenement(button) {
     let idEvenement = button.dataset.idEvenement;
-    let tokenCSRF = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
     let URL = apiBase + "evenements/" + idEvenement;
 
     fetch(URL, {method: "DELETE",
         headers: {
-            'CSRF-Token': tokenCSRF,
             'Accept': 'application/json',
             'Content-type': 'application/json; charset=UTF-8'
         }})
@@ -59,13 +55,11 @@ document.querySelectorAll('button.is-danger.evenement').forEach(button => {
 function mettreAJourEvenement(input) {
     let idEvenement = input.dataset.idEvenement;
     let nouveauTitre = input.value.trim();
-    let tokenCSRF = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
     let URL = apiBase + "evenements/" + idEvenement;
 
     return fetch(URL, {method: "PATCH",
         body: JSON.stringify({ titre: nouveauTitre }),
         headers: {
-            'CSRF-Token': tokenCSRF,
             'Accept': 'application/json',
             'Content-type': 'application/json; charset=UTF-8'
         }})
@@ -242,12 +236,10 @@ document.getElementById('depense-modifier').addEventListener('click', function(e
  */
 function supprimerDepense(button) {
     let idDepense = button.dataset.idDepense;
-    let tokenCSRF = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
     let URL = apiBase + "depenses/" + idDepense;
 
     fetch(URL, {method: "DELETE",
                     headers: {
-                        'CSRF-Token': tokenCSRF,
                         'Accept': 'application/json',
                         'Content-type': 'application/json; charset=UTF-8'
                     }})
@@ -327,12 +319,10 @@ document.getElementById('ajout-membre').addEventListener('click', function(event
 function supprimerMembre(button) {
     let idEvenement = button.dataset.idEvenement;
     let idMembre = button.dataset.idMembre;
-    let tokenCSRF = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
     let URL = apiBase + "evenements/" + idEvenement + "/utilisateurs/" + idMembre;
 
     fetch(URL, {method: "DELETE",
                     headers: {
-                        'CSRF-Token': tokenCSRF,
                         'Accept': 'application/json',
                         'Content-type': 'application/json; charset=UTF-8'
                     }})
@@ -355,12 +345,10 @@ document.querySelectorAll('button.delete.membre').forEach(button => {
  */
 function quitterEvenement(button) {
     let idEvenement = button.dataset.idEvenement;
-    let tokenCSRF = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
     let URL = apiBase + "evenements/" + idEvenement + "/quitter";
 
     fetch(URL, {method: "DELETE",
                     headers: {
-                        'CSRF-Token': tokenCSRF,
                         'Accept': 'application/json',
                         'Content-type': 'application/json; charset=UTF-8'
                     }})
@@ -393,56 +381,3 @@ function afficherFlash(message, type = "is-success") {
         flash.classList.add("is-hidden");
     }, 5000);
 }
-
-document.addEventListener('DOMContentLoaded', () => {
-    const loginInput = document.getElementById('login');
-    const emailInput = document.getElementById('email');
-    const loginMsg = document.getElementById('message-login');
-    const emailMsg = document.getElementById('message-email');
-    const submitBtn = document.getElementById('btn-submit');
-
-    let loginOK = true;
-    let emailOK = true;
-
-    if (loginInput) {
-        loginInput.addEventListener('input', () => {
-            const login = loginInput.value.trim();
-            if (login.length >= 3) {
-                fetch(`/api/utilisateurs/verifier-login/${encodeURIComponent(login)}`)
-                    .then(res => res.json())
-                    .then(data => {
-                        loginOK = !data.existe;
-                        loginMsg.textContent = loginOK ? '' : 'Ce login est déjà pris.';
-                        updateSubmit();
-                    });
-            }
-        });
-    }
-
-    if (emailInput) {
-        const ancienEmail = emailInput.dataset.ancienEmail ?? null;
-        emailInput.addEventListener('input', () => {
-            const email = emailInput.value.trim();
-            if (ancienEmail && email === ancienEmail) {
-                emailOK = true;
-                emailMsg.textContent = '';
-                updateSubmit();
-                return;
-            }
-
-            if (email.includes('@')) {
-                fetch(`/api/utilisateurs/verifier-email/${encodeURIComponent(email)}`)
-                    .then(res => res.json())
-                    .then(data => {
-                        emailOK = !data.existe;
-                        emailMsg.textContent = emailOK ? '' : 'Cet email est déjà utilisé.';
-                        updateSubmit();
-                    });
-            }
-        });
-    }
-
-    function updateSubmit() {
-        if (submitBtn) submitBtn.disabled = !(loginOK && emailOK);
-    }
-});

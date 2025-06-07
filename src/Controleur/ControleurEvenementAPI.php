@@ -30,7 +30,6 @@ class ControleurEvenementAPI extends ControleurGenerique
             if (!empty($contenu)) {
                 $nomEvenement = $data['titre'];
             }
-            $csrf = $request->headers->get('CSRF-Token'); // Pas utilisé pour le moment
             $login = $this->connexionUtilisateur->getLoginUtilisateurConnecte();
             $this->evenementService->mettreAJourEvenement($idEvenement, $login, $nomEvenement);
             return new JsonResponse('', Response::HTTP_OK);
@@ -42,7 +41,6 @@ class ControleurEvenementAPI extends ControleurGenerique
     #[Route(path: '/api/evenements/{idEvenement}', name:'supprimerEvenementAPI', methods:["DELETE"])]
     public function supprimer(Request $request, $idEvenement): Response {
         try {
-            $csrf = $request->headers->get('CSRF-Token'); // Pas utilisé pour le moment
             $login = $this->connexionUtilisateur->getLoginUtilisateurConnecte();
             $this->evenementService->supprimerEvenement($idEvenement, $login);
             return new JsonResponse('', Response::HTTP_OK);
@@ -54,7 +52,6 @@ class ControleurEvenementAPI extends ControleurGenerique
     #[Route(path: '/api/evenements/{idEvenement}/utilisateurs/{login}', name:'ajouterMembreAPI', methods:["POST"])]
     public function ajouterMembre(Request $request, $idEvenement, $login): Response {
         try {
-            $csrf = $request->headers->get('CSRF-Token'); // Pas utilisé pour le moment
             $loginProprietaire = $this->connexionUtilisateur->getLoginUtilisateurConnecte();
             $membreEvenement = $this->evenementService->ajouterMembre($idEvenement, $loginProprietaire, $login);
             $response = [
@@ -70,7 +67,6 @@ class ControleurEvenementAPI extends ControleurGenerique
     #[Route(path: '/api/evenements/{idEvenement}/utilisateurs/{login}', name:'supprimerMembreAPI', methods:["DELETE"])]
     public function supprimerMembre(Request $request, $idEvenement, $login): Response {
         try {
-            $csrf = $request->headers->get('CSRF-Token'); // Pas utilisé pour le moment
             $loginProprietaire = $this->connexionUtilisateur->getLoginUtilisateurConnecte();
             $this->evenementService->supprimerMembre($idEvenement, $loginProprietaire, $login);
             return new JsonResponse('', Response::HTTP_OK);
@@ -82,7 +78,6 @@ class ControleurEvenementAPI extends ControleurGenerique
     #[Route(path: '/api/evenements/{idEvenement}/quitter', name:'quitterEvenementAPI', methods:["DELETE"])]
     public function quitterEvenement(Request $request, $idEvenement): Response {
         try {
-            $csrf = $request->headers->get('CSRF-Token'); // Pas utilisé pour le moment
             $login = $this->connexionUtilisateur->getLoginUtilisateurConnecte();
             $this->evenementService->quitterEvenement($idEvenement, $login);
             return new JsonResponse('', Response::HTTP_OK);

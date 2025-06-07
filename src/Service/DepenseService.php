@@ -106,6 +106,7 @@ class DepenseService implements DepenseServiceInterface
             "participants" => $nouveauParticipants
         ];
     }
+
     public function mettreAJourDepense(int $idDepense, ?string $loginModifieurDepense, ?string $titre, ?float $montant, ?string $payeur, ?string $devise, ?float $montantDevise, array $participants): array {
         if (!isset($loginModifieurDepense)) {
             throw new ServiceException("Il faut être connecté pour effectuer cette action", Response::HTTP_UNAUTHORIZED);

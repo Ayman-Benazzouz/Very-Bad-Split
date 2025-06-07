@@ -39,20 +39,4 @@ class ControleurUtilisateurAPI extends ControleurGenerique
             );
         }
     }
-
-    #[Route(path: '/api/utilisateurs/verifier-login/{login}', name: 'verifierLoginAPI', methods: ['GET'])]
-    public function verifierLogin(string $login): JsonResponse {
-        $existe = $this->utilisateurService->recupererUtilisateurParLogin($login);
-            return new JsonResponse(['existe' => $existe != null]);
-
-    }
-
-    #[Route(path: '/api/utilisateurs/verifier-email/{email}', name: 'verifierEmailAPI', methods: ['GET'])]
-    public function verifierEmail(string $email): JsonResponse {
-        $existe = $this->utilisateurService->recupererUtilisateursParEmail($email); // bool
-        return new JsonResponse(['existe' => $existe != null]);
-    }
-
-
-
 }

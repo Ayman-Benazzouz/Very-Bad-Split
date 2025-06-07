@@ -74,7 +74,6 @@ class ControleurDepenseAPI extends ControleurGenerique
             $montant = $data['montantEur'];
             $payeur = $data['payeur'];
             $participants = $data['participants'];
-            $csrf = $request->headers->get('CSRF-Token'); // Pas utilisé pour le moment
 
             $donnees = $this->depenseService->creerDepense(
                 idEvenement: $idEvenement,
@@ -117,7 +116,6 @@ class ControleurDepenseAPI extends ControleurGenerique
             $devise = $data['devise'];
             $montantDevise = $data['montant'];
             $participants = $data['participants'];
-            $csrf = $request->headers->get('CSRF-Token'); // Pas utilisé pour le moment
 
             $donnees = $this->depenseService->mettreAJourDepense(
                 idDepense: $idDepense,
@@ -152,7 +150,6 @@ class ControleurDepenseAPI extends ControleurGenerique
     #[Route(path: '/api/depenses/{idDepense}', name:'supprimerDepenseAPI', methods:["DELETE"])]
     public function supprimer(Request $request, $idDepense): Response {
         try {
-            $csrf = $request->headers->get('CSRF-Token'); // Pas utilisé pour le moment
             $login = $this->connexionUtilisateur->getLoginUtilisateurConnecte();
             $this->depenseService->supprimerDepense($idDepense, $login);
             return new JsonResponse('', Response::HTTP_OK);

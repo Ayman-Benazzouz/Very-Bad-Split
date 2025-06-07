@@ -1,38 +1,29 @@
-document.addEventListener("DOMContentLoaded", function () {
-    const form = document.getElementById("form-depense");
+async function convertirMontantEnEur() {
+    const montant = parseFloat(document.getElementById("montant").value);
+    const devise = document.getElementById("devise").value;
 
-    if (!form){
-        return;
+    if (!montant || montant <= 0) {
+        afficherFlash("Montant invalide", "is-danger");
+        return false; // echec
     }
 
-    form.addEventListener("submit", async function (e) {
-        e.preventDefault();
+    try {
+        const res = await fetch(`https://api.exchangerate.host/convert?access_key=0dc151f36b9e3e5c4065f5c30a392954&from=${devise}&to=EUR&amount=${montant}`);
+        const data = await res.json();
 
-        const montant = parseFloat(document.getElementById("montant").value);
-        const devise = document.getElementById("devise").value;
-
-        if (!montant || montant <= 0) {
-            afficherFlash("Montant invalide", "is-danger");
-            return;
+        if (!data.success) {
+            afficherFlash("Erreur lors de la conversion.", "is-danger");
+            return false; // echec
         }
 
-        try {
-            const res = await fetch(`https://api.exchangerate.host/convert?access_key=0dc151f36b9e3e5c4065f5c30a392954&from=${devise}&to=EUR&amount=${montant}`);
-            const data = await res.json();
+        const montantEuro = data.result;
+        document.getElementById("montant_eur").value = montantEuro.toFixed(2);
 
-            if (!data.success) {
-                afficherFlash("Erreur lors de la conversion.", "is-danger");
-                return;
-            }
+        return true; // succès
 
-            const montantEuro = data.result;
-            document.getElementById("montant_eur").value = montantEuro.toFixed(2);
-
-            this.submit();
-
-        } catch (error) {
-            alert("Erreur réseau lors de la conversion.");
-            console.error(error);
-        }
-    });
-});
+    } catch (error) {
+        afficherFlash("Erreur réseau lors de la conversion.", "is-danger");
+        console.error(error);
+        return false; // echec
+    }
+}

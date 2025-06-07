@@ -29,7 +29,16 @@ class UtilisateurService implements UtilisateurServiceInterface
         return $utilisateurs;
     }
 
-    public function creerUtilisateur($login, $prenom, $nom, $mdp, $mdp2, $email) : void {
+    public function recupererUtilisateurParToken($token): ?Utilisateur {
+        $utilisateur = $this->utilisateurRepository->recupererParTokenConfirmation($token);
+        if (!$utilisateur) {
+            throw new ServiceException("Aucun compte associé à ce token", Response::HTTP_NOT_FOUND);
+        }
+        return $utilisateur;
+    }
+
+
+    public function creerUtilisateur($login, $prenom, $nom, $mdp, $mdp2, $email, $token_verification, $expirationTokenEmail) : void {
         if (!isset($login, $prenom, $nom, $mdp, $mdp2, $email)) {
             throw new ServiceException("Login, prenom, nom, email ou mot de passe manquant.");
         }
@@ -43,6 +52,7 @@ class UtilisateurService implements UtilisateurServiceInterface
         $checkUtilisateur = $this->utilisateurRepository->recupererParClePrimaire($login);
 
 
+
         if($checkUtilisateur) {
             throw new ServiceException("Le login est déjà pris.");
         }
@@ -51,18 +61,30 @@ class UtilisateurService implements UtilisateurServiceInterface
             throw new ServiceException("Cet email existe déjà.");
         }
 
+
+
         $utilisateur = new Utilisateur(
             login: $login,
             nom: $nom,
             prenom: $prenom,
             email: $email,
-            mdpHache: MotDePasse::hacher($mdp)
+            mdpHache: MotDePasse::hacher($mdp),
+            email_verifie: false,
+            token_verification: $token_verification,
+            expirationTokenEmail: $expirationTokenEmail
         );
 
         if (!$this->utilisateurRepository->ajouter($utilisateur)) {
             throw new ServiceException("Une erreur est survenue lors de la création de l'utilisateur.");
         }
+
     }
+    public function mettreAJourDepuisObjet(Utilisateur $utilisateur): void
+    {
+        $this->utilisateurRepository->mettreAJour($utilisateur);
+    }
+
+
 
     public function mettreAJour($login, $prenom, $nom, $mdpActuel, $mdp, $mdp2, $email): void
     {
@@ -114,6 +136,18 @@ class UtilisateurService implements UtilisateurServiceInterface
         if ($utilisateur == null || !MotDePasse::verifier($mdp, $utilisateur->getMdpHache())) {
             throw new ServiceException("Login ou mot de passe incorrect.");
         }
+
+
+        if (!$utilisateur->getEmailVerifie()) {
+            $expiration = $utilisateur->getExpirationTokenEmail();
+
+            if ($expiration === null || $expiration < new \DateTime()) {
+                throw new ServiceException("Votre lien de confirmation a expiré. Veuillez en demander un nouveau.");
+            }
+
+            throw new ServiceException("Votre adresse email n’a pas encore été confirmée.");
+        }
+
         return $utilisateur->getLogin();
     }
 

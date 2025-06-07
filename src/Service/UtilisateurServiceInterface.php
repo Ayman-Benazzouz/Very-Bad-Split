@@ -10,7 +10,7 @@ interface UtilisateurServiceInterface
 
     public function recupererUtilisateursParEmail($mailUtilisateur, $autoriserNull = true): ?array;
 
-    public function creerUtilisateur($login, $prenom, $nom, $mdp, $mdp2, $email): void;
+    public function creerUtilisateur($login, $prenom, $nom, $mdp, $mdp2, $email, $token, $expiration): void;
 
     public function mettreAJour($login, $prenom, $nom, $mdpActuel, $mdp, $mdp2, $email): void;
 

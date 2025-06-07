@@ -66,7 +66,10 @@ class MembreEvenementRepository extends AbstractRepository implements MembreEven
                 nom: $utilisateur["nomUtilisateur"],
                 prenom: $utilisateur["prenomUtilisateur"],
                 email: $utilisateur["emailUtilisateur"],
-                mdpHache: $utilisateur["mdpHacheUtilisateur"]
+                mdpHache: $utilisateur["mdpHacheUtilisateur"],
+                email_verifie: $data["email_verifie"],
+                token_verification: $data["token_verification"],
+                expirationTokenEmail: $data["expirationTokenEmail"]
             );
         }
 

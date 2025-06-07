@@ -38,19 +38,20 @@ class UtilisateurRepository extends AbstractRepository implements UtilisateurRep
 
     protected function construireDepuisTableauSQL(array $objetTableau): AbstractDataObject
     {
-
-        return new Utilisateur($objetTableau['loginUtilisateur'],
-            $objetTableau['nomUtilisateur'],
-            $objetTableau['prenomUtilisateur'],
-            $objetTableau['emailUtilisateur'],
-            $objetTableau['mdpHacheUtilisateur'],
-            $objetTableau['email_verifie'],
-            $objetTableau['token_verification'],
+        return new Utilisateur(
+            login: $objetTableau['loginUtilisateur'] ?? '',
+            nom: $objetTableau['nomUtilisateur'] ?? '',
+            prenom: $objetTableau['prenomUtilisateur'] ?? '',
+            email: $objetTableau['emailUtilisateur'] ?? '',
+            mdpHache: $objetTableau['mdpHacheUtilisateur'] ?? '',
+            email_verifie: isset($objetTableau['email_verifie']) ? (bool)$objetTableau['email_verifie'] : false,
+            token_verification: $objetTableau['token_verification'] ?? null,
             expirationTokenEmail: isset($objetTableau['expirationTokenEmail']) && $objetTableau['expirationTokenEmail'] !== null
                 ? new \DateTime($objetTableau['expirationTokenEmail'])
                 : null
         );
     }
+
 
     protected function formatTableauSQL(AbstractDataObject $objet): array
     {

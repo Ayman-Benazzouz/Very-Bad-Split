@@ -32,10 +32,15 @@ class PhpMailerService implements PhpMailerServiceInterface
 
             $mail->isHTML(true);
             $mail->Subject = 'Réinitialisation de votre mot de passe';
-            $mail->Body = "Vous avez demandé une réinitialisation de mot de passe.<br>";
-            $mail->Body .= "Cliquez sur le lien suivant pour définir un nouveau mot de passe :<br>";
-            $mail->Body .= "<a href='$lienVerification' style='color: blue; text-decoration: underline;'>Réinitialiser mon mot de passe</a><br><br>";
-            $mail->Body .= "Ce lien expirera dans 15 minutes.";
+            $mail->Body = <<<HTML
+Vous avez demandé une réinitialisation de mot de passe.<br><br>
+Cliquez sur le lien suivant pour définir un nouveau mot de passe :<br>
+<a href="$lienVerification" style="color: blue; text-decoration: underline;">Réinitialiser mon mot de passe</a><br><br>
+Si cela ne fonctionne pas, copiez-collez ce lien dans votre navigateur :<br>
+<code>$lienVerification</code><br><br>
+Ce lien expirera dans 15 minutes.
+HTML;
+
 
 
 

@@ -106,38 +106,40 @@ class DepenseService implements DepenseServiceInterface
             "participants" => $nouveauParticipants
         ];
     }
-
-    public function mettreAJourDepense($idDepense, $loginModifieurDepense, $titre, $montant, $payeur, $devise, $montantDevise, $participants): Depense {
+    public function mettreAJourDepense(int $idDepense, ?string $loginModifieurDepense, ?string $titre, ?float $montant, ?string $payeur, ?string $devise, ?float $montantDevise, array $participants): array {
+        if (!isset($loginModifieurDepense)) {
+            throw new ServiceException("Il faut être connecté pour effectuer cette action", Response::HTTP_UNAUTHORIZED);
+        }
         /** @var Depense $depense */
         $depense = $this->depenseRepository->recupererParClePrimaire($idDepense);
         if (!isset($depense)) {
-            throw new ServiceException("Dépense inexistante");
+            throw new ServiceException("Dépense inexistante", Response::HTTP_NOT_FOUND);
         }
 
         $evenement = $depense->getEvenement();
         if ($this->membreEvenementRepository->recupererParClePrimaire($evenement->getId() . "," . $loginModifieurDepense) === null) {
-            throw new ServiceException("Vous n'avez pas de droits d'éditions sur cet événement");
+            throw new ServiceException("Vous n'avez pas de droits d'éditions sur cet événement", Response::HTTP_FORBIDDEN);
         }
         if (!isset($titre, $montant, $payeur, $devise, $montantDevise, $participants)) {
-            throw new ServiceException("Attributs manquants");
+            throw new ServiceException("Attributs manquants", Response::HTTP_BAD_REQUEST);
         }
         if (empty($participants)) {
-            throw new ServiceException("Il faut au moins un participant.");
+            throw new ServiceException("Il faut au moins un participant.", Response::HTTP_BAD_REQUEST);
         }
 
         $depense->setTitre($titre);
-        $depense->setMontant(floatval($montant));
+        $depense->setMontant($montant);
         $depense->setDevise($devise);
-        $depense->setMontantDevise(floatval($montantDevise));
+        $depense->setMontantDevise($montantDevise);
 
         /** @var Utilisateur $payeurUtilisateur */
         $payeurUtilisateur = $this->utilisateurRepository->recupererParClePrimaire($payeur);
 
         if (!isset($payeurUtilisateur)) {
-            throw new ServiceException("Le payeur n'existe pas");
+            throw new ServiceException("Le payeur n'existe pas", Response::HTTP_NOT_FOUND);
         }
         if ($this->membreEvenementRepository->recupererParClePrimaire($evenement->getId() . "," . $payeur) === null) {
-            throw new ServiceException("Le payeur n'est pas membre de l'événement.");
+            throw new ServiceException("Le payeur n'est pas membre de l'événement.", Response::HTTP_BAD_REQUEST);
         }
         $depense->setPayeur($payeurUtilisateur);
 
@@ -147,17 +149,19 @@ class DepenseService implements DepenseServiceInterface
             /** @var Utilisateur $utilisateur */
             $utilisateur = $this->utilisateurRepository->recupererParClePrimaire($loginParticipant);
             if($utilisateur === null) {
-                throw new ServiceException("Un des membres affecté à la dépense n'existe pas");
+                throw new ServiceException("Un des membres affecté à la dépense n'existe pas", Response::HTTP_NOT_FOUND);
             }
             if(!in_array($utilisateur, $membresEvenement)) {
-                throw new ServiceException("Un des membres affecté à la dépense n'est pas membre de l'événement.");
+                throw new ServiceException("Un des membres affecté à la dépense n'est pas membre de l'événement.", Response::HTTP_CONFLICT);
             }
             $nouveauParticipants[] = $utilisateur;
         }
         $this->participantDepenseRepository->remplacerParticipantsDepense($depense->getId(), $nouveauParticipants);
-
         $this->depenseRepository->mettreAJour($depense);
-        return $depense;
+        return [
+            "depense" => $depense,
+            "participants" => $nouveauParticipants
+        ];
     }
 
     public function supprimerDepense(int $idDepense, ?string $login): void {

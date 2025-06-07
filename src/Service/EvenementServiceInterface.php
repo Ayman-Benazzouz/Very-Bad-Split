@@ -21,7 +21,7 @@ interface EvenementServiceInterface
 
     public function recupererDonneesEvenement($codeEvenement): array;
 
-    public function mettreAJourEvenement(int $idEvenement, ?string $loginProprietaire, ?string $nomEvenement): void;
+    public function mettreAJourEvenement(int $idEvenement, ?string $login, ?string $nomEvenement): void;
 
     public function supprimerEvenement(int $idEvenement, ?string $login): void;
 

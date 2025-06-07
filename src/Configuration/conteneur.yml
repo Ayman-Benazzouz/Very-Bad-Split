@@ -78,11 +78,11 @@ services:
 
   App\VeryBadSplit\Controleur\ControleurDepense:
     class: App\VeryBadSplit\Controleur\ControleurDepense
-    arguments: ['@service_container', '@App\VeryBadSplit\Lib\ConnexionUtilisateurSession', '@App\VeryBadSplit\Service\DepenseService', '@App\VeryBadSplit\Service\EvenementService']
+    arguments: ['@service_container']
 
   App\VeryBadSplit\Controleur\ControleurDepenseAPI:
     class: App\VeryBadSplit\Controleur\ControleurDepenseAPI
-    arguments: [ '@service_container', '@App\VeryBadSplit\Lib\ConnexionUtilisateurJWT', '@App\VeryBadSplit\Service\DepenseService' ]
+    arguments: [ '@service_container', '@App\VeryBadSplit\Lib\ConnexionUtilisateurJWT', '@App\VeryBadSplit\Service\DepenseService', '@App\VeryBadSplit\Service\EvenementService' ]
 
   #Twig
   Twig\Loader\FilesystemLoader:

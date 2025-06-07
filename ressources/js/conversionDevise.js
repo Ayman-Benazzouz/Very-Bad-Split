@@ -1,10 +1,25 @@
-async function convertirMontantEnEur() {
-    const montant = parseFloat(document.getElementById("montant").value);
-    const devise = document.getElementById("devise").value;
+async function convertirMontantEnEur(contexte = null) {
+    if (!contexte) {
+        contexte = document.getElementById("montant-modifier") ? "modifier" : "creer";
+    }
+
+    const suffixe = contexte === "modifier" ? "-modifier" : "";
+
+    const montantElement = document.getElementById("montant" + suffixe);
+    const deviseElement = document.getElementById("devise" + suffixe);
+    const montantEurElement = document.getElementById("montant_eur" + suffixe);
+
+    if (!montantElement || !deviseElement || !montantEurElement) {
+        console.error("Éléments non trouvés pour le contexte: " + contexte);
+        return false;
+    }
+
+    const montant = parseFloat(montantElement.value);
+    const devise = deviseElement.value;
 
     if (!montant || montant <= 0) {
         afficherFlash("Montant invalide", "is-danger");
-        return false; // echec
+        return false;
     }
 
     try {
@@ -13,17 +28,17 @@ async function convertirMontantEnEur() {
 
         if (!data.success) {
             afficherFlash("Erreur lors de la conversion.", "is-danger");
-            return false; // echec
+            return false;
         }
 
         const montantEuro = data.result;
-        document.getElementById("montant_eur").value = montantEuro.toFixed(2);
+        montantEurElement.value = montantEuro.toFixed(2);
 
-        return true; // succès
+        return true;
 
     } catch (error) {
         afficherFlash("Erreur réseau lors de la conversion.", "is-danger");
         console.error(error);
-        return false; // echec
+        return false;
     }
 }

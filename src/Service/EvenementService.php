@@ -141,8 +141,8 @@ class EvenementService implements EvenementServiceInterface
         ];
     }
 
-    public function mettreAJourEvenement(int $idEvenement, ?string $loginProprietaire, ?string $nomEvenement): void {
-        if (!isset($loginProprietaire)) {
+    public function mettreAJourEvenement(int $idEvenement, ?string $login, ?string $nomEvenement): void {
+        if ($login === null) {
             throw new ServiceException("Il faut être connecté pour mettre à jour un événement", Response::HTTP_UNAUTHORIZED);
         }
         if (!isset($nomEvenement)) {
@@ -155,7 +155,7 @@ class EvenementService implements EvenementServiceInterface
         if (!isset($evenement)) {
             throw new ServiceException("Événement inexistant", Response::HTTP_NOT_FOUND);
         }
-        if ($this->membreEvenementRepository->recupererParClePrimaire($idEvenement . "," . $loginProprietaire) === null) {
+        if ($this->membreEvenementRepository->recupererParClePrimaire($idEvenement . "," . $login) === null) {
             throw new ServiceException("Vous n'avez pas de droits d'édition sur cet événement", Response::HTTP_FORBIDDEN);
         }
 

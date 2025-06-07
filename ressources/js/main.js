@@ -53,52 +53,70 @@ document.querySelectorAll('button.is-danger.evenement').forEach(button => {
     });
 });
 
+/**
+ * @param {HTMLElement} input La balise <input> cliquée
+ */
+function mettreAJourEvenement(input) {
+    let idEvenement = input.dataset.idEvenement;
+    let nouveauTitre = input.value.trim();
+    let tokenCSRF = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+    let URL = apiBase + "evenements/" + idEvenement;
+
+    return fetch(URL, {method: "PATCH",
+        body: JSON.stringify({ titre: nouveauTitre }),
+        headers: {
+            'CSRF-Token': tokenCSRF,
+            'Accept': 'application/json',
+            'Content-type': 'application/json; charset=UTF-8'
+        }})
+        .then(response => {
+            if (response.status === 200) {
+                return true;
+            }
+        });
+}
+
 function templateDepense(depense, participants) {
-    // Fait avec Claude.ai
-    // 1. Récupérer le template
     const template = document.getElementById('template-depense');
     const clone = template.content.cloneNode(true);
 
-    // 2. Remplir les données de base
+    clone.querySelector('.box.media').setAttribute('data-depense-id', depense.id);
     clone.querySelector('.depense-titre').textContent = depense.titre;
     clone.querySelector('.depense-date').textContent = depense.date;
     clone.querySelector('.depense-montant').textContent = depense.montant.toFixed(2).replace('.', ',');
     clone.querySelector('.depense-payeur').textContent = `${depense.payeur.prenom} ${depense.payeur.nom}`;
 
-    // 3. Créer la liste des participants (initiales)
     const participantsSpan = clone.querySelector('.depense-participants');
     participants.forEach(participant => {
         const span = document.createElement('span');
         span.className = 'liste-membre-item';
-        const initiales = participant.prenom.charAt(0).toUpperCase() + participant.nom.charAt(0).toUpperCase();
-        span.textContent = initiales;
+        span.textContent = participant.prenom.charAt(0).toUpperCase() + participant.nom.charAt(0).toUpperCase();
         participantsSpan.appendChild(span);
     });
 
-    // 4. Gérer les boutons d'édition/suppression si membre
     const editLink = clone.querySelector('.depense-edit-link');
     const deleteBtn = clone.querySelector('.delete');
 
     editLink.style.display = 'block';
-    editLink.href = `/depense/${depense.id}/modifier`; // Adaptez selon votre route
+    editLink.addEventListener('click', function(e) {
+        e.preventDefault();
+        ouvrirModaleModifierDepense(depense.id);
+    });
 
     deleteBtn.style.display = 'block';
     deleteBtn.setAttribute('data-id-depense', depense.id);
 
-    // Attacher l'événement de suppression
     deleteBtn.addEventListener('click', function() {
         supprimerDepense(this);
     });
 
-    // 5. Ajouter à la liste des dépenses
-    // Adaptez le sélecteur selon votre structure HTML
     document.getElementById('liste-depenses').appendChild(clone);
 }
 
 async function ajouterDepense() {
-    const conversionReussie = await convertirMontantEnEur();
+    const conversionReussie = await convertirMontantEnEur("creer");
     if (!conversionReussie) {
-        return; // Arrêter si la conversion a échoué
+        return;
     }
 
     const titreElement = document.getElementById('titre');
@@ -130,7 +148,6 @@ async function ajouterDepense() {
     let URL = apiBase + "depenses";
 
     let response = await fetch(URL, {
-        // Ajouter la méthode 'POST'
         method: "POST",
         headers: {
             'Accept': 'application/json',
@@ -154,6 +171,70 @@ async function ajouterDepense() {
 document.getElementById('ajout-depense').addEventListener('click', function(event) {
     event.preventDefault()
     ajouterDepense();
+});
+
+async function mettreAJourDepense() {
+    const conversionReussie = await convertirMontantEnEur("modifier");
+    if (!conversionReussie) {
+        return;
+    }
+
+    const titreElement = document.getElementById('titre-modifier');
+    const montantDeviseElement = document.getElementById('montant-modifier');
+    const deviseElement = document.getElementById('devise-modifier');
+    const payeurElement = document.getElementById('payeur-modifier');
+    const participantsElement = document.getElementById('participants-modifier');
+    const montantElement = document.getElementById('montant_eur-modifier');
+    const idDepenseElement = document.getElementById('idDepense-modifier');
+
+    const titre = titreElement.value;
+    const montantDevise = parseFloat(montantDeviseElement.value);
+    const devise = deviseElement.value;
+    const payeur = payeurElement.value;
+    const participants = Array.from(participantsElement.selectedOptions).map(option => option.value);
+    const montantEur = parseFloat(montantElement.value);
+    const idDepense = parseInt(idDepenseElement.value);
+
+    const depenseData = {
+        titre: titre,
+        montant: montantDevise,
+        devise: devise,
+        montantEur: montantEur,
+        payeur: payeur,
+        participants: participants,
+    };
+
+    let URL = apiBase + "depenses/" + idDepense;
+
+    let response = await fetch(URL, {
+        method: "PATCH",
+        headers: {
+            'Accept': 'application/json',
+            'Content-type': 'application/json; charset=UTF-8'
+        },
+        body: JSON.stringify(depenseData)
+    });
+    if (response.status !== 200) {
+        // (traiter ça)
+        return;
+    }
+    let data = await response.json();
+    const dataDepense = data.depense;
+    const dataParticipants = data.participants;
+
+    const ancienneDiv = document.querySelector(`.box.media[data-depense-id="${dataDepense.id}"]`);
+    if (ancienneDiv) {
+        ancienneDiv.remove();
+    }
+
+    templateDepense(dataDepense, dataParticipants);
+    closeModal('modal-modifier-depense');
+    document.getElementById('form-modifier-depense').reset();
+}
+
+document.getElementById('depense-modifier').addEventListener('click', function(event) {
+    event.preventDefault()
+    mettreAJourDepense();
 });
 
 /**
@@ -185,16 +266,12 @@ document.querySelectorAll('button.delete.depense').forEach(button => {
 });
 
 function templateMembre(membre, evenement, loginProprietaire) {
-    // Fait avec Claude.ai
-    // 1. Récupérer le template
     const template = document.getElementById('template-membre');
     const clone = template.content.cloneNode(true);
 
-    // 2. Remplir les données
     clone.querySelector('.membre-nom').textContent = `${membre.prenom} ${membre.nom}`;
     clone.querySelector('.box').setAttribute('data-login', membre.login);
 
-    // 3. Gérer le bouton de suppression
     const boutonSuppr = clone.querySelector('.delete');
     if (loginProprietaire === evenement.proprietaire.login &&
         evenement.proprietaire.login !== membre.login) {
@@ -202,13 +279,11 @@ function templateMembre(membre, evenement, loginProprietaire) {
         boutonSuppr.setAttribute('data-id-evenement', evenement.idEvenement);
         boutonSuppr.setAttribute('data-id-membre', membre.login);
 
-        // Attacher l'événement de suppression
         boutonSuppr.addEventListener('click', function() {
             supprimerMembre(this);
         });
     }
 
-    // 4. Ajouter à la liste des membres
     document.getElementById('liste-membre').appendChild(clone);
 }
 
@@ -222,7 +297,6 @@ async function ajouterMembre() {
     let URL = apiBase + "evenements/" + idEvenement + "/utilisateurs/" + login;
 
     let response = await fetch(URL, {
-        // Ajouter la méthode 'POST'
         method: "POST",
         headers: {
             'Accept': 'application/json',
@@ -303,29 +377,6 @@ document.querySelectorAll('button.icon-container.quitter').forEach(button => {
         quitterEvenement(this);
     });
 });
-
-/**
- * @param {HTMLElement} input La balise <input> cliquée
- */
-function mettreAJourEvenement(input) {
-    let idEvenement = input.dataset.idEvenement;
-    let nouveauTitre = input.value.trim();
-    let tokenCSRF = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
-    let URL = apiBase + "evenements/" + idEvenement;
-
-    return fetch(URL, {method: "PATCH",
-                    body: JSON.stringify({ titre: nouveauTitre }),
-                    headers: {
-                        'CSRF-Token': tokenCSRF,
-                        'Accept': 'application/json',
-                        'Content-type': 'application/json; charset=UTF-8'
-                    }})
-        .then(response => {
-            if (response.status === 200) {
-                return true;
-            }
-        });
-}
 
 function afficherFlash(message, type = "is-success") {
     const flash = document.getElementById("flash-message");

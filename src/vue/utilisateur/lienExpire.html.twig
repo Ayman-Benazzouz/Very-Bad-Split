@@ -1,0 +1,21 @@
+{% extends "base.html.twig" %}
+
+{% block page_title %}Lien expiré{% endblock %}
+
+{% block page_content %}
+    <section class="section">
+        <div class="container box has-background-black-ter">
+            <div class="content has-text-centered">
+                <h2 class="title is-4 has-text-danger">Le lien de confirmation a expiré</h2>
+                <p class="has-text-white">
+                    Vous pouvez demander l’envoi d’un nouveau lien à l’adresse suivante :
+                </p>
+
+                <form action="{{ route('renvoyerLienConfirmation') }}" method="post" class="mt-4">
+                    <input type="hidden" name="email" value="{{ email }}">
+                    <button class="button is-link is-medium">Envoyer un nouveau lien</button>
+                </form>
+            </div>
+        </div>
+    </section>
+{% endblock %}

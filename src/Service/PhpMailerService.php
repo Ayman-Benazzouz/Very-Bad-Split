@@ -15,8 +15,7 @@ class PhpMailerService implements PhpMailerServiceInterface
 
     public function envoyerVerificationEmail(string $email, string $token): void
     {
-        $lienVerification = "http://localhost/very-bad-split/web/utilisateurs/verificationRedirect?token=" . urlencode($token);
-
+        $lienVerification = "http://localhost/very-bad-split/web/utilisateurs/verificationRedirect?token=" . urlencode($token) . "&type=reinitialisation";
         $mail = new PHPMailer(true);
         try {
             $mail->isSMTP();
@@ -51,7 +50,7 @@ class PhpMailerService implements PhpMailerServiceInterface
    public function verifierEmail(string $token): ?Utilisateur
    {
 
-        $utilisateur = $this->utilisateurRepository->recupererParToken($token);
+        $utilisateur = $this->utilisateurRepository->recupererParTokenReinitialisation($token);
 
         if (!$utilisateur) {
             throw new ServiceException("Lien invalide/expiré ou utilisateur non trouvé.");
@@ -60,6 +59,38 @@ class PhpMailerService implements PhpMailerServiceInterface
 
 
         return $utilisateur;
+    }
+
+
+    public function envoyerEmailConfirmationCompte(string $email, string $token): void
+    {
+        $lienConfirmation = "http://localhost/very-bad-split/web/utilisateurs/verificationRedirect?token=" . urlencode($token) . "&type=confirmation";
+
+        $mail = new PHPMailer(true);
+        try {
+            $mail->isSMTP();
+            $mail->Host = 'smtp.gmail.com';
+            $mail->SMTPAuth = true;
+            $mail->Username = 'icivotreecole@gmail.com';
+            $mail->Password = 'klnn sqdv rzqn tlkf';
+            $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
+            $mail->Port = 587;
+
+            $mail->CharSet = 'UTF-8';
+            $mail->setFrom('icivotreecole@gmail.com', 'Application VeryBadSplit');
+            $mail->addAddress($email);
+
+            $mail->isHTML(true);
+            $mail->Subject = 'Confirmation de votre adresse email';
+            $mail->Body = "Bienvenue sur VeryBadSplit !<br><br>";
+            $mail->Body .= "Pour finaliser votre inscription, veuillez confirmer votre adresse email en cliquant sur le lien suivant :<br>";
+            $mail->Body .= "<a href='$lienConfirmation' style='color: blue; text-decoration: underline;'>Confirmer mon adresse email</a><br><br>";
+            $mail->Body .= "Ce lien est valable pendant 24 heures.";
+
+            $mail->send();
+        } catch (\Exception $e) {
+            MessageFlash::ajouter('danger', "Erreur lors de l'envoi de l'email de confirmation. Veuillez réessayer plus tard.");
+        }
     }
 
 

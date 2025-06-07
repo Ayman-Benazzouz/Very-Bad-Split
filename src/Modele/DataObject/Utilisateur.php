@@ -12,6 +12,9 @@ class Utilisateur extends AbstractDataObject implements JsonSerializable
         private ?string $prenom = null,
         private ?string $email = null,
         private ?string $mdpHache = null,
+        private ?bool  $email_verifie = null,
+        private ?string  $token_verification  = null,
+        private ?\DateTimeInterface $expirationTokenEmail = null
     )
     {
     }
@@ -60,6 +63,44 @@ class Utilisateur extends AbstractDataObject implements JsonSerializable
     {
         $this->mdpHache = $mdpHache;
     }
+
+    public function getEmailVerifie(): ?bool
+    {
+        return $this->email_verifie;
+    }
+
+    public function setEmailVerifie(?bool $email_verifie): void
+    {
+        $this->email_verifie = $email_verifie;
+    }
+
+    public function getTokenVerification(): ?string
+    {
+        return $this->token_verification;
+    }
+
+    public function setTokenVerification(?string $token_verification): void
+    {
+        $this->token_verification = $token_verification;
+    }
+
+    public function getExpirationTokenEmail(): ?\DateTimeInterface
+    {
+        return $this->expirationTokenEmail;
+    }
+
+    public function setExpirationTokenEmail(?\DateTimeInterface $expirationTokenEmail): void
+    {
+        $this->expirationTokenEmail = $expirationTokenEmail;
+    }
+
+
+
+
+
+
+
+
 
     public function jsonSerialize(): mixed
     {

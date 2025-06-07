@@ -129,7 +129,7 @@ abstract class AbstractRepository implements AbstractRepositoryInterface
         $values = $this->formatTableauSQL($objet);
         $values_filtered = [];
         foreach (array_merge($colonnes_non_primaires, $cles_primaires) as $colonne) {
-            if (isset($values[$colonne . "Tag"])) {
+            if (array_key_exists($colonne . "Tag", $values)) {
                 $values_filtered[$colonne . "Tag"] = $values[$colonne . "Tag"];
             }
         }

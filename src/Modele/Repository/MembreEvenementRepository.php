@@ -49,7 +49,7 @@ class MembreEvenementRepository extends AbstractRepository implements MembreEven
     public function recupererUtilisateursParEvenement(int $idEvenement): ?array
     {
         $sql = "SELECT DISTINCT 
-                u.loginUtilisateur, u.nomUtilisateur, u.prenomUtilisateur, u.emailUtilisateur, u.mdpHacheUtilisateur
+                u.loginUtilisateur, u.nomUtilisateur, u.prenomUtilisateur, u.emailUtilisateur, u.mdpHacheUtilisateur, u.email_verifie, u.token_verification, u.expirationTokenEmail
             FROM Utilisateur u
             INNER JOIN MembreEvenement me ON u.loginUtilisateur = me.loginMembre
             WHERE me.idEvenement = :idEvenement
@@ -61,7 +61,16 @@ class MembreEvenementRepository extends AbstractRepository implements MembreEven
 
         $utilisateurs = [];
         foreach ($data as $utilisateur) {
-            $utilisateurs[] = $this->utilisateurRepository->construireDepuisTableauSQL($utilisateur);
+            $utilisateurs[] = new Utilisateur(
+                login: $utilisateur["loginUtilisateur"],
+                nom: $utilisateur["nomUtilisateur"],
+                prenom: $utilisateur["prenomUtilisateur"],
+                email: $utilisateur["emailUtilisateur"],
+                mdpHache: $utilisateur["mdpHacheUtilisateur"],
+                email_verifie: $utilisateur["email_verifie"],
+                token_verification: $utilisateur["token_verification"],
+                expirationTokenEmail: $utilisateur["expirationTokenEmail"]
+            );
         }
 
         return $utilisateurs;

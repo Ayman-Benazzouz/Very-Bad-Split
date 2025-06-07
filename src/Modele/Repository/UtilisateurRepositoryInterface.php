@@ -13,7 +13,7 @@ interface UtilisateurRepositoryInterface extends AbstractRepositoryInterface
 
     public function enregistrerToken(string $email, string $token, \DateTimeImmutable $expiration): void;
 
-    public function recupererParToken(string $token): ?Utilisateur;
+    public function recupererParTokenReinitialisation(string $token): ?Utilisateur;
 
     public function existeTokenValidePourEmail(string $email): bool;
 

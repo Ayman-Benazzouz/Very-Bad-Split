@@ -5,6 +5,7 @@ namespace App\VeryBadSplit\Controleur;
 use App\VeryBadSplit\Lib\ConnexionUtilisateur;
 use App\VeryBadSplit\Lib\MessageFlash;
 use App\VeryBadSplit\Lib\ConnexionUtilisateurInterface;
+use App\VeryBadSplit\Lib\MotDePasse;
 use App\VeryBadSplit\Modele\HTTP\Session;
 use App\VeryBadSplit\Service\Exception\ServiceException;
 use App\VeryBadSplit\Service\PhpMailerServiceInterface;
@@ -59,12 +60,12 @@ class ControleurUtilisateur extends ControleurGenerique
             return $this->redirection("afficherListeMesEvenements");
         }
 
-        try {
+       /* try {
             $this->connexionUtilisateurSession->verifierTokenCSRF($_POST['csrf_token'] ?? null);
         } catch (\Exception $e) {
             MessageFlash::ajouter("error", $e->getMessage());
             return $this->redirection("accueil");
-        }
+        }*/
 
         $login = $_REQUEST["login"] ?? null;
         $prenom = $_REQUEST["prenom"] ?? null;
@@ -73,14 +74,19 @@ class ControleurUtilisateur extends ControleurGenerique
         $mdp2 = $_REQUEST["mdp2"] ?? null;
         $email = $_REQUEST["email"] ?? null;
 
+        $token = MotDePasse::genererChaineAleatoire();
+        $expiration = new \DateTime('+24 hours');
+
+
         try {
-            $this->utilisateurService->creerUtilisateur($login, $prenom, $nom, $mdp, $mdp2, $email);
+            $this->phpMailerService->envoyerEmailConfirmationCompte($email, $token);
+            $this->utilisateurService->creerUtilisateur($login, $prenom, $nom, $mdp, $mdp2, $email, $token, $expiration);
         } catch (ServiceException $e) {
             MessageFlash::ajouter("error", $e->getMessage());
             return $this->redirection("afficherFormulaireCreation");
         }
 
-        MessageFlash::ajouter("success", "L'utilisateur a bien été créé !");
+        MessageFlash::ajouter("success", "L'utilisateur a bien été créé ! Veuillez consulter vos mails pour confirmer votre compte.");
         return $this->redirection("afficherFormulaireConnexion");
     }
 
@@ -122,6 +128,7 @@ class ControleurUtilisateur extends ControleurGenerique
         $mdp = $_REQUEST["mdp"] ?? null;
         $mdp2 = $_REQUEST["mdp2"] ?? null;
         $email = $_REQUEST["email"] ?? null;
+
 
         try {
             $this->utilisateurService->mettreAJour($login, $prenom, $nom, $mdpActuel, $mdp, $mdp2, $email);
@@ -201,6 +208,13 @@ class ControleurUtilisateur extends ControleurGenerique
             }
         } catch (ServiceException | \Exception $e) {
             $this->connexionUtilisateurSession->echecConnexion();
+
+            if (str_contains($e->getMessage(), "confirmation") || str_contains($e->getMessage(), "expiré")) {
+                $utilisateur = $this->utilisateurService->recupererUtilisateurParLogin($login);
+                return $this->afficherTwig('utilisateur/lienExpire.html.twig', [
+                    'email' => $utilisateur->getEmail()
+                ]);
+            }
             MessageFlash::ajouter("error", $e->getMessage());
             return $this->redirection("afficherFormulaireConnexion");
         }
@@ -276,17 +290,27 @@ class ControleurUtilisateur extends ControleurGenerique
     public function redirectionVerificationEmail(): Response
     {
         $token = $_GET['token'] ?? null;
+        $type = $_GET['type'] ?? null;
 
-        if (!$token) {
+        if (!$token || !$type) {
             MessageFlash::ajouter("error", "Lien invalide ou expiré.");
             return $this->redirection("accueil");
         }
 
-        $this->connexionUtilisateurSession->enregistrementToken($token);
 
-        // Redirection vers la page sans paramètre GET
-        return $this->redirection('verificationEmail');
+        if ($type === 'confirmation') {
+            $this->connexionUtilisateurSession->enregistrementToken($token);
+            return $this->redirection('confirmationEmail');
+        } elseif ($type === 'reinitialisation') {
+            $this->connexionUtilisateurSession->enregistrementToken($token);
+            return $this->redirection('verificationEmail');
+        } else {
+            MessageFlash::ajouter("error", "Type de lien inconnu.");
+            return $this->redirection("accueil");
+        }
     }
+
+
 
 
     #[Route(path: '/utilisateurs/verificationMail', name: 'verificationEmail', methods: ['GET'])]
@@ -362,5 +386,77 @@ class ControleurUtilisateur extends ControleurGenerique
         MessageFlash::ajouter("success", "Mot de passe réinitialisé avec succès.");
         return $this->redirection('afficherFormulaireConnexion');
     }
+
+
+    #[Route(path: '/utilisateurs/confirmationEmail', name: 'confirmationEmail', methods: ['GET'])]
+    public function confirmationEmail(): Response
+    {
+        $token = $this->connexionUtilisateurSession->getEnregistrementToken();
+
+        if (!$token) {
+            MessageFlash::ajouter('danger', "Lien de confirmation invalide ou manquant.");
+            return $this->redirection("accueil");
+        }
+
+        try {
+            $utilisateur = $this->utilisateurService->recupererUtilisateurParTokenConfirmation($token);
+        } catch (ServiceException $e) {
+            MessageFlash::ajouter('danger', "Aucun compte associé à ce lien.");
+            return $this->redirection("accueil");
+        }
+
+        $expiration = $utilisateur->getExpirationTokenEmail();
+        if ($expiration === null || $expiration < new \DateTime()) {
+            MessageFlash::ajouter('danger', "Ce lien a expiré. Veuillez demander un nouveau lien de confirmation.");
+            $utilisateur->setTokenVerification(null);
+            $utilisateur->setExpirationTokenEmail(null);
+            $this->utilisateurService->mettreAJourDepuisObjet($utilisateur);
+
+            return $this->afficherTwig('utilisateur/lienExpire.html.twig', [
+                'email' => $utilisateur->getEmail()
+            ]);
+        }
+
+        $utilisateur->setEmailVerifie(true);
+        $utilisateur->setTokenVerification(null);
+        $utilisateur->setExpirationTokenEmail(null);
+
+        $this->utilisateurService->mettreAJourDepuisObjet($utilisateur);
+
+        MessageFlash::ajouter('success', "Votre adresse email a bien été confirmée !");
+        return $this->redirection('afficherFormulaireConnexion');
+    }
+
+
+    #[Route(path: '/utilisateurs/renvoyer-confirmation', name: 'renvoyerLienConfirmation', methods: ['POST'])]
+    public function renvoyerLienConfirmation(): Response
+    {
+        $email = $_POST['email'] ?? null;
+
+        try {
+            $utilisateurs = $this->utilisateurService->recupererUtilisateursParEmail($email);
+            if (empty($utilisateurs)) {
+                throw new ServiceException("Aucun compte avec cette adresse email.");
+            }
+
+            /** @var Utilisateur $utilisateur */
+            $utilisateur = $utilisateurs[0];
+
+            $token = MotDePasse::genererChaineAleatoire();
+            $expiration = new \DateTime('+24 hours');
+
+            $utilisateur->setTokenVerification($token);
+            $utilisateur->setExpirationTokenEmail($expiration);
+            $this->utilisateurService->mettreAJourDepuisObjet($utilisateur);
+
+            $this->phpMailerService->envoyerEmailConfirmationCompte($email, $token);
+            MessageFlash::ajouter('success', "Un nouveau lien de confirmation vous a été envoyé.");
+        } catch (ServiceException $e) {
+            MessageFlash::ajouter('danger', $e->getMessage());
+        }
+
+        return $this->redirection('afficherFormulaireConnexion');
+    }
+
 
 }

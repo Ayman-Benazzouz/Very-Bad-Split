@@ -50,7 +50,7 @@ class PhpMailerService implements PhpMailerServiceInterface
    public function verifierEmail(string $token): ?Utilisateur
    {
 
-        $utilisateur = $this->utilisateurRepository->recupererParToken($token);
+        $utilisateur = $this->utilisateurRepository->recupererParTokenReinitialisation($token);
 
         if (!$utilisateur) {
             throw new ServiceException("Lien invalide/expiré ou utilisateur non trouvé.");

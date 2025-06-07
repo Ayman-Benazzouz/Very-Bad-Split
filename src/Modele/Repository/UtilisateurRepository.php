@@ -127,7 +127,7 @@ class UtilisateurRepository extends AbstractRepository implements UtilisateurRep
     }
 
 
-    public function recupererParToken(string $token): ?Utilisateur
+    public function recupererParTokenReinitialisation(string $token): ?Utilisateur
     {
         $sql = "
         SELECT u.loginUtilisateur, u.nomUtilisateur, u.prenomUtilisateur, u.emailUtilisateur, u.mdpHacheUtilisateur, u.email_verifie, u.token_verification, u.expirationTokenEmail

@@ -20,9 +20,6 @@
                 <span class="icon"><ion-icon name="eye"></ion-icon></span>
             </a>
             {% if evenement.proprietaire.login == connexionUtilisateur.loginUtilisateurConnecte %}
-                <a class="icon-container" href="{{ route("afficherFormulaireMiseAJourEvenement", {'idEvenement' : evenement.id}) }}">
-                    <span class="icon"><ion-icon name="pencil"></ion-icon></span>
-                </a>
                 <button class="delete evenement" data-id-evenement="{{ evenement.id }}"></button>
             {% else %}
                 <button class="icon-container quitter" data-id-evenement="{{ evenement.id }}">

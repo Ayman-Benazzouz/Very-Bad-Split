@@ -21,19 +21,20 @@ class ControleurEvenementAPI extends ControleurGenerique
     }
 
     #[Route(path: '/api/evenements/{idEvenement}', name:'mettreAJourEvenementAPI', methods:["PATCH"])]
-    public function mettreAJour(Request $request, int $idEvenement): Response {
+    public function mettreAJour(Request $request, $idEvenement): Response {
         try {
+            $data = json_decode($request->getContent(), true, 512, JSON_THROW_ON_ERROR);
+
             $nomEvenement = null;
             $contenu = $request->getContent();
             if (!empty($contenu)) {
-                $data = json_decode($contenu, true, 512, JSON_THROW_ON_ERROR);
                 $nomEvenement = $data['titre'];
             }
             $csrf = $request->headers->get('CSRF-Token'); // Pas utilisé pour le moment
             $login = $this->connexionUtilisateur->getLoginUtilisateurConnecte();
-            $this->evenementService->mettreAJourEvenementAPI($idEvenement, $login, $nomEvenement);
+            $this->evenementService->mettreAJourEvenement($idEvenement, $login, $nomEvenement);
             return new JsonResponse('', Response::HTTP_OK);
-        } catch (ServiceException $e) {
+        } catch (\JsonException $e) {
             return new JsonResponse(["error" => $e->getMessage()], $e->getCode());
         }
     }
@@ -43,9 +44,25 @@ class ControleurEvenementAPI extends ControleurGenerique
         try {
             $csrf = $request->headers->get('CSRF-Token'); // Pas utilisé pour le moment
             $login = $this->connexionUtilisateur->getLoginUtilisateurConnecte();
-            $this->evenementService->supprimerEvenementAPI($idEvenement, $login);
+            $this->evenementService->supprimerEvenement($idEvenement, $login);
             return new JsonResponse('', Response::HTTP_OK);
         } catch (ServiceException $e) {
+            return new JsonResponse(["error" => $e->getMessage()], $e->getCode());
+        }
+    }
+
+    #[Route(path: '/api/evenements/{idEvenement}/utilisateurs/{login}', name:'ajouterMembreAPI', methods:["POST"])]
+    public function ajouterMembre(Request $request, $idEvenement, $login): Response {
+        try {
+            $csrf = $request->headers->get('CSRF-Token'); // Pas utilisé pour le moment
+            $loginProprietaire = $this->connexionUtilisateur->getLoginUtilisateurConnecte();
+            $membreEvenement = $this->evenementService->ajouterMembre($idEvenement, $loginProprietaire, $login);
+            $response = [
+                'membreEvenement' => $membreEvenement->jsonSerialize(),
+                'loginProprietaire' => $loginProprietaire,
+            ];
+            return new JsonResponse($response, Response::HTTP_CREATED);
+        } catch (\JsonException $e) {
             return new JsonResponse(["error" => $e->getMessage()], $e->getCode());
         }
     }
@@ -55,7 +72,7 @@ class ControleurEvenementAPI extends ControleurGenerique
         try {
             $csrf = $request->headers->get('CSRF-Token'); // Pas utilisé pour le moment
             $loginProprietaire = $this->connexionUtilisateur->getLoginUtilisateurConnecte();
-            $this->evenementService->supprimerMembreAPI($idEvenement, $loginProprietaire, $login);
+            $this->evenementService->supprimerMembre($idEvenement, $loginProprietaire, $login);
             return new JsonResponse('', Response::HTTP_OK);
         } catch (ServiceException $e) {
             return new JsonResponse(["error" => $e->getMessage()], $e->getCode());
@@ -63,13 +80,13 @@ class ControleurEvenementAPI extends ControleurGenerique
     }
 
     #[Route(path: '/api/evenements/{idEvenement}/quitter', name:'quitterEvenementAPI', methods:["DELETE"])]
-    public function quitterEvenement(Request $request, int $idEvenement): Response {
+    public function quitterEvenement(Request $request, $idEvenement): Response {
         try {
             $csrf = $request->headers->get('CSRF-Token'); // Pas utilisé pour le moment
             $login = $this->connexionUtilisateur->getLoginUtilisateurConnecte();
-            $this->evenementService->quitterEvenementAPI($idEvenement, $login);
+            $this->evenementService->quitterEvenement($idEvenement, $login);
             return new JsonResponse('', Response::HTTP_OK);
-        } catch (ServiceException $e) {
+        } catch (\JsonException $e) {
             return new JsonResponse(["error" => $e->getMessage()], $e->getCode());
         }
     }

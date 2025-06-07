@@ -2,7 +2,9 @@
 
 namespace App\VeryBadSplit\Modele\DataObject;
 
-class MembreEvenement extends AbstractDataObject
+use JsonSerializable;
+
+class MembreEvenement extends AbstractDataObject implements JsonSerializable
 {
     public function __construct(private ?Evenement $evenement,
                                 private ?Utilisateur $utilisateur) {}
@@ -25,5 +27,13 @@ class MembreEvenement extends AbstractDataObject
     public function setUtilisateur(Utilisateur $utilisateur): void
     {
         $this->utilisateur = $utilisateur;
+    }
+
+    public function jsonSerialize(): mixed
+    {
+        return [
+            'evenement' => $this->getEvenement()->jsonSerialize(),
+            'membre' => $this->getUtilisateur()->jsonSerialize()
+        ];
     }
 }

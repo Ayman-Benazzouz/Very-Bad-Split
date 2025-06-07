@@ -61,13 +61,7 @@ class MembreEvenementRepository extends AbstractRepository implements MembreEven
 
         $utilisateurs = [];
         foreach ($data as $utilisateur) {
-            $utilisateurs[] = new Utilisateur(
-                login: $utilisateur["loginUtilisateur"],
-                nom: $utilisateur["nomUtilisateur"],
-                prenom: $utilisateur["prenomUtilisateur"],
-                email: $utilisateur["emailUtilisateur"],
-                mdpHache: $utilisateur["mdpHacheUtilisateur"]
-            );
+            $utilisateurs[] = $this->utilisateurRepository->construireDepuisTableauSQL($utilisateur);
         }
 
         return $utilisateurs;

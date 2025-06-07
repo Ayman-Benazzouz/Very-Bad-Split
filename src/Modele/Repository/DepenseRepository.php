@@ -106,20 +106,7 @@ class DepenseRepository extends AbstractRepository implements DepenseRepositoryI
         $depenses = [];
 
         foreach ($data as $depense) {
-            $depenses[] = new Depense(
-                id: $depense['idDepense'],
-                titre: $depense['titreDepense'],
-                date: new DateTime($depense['dateDepense']),
-                montant: $depense['montantDepense'],
-                payeur: new Utilisateur(
-                    login: $depense['loginPayeur'],
-                ),
-                evenement: new Evenement(
-                    id: $depense['idEvenement'],
-                ),
-                devise: $depense['devise'],
-                montantDevise: $depense['montantDevise']
-            );
+            $depenses[] = $this->construireDepuisTableauSQL($depense);
         }
         return $depenses;
     }
@@ -137,18 +124,5 @@ class DepenseRepository extends AbstractRepository implements DepenseRepositoryI
         $pdoStatement = $this->connexionBaseDeDonnees->getPdo()->prepare($sql);
         $pdoStatement->execute(['idEvenement' => $idEvenement]);
         return (int)$pdoStatement->fetchColumn();
-    }
-
-    public function estParticipant(int $idDepense, string $login): bool
-    {
-        $sql = "SELECT COUNT(*) FROM participantDepense 
-            WHERE idDepense = :idDepense AND loginParticipant = :login";
-        $stmt = $this->connexionBaseDeDonnees->getPdo()->prepare($sql);
-        $stmt->execute([
-            'idDepense' => $idDepense,
-            'login' => $login
-        ]);
-
-        return $stmt->fetchColumn() > 0;
     }
 }

@@ -6,6 +6,8 @@ use App\VeryBadSplit\Modele\DataObject\Utilisateur;
 
 interface UtilisateurServiceInterface
 {
+    public function recupererUtilisateurs(): array;
+
     public function recupererUtilisateurParLogin($loginUtilisateur, $autoriserNull = true): ?Utilisateur;
 
     public function recupererUtilisateursParEmail($mailUtilisateur, $autoriserNull = true): ?array;

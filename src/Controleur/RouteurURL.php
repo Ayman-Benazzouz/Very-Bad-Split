@@ -24,14 +24,13 @@ use Twig\TwigFunction;
 
 class RouteurURL
 {
-    public static function traiterRequete(Request $requete): Response
-    {
+    public static function traiterRequete(Request $requete) : Response {
         $conteneur = new ContainerBuilder();
 
-        $conteneur->setParameter('project_root', __DIR__ . '/../..');
+        $conteneur->setParameter('project_root', __DIR__.'/../..');
 
         //On indique au FileLocator de chercher à partir du dossier de configuration
-        $loader = new YamlFileLoader($conteneur, new FileLocator(__DIR__ . "/../Configuration"));
+        $loader = new YamlFileLoader($conteneur, new FileLocator(__DIR__."/../Configuration"));
         //On remplit le conteneur avec les données fournies dans le fichier de configuration
         $loader->load("conteneur.yml");
 
@@ -68,14 +67,13 @@ class RouteurURL
             $arguments = $resolveurDArguments->getArguments($requete, $controleur);
 
             $reponse = call_user_func_array($controleur, $arguments);
-            } catch (ResourceNotFoundException $exception) {
-                 $reponse = $conteneur->get('App\VeryBadSplit\Controleur\ControleurGenerique')->afficherErreur($exception->getMessage(), 404);
-             } catch (MethodNotAllowedException $exception) {
-                $reponse = $conteneur->get('App\VeryBadSplit\Controleur\ControleurGenerique')->afficherErreur($exception->getMessage(), 405);
-             } catch (\Exception $exception) {
-                $reponse = $conteneur->get('App\VeryBadSplit\Controleur\ControleurGenerique')->afficherErreur($exception->getMessage()) ;
-             }
-             return $reponse;
-
+        } catch (ResourceNotFoundException $exception) {
+            $reponse = $conteneur->get('App\VeryBadSplit\Controleur\ControleurGenerique')->afficherErreur($exception->getMessage(), 404);
+        } catch (MethodNotAllowedException $exception) {
+            $reponse = $conteneur->get('App\VeryBadSplit\Controleur\ControleurGenerique')->afficherErreur($exception->getMessage(), 405);
+        } catch (\Exception $exception) {
+            $reponse = $conteneur->get('App\VeryBadSplit\Controleur\ControleurGenerique')->afficherErreur($exception->getMessage()) ;
         }
+        return $reponse;
+    }
 }

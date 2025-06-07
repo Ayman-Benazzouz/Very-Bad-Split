@@ -1,4 +1,4 @@
-<div class="box media">
+<div class="box media" data-depense-id="{{ depense.id }}">
     <div class="media-content">
         <div class="is-size-4">
             <span><strong>{{ depense.titre|e }}</strong></span>
@@ -20,9 +20,9 @@
     </div>
     <div class="media-right">
         {% if estMembre %}
-            <a class="icon-container" href="{{ route('afficherFormulaireMiseAJourDepense', {'idDepense': depense.id}) }}">
+            <button class="icon-container" onclick="ouvrirModaleModifierDepense({{ depense.id }})" style="background: none; border: none; cursor: pointer;">
                 <span class="icon pb-3"><ion-icon name="pencil"></ion-icon></span>
-            </a>
+            </button>
             <button class="delete depense" data-id-depense="{{ depense.id }}"></button>
         {% endif %}
     </div>

@@ -12,7 +12,7 @@ interface DepenseServiceInterface
 
     public function recupererParticipantParDepenses($depenses): array;
 
-    public function creerDepense($idEvenement, $loginCreateurDepense, $titre, $montant, $payeur, $devise, $montantDevise, $participants): Depense;
+    public function creerDepense(int $idEvenement, ?string $loginCreateurDepense, ?string $titre, ?float $montant, ?string $payeur, ?string $devise, ?float $montantDevise, ?array $participants): array;
 
     public function mettreAJourDepense($idDepense, $loginModifieurDepense, $titre, $montant, $payeur, $devise, $montantDevise, $participants): Depense;
 

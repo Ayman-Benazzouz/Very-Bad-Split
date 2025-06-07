@@ -107,14 +107,12 @@ class Depense extends AbstractDataObject implements JsonSerializable
         return [
             "id" => $this->getId(),
             "titre" => $this->getTitre(),
-            "date" => $this->getDate(),
+            "date" => $this->getDate()->format('j F Y'),
             "montant" => $this->getMontant(),
-            "payeur" => $this->getPayeur(),
-            "evenement" => $this->getEvenement(),
+            "payeur" => $this->getPayeur()->jsonSerialize(),
+            "evenement" => $this->getEvenement()->jsonSerialize(),
             "devise" => $this->getDevise(),
             "montantDevise" => $this->getMontantDevise()
         ];
     }
-
-
 }

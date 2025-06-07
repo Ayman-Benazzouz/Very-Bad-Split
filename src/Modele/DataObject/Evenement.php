@@ -70,10 +70,8 @@ class Evenement extends AbstractDataObject implements JsonSerializable
         return [
             "idEvenement" => $this->getId(),
             "titre" => $this->getTitre(),
-            "date" => $this->getDate()->format('d F Y'),
-            "proprietaire" => [
-                "login" => $this->getProprietaire()->getLogin()
-            ]
+            "date" => $this->getDate()->format('j F Y'),
+            "proprietaire" => $this->getProprietaire()->jsonSerialize(),
         ];
     }
 }

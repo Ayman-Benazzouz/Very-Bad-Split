@@ -32,8 +32,8 @@ class MembreEvenement extends AbstractDataObject implements JsonSerializable
     public function jsonSerialize(): mixed
     {
         return [
-            'evenement' => $this->evenement->jsonSerialize(),
-            'membre' => $this->utilisateur->jsonSerialize()
+            'evenement' => $this->getEvenement()->jsonSerialize(),
+            'membre' => $this->getUtilisateur()->jsonSerialize()
         ];
     }
 }

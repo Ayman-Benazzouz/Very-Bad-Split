@@ -45,35 +45,35 @@ class DepenseService implements DepenseServiceInterface
         return $resultat;
     }
 
-    public function creerDepense($idEvenement, $loginCreateurDepense, $titre, $montant, $payeur, $devise, $montantDevise, $participants): Depense {
+    public function creerDepense(int $idEvenement, ?string $loginCreateurDepense, ?string $titre, ?float $montant, ?string $payeur, ?string $devise, ?float $montantDevise, ?array $participants): array {
         if (!isset($loginCreateurDepense)) {
-            throw new ServiceException("Il faut être connecté pour effectuer cette action", Response::HTTP_NOT_FOUND);
+            throw new ServiceException("Il faut être connecté pour effectuer cette action", Response::HTTP_UNAUTHORIZED);
         }
         if(!isset($idEvenement)) {
-            throw new ServiceException("Identifiant d'événement manquant");
+            throw new ServiceException("Identifiant d'événement manquant", Response::HTTP_BAD_REQUEST);
         }
         /** @var Evenement $evenement */
         $evenement = $this->evenementRepository->recupererParClePrimaire($idEvenement);
         if(!isset($evenement)) {
-            throw new ServiceException("Evenement inexistant");
+            throw new ServiceException("Evenement inexistant", Response::HTTP_NOT_FOUND);
         }
         if(!isset($titre, $montant, $payeur, $participants)) {
-            throw new ServiceException("Attributs manquants");
+            throw new ServiceException("Attributs manquants", Response::HTTP_BAD_REQUEST);
         }
         if(empty($participants)) {
-            throw new ServiceException("Il faut au moins un participant.");
+            throw new ServiceException("Il faut au moins un participant.", Response::HTTP_BAD_REQUEST);
         }
         if($this->membreEvenementRepository->recupererParClePrimaire($idEvenement . "," . $loginCreateurDepense) === null) {
-            throw new ServiceException("Vous n'avez pas de droits d'éditions sur cet événement");
+            throw new ServiceException("Vous n'avez pas de droits d'éditions sur cet événement", Response::HTTP_FORBIDDEN);
         }
 
         /** @var Utilisateur $utilisateurPayeur */
         $utilisateurPayeur = $this->utilisateurRepository->recupererParClePrimaire($payeur);
         if(!isset($utilisateurPayeur)) {
-            throw new ServiceException("Le payeur n'existe pas");
+            throw new ServiceException("Le payeur n'existe pas", Response::HTTP_NOT_FOUND);
         }
         if($this->membreEvenementRepository->recupererParClePrimaire($idEvenement . "," . $payeur) === null) {
-            throw new ServiceException("Le payeur n'est pas membre de l'événement.");
+            throw new ServiceException("Le payeur n'est pas membre de l'événement.", Response::HTTP_BAD_REQUEST);
         }
 
         $depense = new Depense(
@@ -81,10 +81,10 @@ class DepenseService implements DepenseServiceInterface
             evenement: $evenement,
             titre: $titre,
             date: new DateTime(),
-            montant: floatval($montant),
+            montant: $montant,
             payeur: $utilisateurPayeur,
             devise: $devise,
-            montantDevise: floatval($montantDevise)
+            montantDevise: $montantDevise
         );
 
         $nouveauParticipants = [];
@@ -92,7 +92,7 @@ class DepenseService implements DepenseServiceInterface
             /** @var Utilisateur $utilisateur */
             $utilisateur = $this->utilisateurRepository->recupererParClePrimaire($loginParticipant);
             if($utilisateur === null) {
-                throw new ServiceException("Un des membres affecté à la dépense n'existe pas");
+                throw new ServiceException("Un des membres affecté à la dépense n'existe pas", Response::HTTP_NOT_FOUND);
             }
             $nouveauParticipants[] = $utilisateur;
         }
@@ -101,7 +101,10 @@ class DepenseService implements DepenseServiceInterface
             $participantDepense = new ParticipantDepense($depense, $nouveauParticipant);
             $this->participantDepenseRepository->ajouter($participantDepense);
         }
-        return $depense;
+        return [
+            "depense" => $depense,
+            "participants" => $nouveauParticipants
+        ];
     }
 
     public function mettreAJourDepense($idDepense, $loginModifieurDepense, $titre, $montant, $payeur, $devise, $montantDevise, $participants): Depense {

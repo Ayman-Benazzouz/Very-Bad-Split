@@ -62,7 +62,21 @@ class UtilisateurService implements UtilisateurServiceInterface
     }
 
 
-    public function creerUtilisateur($login, $prenom, $nom, $mdp, $mdp2, $email, $token_verification, $expirationTokenEmail) : void {
+    /**
+     * Crée un nouvel utilisateur
+     *
+     * @param string $login Login de l'utilisateur
+     * @param string $prenom Prénom de l'utilisateur
+     * @param string $nom Nom de l'utilisateur
+     * @param string $mdp Mot de passe
+     * @param string $mdp2 Confirmation du mot de passe
+     * @param string $email Email de l'utilisateur
+     * @param string $token_verification Token de vérification d'email
+     * @param \DateTime $expirationTokenEmail Date d'expiration du token
+     * @return void
+     * @throws ServiceException Si les données sont invalides ou si le login/email existe déjà
+     */
+    public function creerUtilisateur(string $login, string $prenom, string $nom, string $mdp, string $mdp2, string $email, string $token_verification, \DateTime $expirationTokenEmail): void
         if (!isset($login, $prenom, $nom, $mdp, $mdp2, $email)) {
             throw new ServiceException("Login, prenom, nom, email ou mot de passe manquant.");
         }

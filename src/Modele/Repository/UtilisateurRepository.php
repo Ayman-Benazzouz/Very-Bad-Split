@@ -167,7 +167,6 @@ class UtilisateurRepository extends AbstractRepository implements UtilisateurRep
                mdpHacheUtilisateur, email_verifie, token_verification, expirationTokenEmail
         FROM Utilisateur
         WHERE token_verification = :token
-        AND expirationTokenEmail > NOW()
         LIMIT 1
     ";
 

@@ -29,7 +29,7 @@ class UtilisateurService implements UtilisateurServiceInterface
         return $utilisateurs;
     }
 
-    public function recupererUtilisateurParToken($token): ?Utilisateur {
+    public function recupererUtilisateurParTokenConfirmation($token): ?Utilisateur {
         $utilisateur = $this->utilisateurRepository->recupererParTokenConfirmation($token);
         if (!$utilisateur) {
             throw new ServiceException("Aucun compte associé à ce token", Response::HTTP_NOT_FOUND);

@@ -399,7 +399,7 @@ class ControleurUtilisateur extends ControleurGenerique
         }
 
         try {
-            $utilisateur = $this->utilisateurService->recupererUtilisateurParToken($token);
+            $utilisateur = $this->utilisateurService->recupererUtilisateurParTokenConfirmation($token);
         } catch (ServiceException $e) {
             MessageFlash::ajouter('danger', "Aucun compte associé à ce lien.");
             return $this->redirection("accueil");

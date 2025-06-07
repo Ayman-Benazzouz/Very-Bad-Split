@@ -22,9 +22,12 @@ class UtilisateurService implements UtilisateurServiceInterface
     }
 
     /**
-     * Récupère tous les utilisateurs
+     * Récupère un utilisateur par son login
      *
-     * @return Utilisateur[] Tableau d'objets Utilisateur
+     * @param string $loginUtilisateur Le login de l'utilisateur
+     * @param bool $autoriserNull Si false, lance une exception si l'utilisateur n'existe pas
+     * @return Utilisateur|null L'utilisateur correspondant ou null
+     * @throws ServiceException Si l'utilisateur n'existe pas et autoriserNull est false
      */
     public function recupererUtilisateurParLogin(string $loginUtilisateur, bool $autoriserNull = true) : ?Utilisateur {
         /** @var Utilisateur $utilisateur */
@@ -36,9 +39,12 @@ class UtilisateurService implements UtilisateurServiceInterface
     }
 
     /**
-     * Récupère tous les utilisateurs
+     * Récupère les utilisateurs par email
      *
-     * @return Utilisateur[] Tableau d'objets Utilisateur
+     * @param string $mailUtilisateur L'email de l'utilisateur
+     * @param bool $autoriserNull Si false, lance une exception si aucun utilisateur n'est trouvé
+     * @return Utilisateur[]|null Tableau d'utilisateurs ou null
+     * @throws ServiceException Si aucun utilisateur n'est trouvé et autoriserNull est false
      */
     public function recupererUtilisateursParEmail(string $mailUtilisateur, bool $autoriserNull = true) : ?array {
         $utilisateurs = $this->utilisateurRepository->recupererParEmail($mailUtilisateur);
@@ -76,7 +82,7 @@ class UtilisateurService implements UtilisateurServiceInterface
      * @return void
      * @throws ServiceException Si les données sont invalides ou si le login/email existe déjà
      */
-    public function creerUtilisateur(string $login, string $prenom, string $nom, string $mdp, string $mdp2, string $email, string $token_verification, \DateTime $expirationTokenEmail): void
+    public function creerUtilisateur(string $login, string $prenom, string $nom, string $mdp, string $mdp2, string $email, string $token_verification, \DateTime $expirationTokenEmail): void {
         if (!isset($login, $prenom, $nom, $mdp, $mdp2, $email)) {
             throw new ServiceException("Login, prenom, nom, email ou mot de passe manquant.");
         }
@@ -117,6 +123,13 @@ class UtilisateurService implements UtilisateurServiceInterface
         }
 
     }
+
+    /**
+     * Met à jour un utilisateur depuis un objet Utilisateur
+     *
+     * @param Utilisateur $utilisateur L'objet utilisateur à mettre à jour
+     * @return void
+     */
     public function mettreAJourDepuisObjet(Utilisateur $utilisateur): void
     {
         $this->utilisateurRepository->mettreAJour($utilisateur);

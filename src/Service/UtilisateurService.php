@@ -257,6 +257,15 @@ class UtilisateurService implements UtilisateurServiceInterface
     }
 
 
+    /**
+     * Réinitialise le mot de passe d'un utilisateur
+     *
+     * @param string $login Login de l'utilisateur
+     * @param string $mdp Nouveau mot de passe
+     * @param string $mdp2 Confirmation du nouveau mot de passe
+     * @return void
+     * @throws ServiceException Si les mots de passe ne correspondent pas ou ne respectent pas les critères
+     */
     public function reinitialiserMotDePasse(string $login, string $mdp, string $mdp2): void // À changer de service
     {
         if ($mdp !== $mdp2) {

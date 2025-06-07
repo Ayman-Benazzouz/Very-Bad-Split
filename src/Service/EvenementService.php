@@ -6,17 +6,24 @@ use App\VeryBadSplit\Lib\MotDePasse;
 use App\VeryBadSplit\Modele\DataObject\Evenement;
 use App\VeryBadSplit\Modele\DataObject\MembreEvenement;
 use App\VeryBadSplit\Modele\DataObject\Utilisateur;
+use App\VeryBadSplit\Modele\Repository\DepenseRepository;
+use App\VeryBadSplit\Modele\Repository\DepenseRepositoryInterface;
 use App\VeryBadSplit\Modele\Repository\EvenementRepositoryInterface;
 use App\VeryBadSplit\Modele\Repository\MembreEvenementRepositoryInterface;
+use App\VeryBadSplit\Modele\Repository\ParticipantDepenseRepository;
+use App\VeryBadSplit\Modele\Repository\ParticipantDepenseRepositoryInterface;
 use App\VeryBadSplit\Modele\Repository\UtilisateurRepositoryInterface;
 use App\VeryBadSplit\Service\Exception\ServiceException;
 use Symfony\Component\HttpFoundation\Response;
 
 class EvenementService implements EvenementServiceInterface
 {
-    public function __construct(private readonly EvenementRepositoryInterface       $evenementRepository,
-                                private readonly UtilisateurRepositoryInterface     $utilisateurRepository,
-                                private readonly MembreEvenementRepositoryInterface $membreEvenementRepository) {}
+    public function __construct(private readonly EvenementRepositoryInterface            $evenementRepository,
+                                private readonly UtilisateurRepositoryInterface          $utilisateurRepository,
+                                private readonly MembreEvenementRepositoryInterface      $membreEvenementRepository,
+                                private readonly DepenseRepositoryInterface              $depenseRepository,
+                                private readonly ParticipantDepenseRepositoryInterface   $participantDepenseRepository,
+    ) {}
 
     public function recupererEvenementParId($idEvenement, $autoriserNull = true) : ?Evenement {
         /** @var Evenement $evenement */
@@ -34,6 +41,43 @@ class EvenementService implements EvenementServiceInterface
         }
         return $evenement;
     }
+
+    public function recupererMembresEvenementParId(int $idEvenement, bool $autoriserNull = true): array
+    {
+        $membres = $this->membreEvenementRepository->recupererUtilisateursParEvenement($idEvenement);
+
+        if (!$autoriserNull && empty($membres)) {
+            throw new ServiceException("Aucun membre trouvé pour cet événement.", Response::HTTP_NOT_FOUND);
+        }
+
+        return $membres;
+    }
+
+
+    public function recupererDepensesEvenementParId(int $idEvenement, bool $autoriserNull = true): array
+    {
+        $depenses = $this->depenseRepository->recupererDepensesParEvenement($idEvenement);
+
+        if (!$autoriserNull && empty($depenses)) {
+            throw new ServiceException("Aucune dépense trouvée pour cet événement.", Response::HTTP_NOT_FOUND);
+        }
+
+        return $depenses;
+    }
+
+    public function recupererParticipantsDepenseParId(int $idDepense, bool $autoriserNull = true): array
+    {
+        $participants = $this->participantDepenseRepository->recupererUtilisateursParticipantsParDepense($idDepense);
+
+        if (!$autoriserNull && empty($participants)) {
+            throw new ServiceException("Aucun participant trouvée pour cette dépense.", Response::HTTP_NOT_FOUND);
+        }
+
+        return $participants;
+    }
+
+
+
 
     // méthode temporaire ou pas
     public function estMembre($idEvenement, $login): bool {
@@ -86,6 +130,10 @@ class EvenementService implements EvenementServiceInterface
     public function recupererDonneesEvenement($codeEvenement): array
     {
         $evenement = $this->recupererEvenementParCode($codeEvenement);
+        $id = $evenement->getId();
+        $membres = $this->recupererMembresEvenementParId($id);
+        $depenses = $this->recupererDepensesEvenementParId($id);
+
 
         if (!isset($evenement)) {
             throw new ServiceException("Evenement inexistant");
@@ -93,53 +141,54 @@ class EvenementService implements EvenementServiceInterface
 
         $dettes = [];
         $coutTotal = 0;
-//
-//        // Initialiser les dettes entre chaque couple de membres
-//        foreach ($evenement->getMembres() as $membre) {
-//            $dettes[$membre->getLogin()] = []; // calcul des dettes vide entre member
-//            foreach ($evenement->getMembres() as $membreBis) {
-//                if ($membre->getLogin() !== $membreBis->getLogin()) {
-//                    $dettes[$membre->getLogin()][$membreBis->getLogin()] = ["membre" => $membreBis, "montant" => 0];
-//                }
-//            }
-//        }
-//
-//        // Calculer les dettes brutes à partir des dépenses
-//        foreach ($evenement->getDepenses() as $depense) {
-//            $coutTotal += $depense->getMontant();
-//            $payeur = $depense->getPayeur();
-//            $participants = $depense->getParticipants();
-//            $montantAPayerParPersonne = $depense->getMontant() / count($participants);
-//
-//            foreach ($participants as $participant) {
-//                if ($participant->getLogin() !== $payeur->getLogin()) {
-//                    $dettes[$participant->getLogin()][$payeur->getLogin()]["montant"] += $montantAPayerParPersonne;
-//                }
-//            }
-//        }
-//
-//        // calcul des soldes nets pour simplification JS
-//        $soldes = [];
-//        foreach ($evenement->getMembres() as $membre) {
-//            $login = $membre->getLogin();
-//            $soldes[$login] = 0;
-//        }
-//
-//        foreach ($dettes as $debiteur => $liste) {
-//            foreach ($liste as $creancier => $data) {
-//                $montant = $data['montant'];
-//                $soldes[$debiteur] -= $montant;
-//                $soldes[$creancier] += $montant;
-//            }
-//        }
 
+        // Initialiser les dettes entre chaque couple de membres
+        foreach ($membres as $membre) {
+            $dettes[$membre->getLogin()] = []; // calcul des dettes vide entre member
+            foreach ($membres as $membreBis) {
+                if ($membre->getLogin() !== $membreBis->getLogin()) {
+                    $dettes[$membre->getLogin()][$membreBis->getLogin()] = ["membre" => $membreBis, "montant" => 0];
+                }
+            }
+        }
+
+        // Calculer les dettes brutes à partir des dépenses
+        foreach ($depenses as $depense) {
+            $coutTotal += $depense->getMontant();
+            $payeur = $depense->getPayeur();
+            $participants = $this->participantDepenseRepository->recupererUtilisateursParticipantsParDepense($depense->getId());
+            $montantAPayerParPersonne = $depense->getMontant() / count($participants);
+
+            foreach ($participants as $participant) {
+               if ($participant->getLogin() !== $payeur->getLogin()) {
+                    $dettes[$participant->getLogin()][$payeur->getLogin()]["montant"] += $montantAPayerParPersonne;
+                }
+            }
+        }
+
+        // calcul des soldes nets pour simplification JS
+        $soldes = [];
+        foreach ($membres as $membre) {
+            $login = $membre->getLogin();
+            $soldes[$login] = 0;
+        }
+
+        foreach ($dettes as $debiteur => $liste) {
+            foreach ($liste as $creancier => $data) {
+                $montant = $data['montant'];
+                $soldes[$debiteur] -= $montant;
+                $soldes[$creancier] += $montant;
+            }
+        }
         return [
             "evenement" => $evenement,
             "coutTotal" => $coutTotal,
             "dettes" => $dettes,
-            "soldes" => 0 // normalement c'est $soldes mais pour l'instant 0
+            "soldes" => $soldes
         ];
     }
+
+
 
     public function mettreAJourEvenement(int $idEvenement, ?string $login, ?string $nomEvenement): void {
         if ($login === null) {

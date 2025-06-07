@@ -41,12 +41,10 @@
                                             <span>Supprimer</span>
                                         </button>
                                     {% else %}
-                                        <form action="{{ route('quitterEvenement', {'idEvenement': evenement.id}) }}" method="post" style="display: inline;">
-                                            <button class="button is-danger" type="submit">
-                                                <span class="icon is-left"><ion-icon name="person-remove"></ion-icon></span>
-                                                <span>Quitter</span>
-                                            </button>
-                                        </form>
+                                        <button class="button is-danger quitter" data-id-evenement="{{ evenement.id }}">
+                                            <span class="icon is-left"><ion-icon name="person-remove"></ion-icon></span>
+                                            <span>Quitter</span>
+                                        </button>
                                     {% endif %}
                                 {% endif %}
                             </div>

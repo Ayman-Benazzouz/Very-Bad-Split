@@ -38,7 +38,7 @@ function supprimerEvenement(button) {
         }})
         .then(response => {
             if (response.status === 200) {
-                window.location.href = "/very-bad-split/web/mesEvenements";
+                window.location.href = siteBase + "/mesEvenements";
             }
         });
 }
@@ -342,7 +342,7 @@ document.querySelectorAll('button.delete.membre').forEach(button => {
 /**
  * @param {HTMLElement} button La balise <button> cliquée
  */
-function quitterEvenement(button) {
+function quitterEvenementListe(button) {
     let idEvenement = button.dataset.idEvenement;
     let URL = apiBase + "evenements/" + idEvenement + "/quitter";
 
@@ -360,6 +360,31 @@ function quitterEvenement(button) {
 }
 
 document.querySelectorAll('button.icon-container.quitter').forEach(button => {
+    button.addEventListener('click', function () {
+        quitterEvenementListe(this);
+    });
+});
+
+/**
+ * @param {HTMLElement} button La balise <button> cliquée
+ */
+function quitterEvenement(button) {
+    let idEvenement = button.dataset.idEvenement;
+    let URL = apiBase + "evenements/" + idEvenement + "/quitter";
+
+    fetch(URL, {method: "DELETE",
+        headers: {
+            'Accept': 'application/json',
+            'Content-type': 'application/json; charset=UTF-8'
+        }})
+        .then(response => {
+            if (response.status === 200) {
+                window.location.href = siteBase + "/mesEvenements";
+            }
+        });
+}
+
+document.querySelectorAll('button.is-danger.quitter').forEach(button => {
     button.addEventListener('click', function () {
         quitterEvenement(this);
     });

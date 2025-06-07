@@ -91,7 +91,7 @@ class UtilisateurRepository extends AbstractRepository implements UtilisateurRep
                 mdpHache: $utilisateur["mdpHacheUtilisateur"],
                 email_verifie: $utilisateur["email_verifie"],
                 token_verification: $utilisateur["token_verification"],
-                expirationTokenEmail: isset($objetTableau['expirationTokenEmail']) && $objetTableau['expirationTokenEmail'] !== null ? new \DateTime($objetTableau['expirationTokenEmail'])  : null
+                expirationTokenEmail: isset($utilisateur['expirationTokenEmail']) && $utilisateur['expirationTokenEmail'] !== null ? new \DateTime($utilisateur['expirationTokenEmail']) : null
             );
         }
         return $utilisateurs;
@@ -166,6 +166,7 @@ class UtilisateurRepository extends AbstractRepository implements UtilisateurRep
                mdpHacheUtilisateur, email_verifie, token_verification, expirationTokenEmail
         FROM Utilisateur
         WHERE token_verification = :token
+        AND expirationTokenEmail > NOW()
         LIMIT 1
     ";
 

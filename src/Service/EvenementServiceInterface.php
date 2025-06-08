@@ -7,6 +7,9 @@ use App\VeryBadSplit\Modele\DataObject\MembreEvenement;
 use App\VeryBadSplit\Modele\DataObject\Utilisateur;
 use App\VeryBadSplit\Service\Exception\ServiceException;
 
+/**
+ * Interface définissant les services de gestion des événements
+ */
 interface EvenementServiceInterface
 {
     /**

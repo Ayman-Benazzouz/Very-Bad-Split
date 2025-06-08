@@ -157,4 +157,29 @@ class ControleurDepenseAPI extends ControleurGenerique
             return new JsonResponse(["error" => $e->getMessage()], $e->getCode());
         }
     }
+
+    #[Route(path: '/api/depenses/{idDepense}/participants', name:'recupererParticipantsDepenseAPI', methods:["GET"])]
+    public function recupererParticipants($idDepense): Response {
+        try {
+            $depense = $this->depenseService->recupererDepenseParId($idDepense, false);
+            $evenement = $depense->getEvenement();
+
+            // Vérifier les droits
+            if($this->evenementService->estMembre($evenement->getId(), $this->connexionUtilisateur->getLoginUtilisateurConnecte()) === null) {
+                return new JsonResponse(["error" => "Accès refusé"], Response::HTTP_FORBIDDEN);
+            }
+
+            /** @var Utilisateur[] $participants */
+            $participants = $this->depenseService->recupererParticipantParDepenses(array($depense))[$depense->getId()];
+            $participantsSerialized = [];
+            foreach ($participants as $participant) {
+                $participantsSerialized[] = $participant->jsonSerialize();
+            }
+
+            return new JsonResponse(["participants" => $participantsSerialized]);
+
+        } catch (ServiceException $e) {
+            return new JsonResponse(["error" => $e->getMessage()], Response::HTTP_BAD_REQUEST);
+        }
+    }
 }

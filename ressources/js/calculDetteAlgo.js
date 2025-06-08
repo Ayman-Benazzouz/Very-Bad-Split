@@ -1,57 +1,95 @@
-const soldesDiv = document.getElementById("soldes-data");
-const soldes = JSON.parse(soldesDiv.dataset.json);
+/**
+ * calcule les dettes entre les membres d'un evenement.
+ * @param {Map|Object} depenses - map ou objet des depenses de l'evenement
+ * @param {string|null} loginDebiteur - login du membre dont on veut calculer les dettes (optionnel)
+ * @returns {Array} liste des transactions a effectuer
+ */
+export function calculerDettesOptimisees(depenses, loginDebiteur = null) {
+    console.log('calculerDettesOptimisees appele avec depenses:', depenses, 'pour debiteur:', loginDebiteur);
 
-function simplifierDettes(soldes) {
-    const epsilon = 0.01;  // Pour ignorer les petits centimes
-    let transactions = []; // dettes final opti
-    let creanciers = [];
-    debiteurs = []; // ceux qui doivent recevoir (positive) / ceux qui doivent payer de l'argent (negative)
+    const epsilon = 0.01;
+    let transactions = new Map(); // utiliser une map pour agreger les dettes par paire (debiteur, creancier)
 
-    for (const [membre, solde] of Object.entries(soldes)) { // On remplie les tableaux debiteurs/creanciers
-        if (solde > epsilon) creanciers.push({membre, montant: solde});
-        else if (solde < -epsilon) debiteurs.push({membre, montant: -solde});
-    }
+    // convertir l'objet en iterable si necessaire
+    const depensesArray = depenses instanceof Map ? Array.from(depenses.values()) : Object.values(depenses);
+    console.log('depenses converties en tableau:', depensesArray);
 
-    while (creanciers.length && debiteurs.length) {
-        const c = creanciers[0], d = debiteurs[0];
-        const montant = Math.min(c.montant, d.montant);
+    // pour chaque depense, calculer qui doit combien a qui
+    for (const depense of depensesArray) {
+        if (!depense.participants || !Array.isArray(depense.participants)) {
+            console.warn('depense sans participants:', depense);
+            continue;
+        }
 
-        transactions.push({
-            de: d.membre,
-            vers: c.membre,
-            montant: montant.toFixed(2)
+        console.log('traitement de la depense:', {
+            id: depense.id,
+            montant: depense.montant,
+            payeur: depense.payeur,
+            participants: depense.participants
         });
 
-        c.montant -= montant;
-        d.montant -= montant;
+        // calculer la part par participant
+        const montantParParticipant = depense.montant / depense.participants.length;
+        console.log('montant par participant:', montantParParticipant);
 
-        if (c.montant <= epsilon) creanciers.shift();
-        if (d.montant <= epsilon) debiteurs.shift();
+        // pour chaque participant, calculer sa dette envers le payeur
+        depense.participants.forEach(participant => {
+            // si le participant n'est pas le payeur, il lui doit sa part
+            if (participant.login !== depense.payeur.login) {
+                const key = `${participant.login}-${depense.payeur.login}`;
+                const dette = transactions.get(key) || 0;
+                transactions.set(key, dette + montantParParticipant);
+                console.log(`dette ajoutee: ${participant.login} doit ${montantParParticipant}€ a ${depense.payeur.login}`);
+            }
+        });
     }
 
-    return transactions;
+    console.log('transactions avant simplification:', Array.from(transactions.entries()));
+
+    // annuler les dettes reciproques
+    let dettesFinales = new Map();
+    transactions.forEach((montant, key) => {
+        const [debiteur, creancier] = key.split('-');
+        const keyInverse = `${creancier}-${debiteur}`;
+        const detteInverse = transactions.get(keyInverse) || 0;
+
+        if (montant > detteInverse) {
+            // si la dette est plus grande que la dette inverse, garder seulement la difference
+            const detteNette = montant - detteInverse;
+            if (detteNette > epsilon) {
+                dettesFinales.set(key, detteNette);
+                console.log(`dette nette: ${debiteur} doit ${detteNette}€ a ${creancier}`);
+            }
+        }
+    });
+
+    // convertir la map en tableau de transactions
+    let resultat = [];
+    if (loginDebiteur) {
+        // si on cherche les dettes d'un debiteur specifique
+        dettesFinales.forEach((montant, key) => {
+            const [debiteur, creancier] = key.split('-');
+            if (debiteur === loginDebiteur && montant > epsilon) {
+                resultat.push({
+                    vers: creancier,
+                    montant: montant.toFixed(2)
+                });
+            }
+        });
+    } else {
+        // sinon retourner toutes les dettes
+        dettesFinales.forEach((montant, key) => {
+            const [debiteur, creancier] = key.split('-');
+            if (montant > epsilon) {
+                resultat.push({
+                    de: debiteur,
+                    vers: creancier,
+                    montant: montant.toFixed(2)
+                });
+            }
+        });
+    }
+
+    console.log('resultat final des transactions:', resultat);
+    return resultat;
 }
-
-const transactions = simplifierDettes(soldes);
-
-transactions.forEach(t => {
-    const blocMembre = document.querySelector(`.membre[data-login="${t.de}"] .dettes-membre`);
-    if (blocMembre) {
-        const ligne = document.createElement("div");
-        ligne.classList.add("has-text-left", "is-size-5");
-        ligne.innerHTML = `
-                <span class="icon is-left"><ion-icon name="card"></ion-icon></span>
-                <span>Doit ${parseFloat(t.montant).toLocaleString('fr-FR', {minimumFractionDigits: 2})}€ à ${t.vers}</span>
-            `;
-        blocMembre.appendChild(ligne);
-    }
-});
-
-document.querySelectorAll(".membre .dettes-membre").forEach(bloc => {
-    if (!bloc.hasChildNodes()) {
-        const message = document.createElement("div");
-        message.classList.add("has-text-left", "is-size-5");
-        message.textContent = "Aucune dette à régler";
-        bloc.appendChild(message);
-    }
-});

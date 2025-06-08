@@ -1,7 +1,7 @@
 /**
  * @param {HTMLElement} button La balise <button> cliquée
  */
-function supprimerEvenementListe(button) {
+export function supprimerEvenementListe(button) {
     let idEvenement = button.dataset.idEvenement;
     let URL = apiBase + "evenements/" + idEvenement;
 
@@ -18,16 +18,10 @@ function supprimerEvenementListe(button) {
         });
 }
 
-document.querySelectorAll('button.delete.evenement').forEach(button => {
-    button.addEventListener('click', function () {
-        supprimerEvenementListe(this);
-    });
-});
-
 /**
  * @param {HTMLElement} button La balise <button> cliquée
  */
-function quitterEvenementListe(button) {
+export function quitterEvenementListe(button) {
     let idEvenement = button.dataset.idEvenement;
     let URL = apiBase + "evenements/" + idEvenement + "/quitter";
 
@@ -44,8 +38,17 @@ function quitterEvenementListe(button) {
         });
 }
 
-document.querySelectorAll('button.icon-container.quitter').forEach(button => {
-    button.addEventListener('click', function () {
-        quitterEvenementListe(this);
+// initialisation des event listeners
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('button.delete.evenement').forEach(button => {
+        button.addEventListener('click', function () {
+            supprimerEvenementListe(this);
+        });
+    });
+
+    document.querySelectorAll('button.icon-container.quitter').forEach(button => {
+        button.addEventListener('click', function () {
+            quitterEvenementListe(this);
+        });
     });
 });

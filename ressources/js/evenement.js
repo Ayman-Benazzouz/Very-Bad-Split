@@ -1,7 +1,7 @@
 /**
  * @param {HTMLElement} input La balise <input> cliquée
  */
-function mettreAJourEvenement(input) {
+export function mettreAJourEvenement(input) {
     let idEvenement = input.dataset.idEvenement;
     let nouveauTitre = input.value.trim();
     let URL = apiBase + "evenements/" + idEvenement;
@@ -22,7 +22,7 @@ function mettreAJourEvenement(input) {
 /**
  * @param {HTMLElement} button La balise <button> cliquée
  */
-function supprimerEvenement(button) {
+export function supprimerEvenement(button) {
     let idEvenement = button.dataset.idEvenement;
     let URL = apiBase + "evenements/" + idEvenement;
 
@@ -38,13 +38,10 @@ function supprimerEvenement(button) {
         });
 }
 
-document.querySelectorAll('button.is-danger.evenement').forEach(button => {
-    button.addEventListener('click', function () {
-        supprimerEvenement(this);
-    });
-});
-
-function templateMembre(membre, evenement, loginProprietaire) {
+/**
+ * @param {HTMLElement} button La balise <button> cliquée
+ */
+export function templateMembre(membre, evenement, loginProprietaire) {
     const template = document.getElementById('template-membre');
     const clone = template.content.cloneNode(true);
 
@@ -66,7 +63,7 @@ function templateMembre(membre, evenement, loginProprietaire) {
     document.getElementById('liste-membre').appendChild(clone);
 }
 
-async function ajouterMembre() {
+export async function ajouterMembre() {
     const loginElement = document.getElementById('login')
     const idEvenementElement = document.querySelector('input[name="idEvenement"]');
 
@@ -88,22 +85,20 @@ async function ajouterMembre() {
     }
     let data = await response.json();
     const membre = data.membreEvenement.membre;
-    const evenement = data.membreEvenement.evenement;
-    const loginProprietaire = data.loginProprietaire;
 
-    templateMembre(membre, evenement, loginProprietaire);
-    closeModal('modal-membre')
+    // Utiliser eventState.ajouterMembre au lieu de templateMembre pour déclencher la réactivité
+    if (window.eventState) {
+        window.eventState.ajouterMembre(membre);
+    }
+    
+    closeModal('modal-membre');
+    document.getElementById('form-ajout-membre').reset();
 }
-
-document.getElementById('ajout-membre').addEventListener('click', function(event) {
-    event.preventDefault()
-    ajouterMembre();
-});
 
 /**
  * @param {HTMLElement} button La balise <button> cliquée
  */
-function supprimerMembre(button) {
+export function supprimerMembre(button) {
     let idEvenement = button.dataset.idEvenement;
     let idMembre = button.dataset.idMembre;
     let URL = apiBase + "evenements/" + idEvenement + "/utilisateurs/" + idMembre;
@@ -124,16 +119,10 @@ function supprimerMembre(button) {
         });
 }
 
-document.querySelectorAll('button.delete.membre').forEach(button => {
-    button.addEventListener('click', function () {
-        supprimerMembre(this);
-    });
-});
-
 /**
  * @param {HTMLElement} button La balise <button> cliquée
  */
-function quitterEvenement(button) {
+export function quitterEvenement(button) {
     let idEvenement = button.dataset.idEvenement;
     let URL = apiBase + "evenements/" + idEvenement + "/quitter";
 
@@ -149,8 +138,28 @@ function quitterEvenement(button) {
         });
 }
 
-document.querySelectorAll('button.is-danger.quitter').forEach(button => {
-    button.addEventListener('click', function () {
-        quitterEvenement(this);
+// initialisation des event listeners
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('button.is-danger.evenement').forEach(button => {
+        button.addEventListener('click', function () {
+            supprimerEvenement(this);
+        });
+    });
+
+    document.getElementById('ajout-membre')?.addEventListener('click', function(event) {
+        event.preventDefault();
+        ajouterMembre();
+    });
+
+    document.querySelectorAll('button.delete.membre').forEach(button => {
+        button.addEventListener('click', function () {
+            supprimerMembre(this);
+        });
+    });
+
+    document.querySelectorAll('button.is-danger.quitter').forEach(button => {
+        button.addEventListener('click', function () {
+            quitterEvenement(this);
+        });
     });
 });

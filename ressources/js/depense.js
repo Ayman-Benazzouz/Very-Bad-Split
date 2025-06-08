@@ -1,4 +1,4 @@
-function templateDepense(depense, participants) {
+export function templateDepense(depense, participants) {
     const template = document.getElementById('template-depense');
     const clone = template.content.cloneNode(true);
 
@@ -35,7 +35,7 @@ function templateDepense(depense, participants) {
     document.getElementById('liste-depenses').appendChild(clone);
 }
 
-async function ajouterDepense() {
+export async function ajouterDepense() {
     const conversionReussie = await convertirMontantEnEur("creer");
     if (!conversionReussie) {
         return;
@@ -89,12 +89,7 @@ async function ajouterDepense() {
     document.getElementById('form-depense').reset();
 }
 
-document.getElementById('ajout-depense').addEventListener('click', function(event) {
-    event.preventDefault()
-    ajouterDepense();
-});
-
-async function mettreAJourDepense() {
+export async function mettreAJourDepense() {
     const conversionReussie = await convertirMontantEnEur("modifier");
     if (!conversionReussie) {
         return;
@@ -157,15 +152,10 @@ async function mettreAJourDepense() {
     document.getElementById('form-modifier-depense').reset();
 }
 
-document.getElementById('depense-modifier').addEventListener('click', function(event) {
-    event.preventDefault()
-    mettreAJourDepense();
-});
-
 /**
  * @param {HTMLElement} button La balise <button> cliquée
  */
-function supprimerDepense(button) {
+export function supprimerDepense(button) {
     let idDepense = button.dataset.idDepense;
     let URL = apiBase + "depenses/" + idDepense;
 
@@ -185,8 +175,21 @@ function supprimerDepense(button) {
         });
 }
 
-document.querySelectorAll('button.delete.depense').forEach(button => {
-    button.addEventListener('click', function () {
-        supprimerDepense(this);
+// initialisation des event listeners
+document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('ajout-depense')?.addEventListener('click', function(event) {
+        event.preventDefault();
+        ajouterDepense();
+    });
+
+    document.getElementById('depense-modifier')?.addEventListener('click', function(event) {
+        event.preventDefault();
+        mettreAJourDepense();
+    });
+
+    document.querySelectorAll('button.delete.depense').forEach(button => {
+        button.addEventListener('click', function () {
+            supprimerDepense(this);
+        });
     });
 });

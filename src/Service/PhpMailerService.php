@@ -11,8 +11,13 @@ use PHPMailer\PHPMailer\PHPMailer;
 class PhpMailerService implements PhpMailerServiceInterface
 {
 
-    public function __construct(private UtilisateurRepositoryInterface $utilisateurRepository) {}
-
+    /**
+     * Envoie un email de vérification pour la réinitialisation de mot de passe
+     *
+     * @param string $email Adresse email du destinataire
+     * @param string $token Token unique de vérification
+     * @return void
+     */
     public function envoyerVerificationEmail(string $email, string $token): void
     {
         $lienVerification = "http://localhost/very-bad-split/web/utilisateurs/verificationRedirect?token=" . urlencode($token) . "&type=reinitialisation";
@@ -46,10 +51,15 @@ class PhpMailerService implements PhpMailerServiceInterface
         }
     }
 
-
-   public function verifierEmail(string $token): ?Utilisateur
-   {
-
+    /**
+     * Vérifie la validité d'un token de réinitialisation de mot de passe
+     *
+     * @param string $token Token de vérification à valider
+     * @return Utilisateur|null L'utilisateur associé au token s'il est valide
+     * @throws ServiceException Si le token est invalide ou expiré
+     */
+    public function verifierEmail(string $token): ?Utilisateur
+    {
         $utilisateur = $this->utilisateurRepository->recupererParTokenReinitialisation($token);
 
         if (!$utilisateur) {
@@ -61,7 +71,13 @@ class PhpMailerService implements PhpMailerServiceInterface
         return $utilisateur;
     }
 
-
+    /**
+     * Envoie un email de confirmation de compte à un nouvel utilisateur
+     *
+     * @param string $email Adresse email du destinataire
+     * @param string $token Token unique de vérification
+     * @return void
+     */
     public function envoyerEmailConfirmationCompte(string $email, string $token): void
     {
         $lienConfirmation = "http://localhost/very-bad-split/web/utilisateurs/verificationRedirect?token=" . urlencode($token) . "&type=confirmation";

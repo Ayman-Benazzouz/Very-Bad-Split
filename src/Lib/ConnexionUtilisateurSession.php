@@ -98,6 +98,8 @@ class ConnexionUtilisateurSession implements ConnexionUtilisateurInterface
     }
 
 
+
+    // Pour token CSRF
     public function getTokenCSRF(): ?string
     {
         $session = Session::getInstance();
@@ -125,7 +127,7 @@ class ConnexionUtilisateurSession implements ConnexionUtilisateurInterface
         $session->enregistrer(self::CLE_CSRF, $token);
         return $token;
     }
-
+    //pour la reinitialisation
 
 
 
@@ -144,5 +146,19 @@ class ConnexionUtilisateurSession implements ConnexionUtilisateurInterface
     }
 
 
+    //Pour autre
+    public function enregistrerEnSession(string $cle, mixed $valeur): void {
+        $session = Session::getInstance();
+        $session->enregistrer($cle, $valeur);
+    }
+    public function getDepuisSession(string $cle): mixed {
+        $session = Session::getInstance();
+        return $session->lire($cle);
+    }
+
+    public function supprimerDeSession(string $cle): void {
+        $session = Session::getInstance();
+        $session->supprimer($cle);
+    }
 
 }

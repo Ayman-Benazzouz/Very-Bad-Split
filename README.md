@@ -16,22 +16,22 @@ L'application est accessible à l'adresse suivante : **[Insérer l'URL de déplo
 
 ## 🏗️ Amélioration de la Qualité du Code et de l'Architecture
 
-### Système de Routage Amélioré
+### ✅ Système de Routage Amélioré
 - Mise en place d'un **système de routage**
 
-### Moteur de Templates Twig
+### ✅ Moteur de Templates Twig
 - Migration des vues vers le **moteur de template Twig**
 
-### Architecture en Couches
+### ✅ Architecture en Couches
 - Introduction d'une **couche service** pour une meilleure organisation du code
 - Séparation claire des responsabilités entre les différentes couches
 
-### Tests Unitaires
+### ❌ Tests Unitaires
 - Implémentation de **tests unitaires** avec **PHPUnit**
 - Couverture de test de **100%** pour la partie métier (services)
 - Tests indépendants de l'état de production de l'application
 
-### API REST avec Authentification JWT
+### ✅ API REST avec Authentification JWT
 - Développement d'une **API REST** sécurisée
 - Authentification par **tokens JWT**
 - Support des opérations AJAX et de la dynamisation
@@ -47,25 +47,25 @@ L'application est accessible à l'adresse suivante : **[Insérer l'URL de déplo
 - ✅ Ajout/retrait de membres
 - ✅ Édition du nom de l'événement
 - ✅ Gestion des dépenses (ajout/modification/suppression)
-- Quitter l'événement utilise l'API mais nécessite un rechargement de la page
-- Suppression de l'événement utilise l'API mais nécessite un rechargement de la page
+- ❌ Quitter l'événement utilise l'API mais nécessite un rechargement de la page
+- ❌ Suppression de l'événement utilise l'API mais nécessite un rechargement de la page
 
 ### Page Liste Événement Dynamique
 - ✅ Suppression de l'événement
 - ✅ Quitter l'événement
 
-### Éléments Réactifs
+### ✅ Éléments Réactifs
 Utilisation de la bibliothèque réactive développée en cours :
-- ✅ **Mise à jour automatique** des listes de membres et dépenses
-- ✅ **Recalcul automatique** des coûts totaux et des dettes
+- **Mise à jour automatique** des listes de membres et dépenses
+- **Recalcul automatique** des coûts totaux et des dettes
 
-### Calcul Optimisé des Dettes
+### ✅ Calcul Optimisé des Dettes
 - Algorithme d'optimisation implémenté côté **JavaScript**
 - Intégration avec le système réactif pour des mises à jour automatiques
 
 ## 🌐 Intégration d'API Externe
 
-### Conversion de Devises
+### ✅ Conversion de Devises
 - Intégration d'une **API externe de conversion de devises** : exchangerate.host
 - Saisie de montants dans différentes devises avec conversion automatique en euros
 

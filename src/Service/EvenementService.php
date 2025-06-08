@@ -291,6 +291,25 @@ class EvenementService implements EvenementServiceInterface
             throw new ServiceException("Cet utilisateur n'est pas membre de cet événemment.", Response::HTTP_FORBIDDEN);
         }
 
+        $depenses = $this->depenseRepository->recupererDepensesParEvenement($idEvenement);
+        
+        foreach ($depenses as $depense) {
+            $participants = $this->participantDepenseRepository->recupererUtilisateursParticipantsParDepense($depense->getId());
+            $nouveauxParticipants = array_filter($participants, function($participant) use ($login) {
+                return $participant->getLogin() !== $login;
+            });
+            
+            if ($depense->getPayeur()->getLogin() === $login) {
+                $this->depenseRepository->supprimer($depense->getId());
+            } 
+            else if (count($nouveauxParticipants) > 0) {
+                $this->participantDepenseRepository->remplacerParticipantsDepense($depense->getId(), $nouveauxParticipants);
+            }
+            else {
+                $this->depenseRepository->supprimer($depense->getId());
+            }
+        }
+
         $this->membreEvenementRepository->supprimer($idEvenement . "," . $login);
     }
 

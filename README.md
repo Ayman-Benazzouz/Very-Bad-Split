@@ -67,13 +67,32 @@ Utilisation de la bibliothèque réactive développée en cours :
 - Intégration d'une **API externe de conversion de devises** : exchangerate.host
 - Saisie de montants dans différentes devises avec conversion automatique en euros
 
+
+
+## 🐳 Lancement rapide du projet
+
+Pour exécuter l’application **VeryBadSplit** dans l'environnement Dockerisé :
+
+
+```bash
+docker compose down -v
+docker compose up --build -d
+```
+
+Cela démarre deux conteneurs : un serveur web **Apache+PHP** et une base de données **MariaDB**.  
+Le script SQL `init.sql` est automatiquement exécuté au premier démarrage pour créer et remplir la base `SAE4A_Q1B`.
+
+🔎 À noter : le fichier `init.sql` correspond au contenu du fichier `VeryBadSplit.sql`, mais pour **la création de la base de donnée**
+
+L’application est ensuite accessible à l’adresse suivante :
+http://localhost:8082
+
 ## 👥 Répartition du Travail
 
 ### Ayman Benazzouz (30%)
 - Restructuration de la base de données
 - Intégration de l'API externe de conversion de devises
 - Correction des failles de sécurité
-
 
 ### Antoni Marzewski (25%)
 - Implémentation de l'algorithme d'optimisation des dettes

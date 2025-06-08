@@ -185,7 +185,7 @@ class DepenseService implements DepenseServiceInterface
         if (!isset($loginCreateurDepense)) {
             throw new ServiceException("Il faut être connecté pour effectuer cette action", Response::HTTP_UNAUTHORIZED);
         }
-        if(!isset($idEvenement)) {
+        if(empty($idEvenement)) {
             throw new ServiceException("Identifiant d'événement manquant", Response::HTTP_BAD_REQUEST);
         }
         /** @var Evenement $evenement */
@@ -205,12 +205,6 @@ class DepenseService implements DepenseServiceInterface
 
         /** @var Utilisateur $utilisateurPayeur */
         $utilisateurPayeur = $this->validerPayeur($payeur, $idEvenement);
-        if(!isset($utilisateurPayeur)) {
-            throw new ServiceException("Le payeur n'existe pas", Response::HTTP_NOT_FOUND);
-        }
-        if($this->membreEvenementRepository->recupererParClePrimaire($idEvenement . "," . $payeur) === null) {
-            throw new ServiceException("Le payeur n'est pas membre de l'événement.", Response::HTTP_BAD_REQUEST);
-        }
 
         $depense = new Depense(
             id: $this->depenseRepository->getNextId(),
@@ -251,12 +245,9 @@ class DepenseService implements DepenseServiceInterface
             throw new ServiceException("Il faut être connecté pour effectuer cette action", Response::HTTP_UNAUTHORIZED);
         }
         /** @var Depense $depense */
-        $depense = $this->depenseRepository->recupererParClePrimaire($idDepense);
-        if (!isset($depense)) {
-            throw new ServiceException("Dépense inexistante", Response::HTTP_NOT_FOUND);
-        }
-
+        $depense = $this->recupererDepenseParId($idDepense, false);
         $evenement = $depense->getEvenement();
+
         if ($this->membreEvenementRepository->recupererParClePrimaire($evenement->getId() . "," . $loginModifieurDepense) === null) {
             throw new ServiceException("Vous n'avez pas de droits d'éditions sur cet événement", Response::HTTP_FORBIDDEN);
         }
@@ -272,32 +263,13 @@ class DepenseService implements DepenseServiceInterface
         $depense->setDevise($devise);
         $depense->setMontantDevise($montantDevise);
 
-        /** @var Utilisateur $payeurUtilisateur */
-        $payeurUtilisateur = $this->utilisateurRepository->recupererParClePrimaire($payeur);
+        $utilisateurPayeur = $this->validerPayeur($payeur, $evenement->getId());
+        $depense->setPayeur($utilisateurPayeur);
 
-        if (!isset($payeurUtilisateur)) {
-            throw new ServiceException("Le payeur n'existe pas", Response::HTTP_NOT_FOUND);
-        }
-        if ($this->membreEvenementRepository->recupererParClePrimaire($evenement->getId() . "," . $payeur) === null) {
-            throw new ServiceException("Le payeur n'est pas membre de l'événement.", Response::HTTP_BAD_REQUEST);
-        }
-        $depense->setPayeur($payeurUtilisateur);
-
-        $membresEvenement = $this->membreEvenementRepository->recupererUtilisateursParEvenement($evenement->getId());
-        $nouveauParticipants = [];
-        foreach ($participants as $loginParticipant) {
-            /** @var Utilisateur $utilisateur */
-            $utilisateur = $this->utilisateurRepository->recupererParClePrimaire($loginParticipant);
-            if($utilisateur === null) {
-                throw new ServiceException("Un des membres affecté à la dépense n'existe pas", Response::HTTP_NOT_FOUND);
-            }
-            if(!in_array($utilisateur, $membresEvenement)) {
-                throw new ServiceException("Un des membres affecté à la dépense n'est pas membre de l'événement.", Response::HTTP_CONFLICT);
-            }
-            $nouveauParticipants[] = $utilisateur;
-        }
+        $nouveauParticipants = $this->validerParticipants($participants, $evenement->getId());
         $this->participantDepenseRepository->remplacerParticipantsDepense($depense->getId(), $nouveauParticipants);
         $this->depenseRepository->mettreAJour($depense);
+
         return [
             "depense" => $depense,
             "participants" => $nouveauParticipants

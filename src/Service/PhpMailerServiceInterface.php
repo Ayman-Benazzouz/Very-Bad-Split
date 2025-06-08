@@ -3,7 +3,6 @@
 namespace App\VeryBadSplit\Service;
 
 use App\VeryBadSplit\Modele\DataObject\Utilisateur;
-use App\VeryBadSplit\Service\Exception\ServiceException;
 
 interface PhpMailerServiceInterface
 {
@@ -14,7 +13,7 @@ interface PhpMailerServiceInterface
      * @param string $token Token unique de vérification
      * @return void
      */
-    public function envoyerVerificationEmail(string $email, string $token, string $urlBase): void;
+    public function envoyerVerificationEmail(string $email, string $token): void;
 
     /**
      * Vérifie la validité d'un token de réinitialisation de mot de passe

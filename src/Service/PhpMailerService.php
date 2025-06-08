@@ -69,8 +69,10 @@ class PhpMailerService implements PhpMailerServiceInterface
     public function envoyerEmailConfirmationCompte(string $email, string $token, string $urlBase): void
     {
       //  $lienConfirmation = $urlBase . "utilisateurs/verificationRedirect?token=" . urlencode($token) . "&type=confirmation";
-        $lienConfirmation = $urlBase . "utilisateurs/verificationRedirect?token=" . urlencode($token) . "&amp;type=confirmation";
+       // $lienConfirmation = $urlBase . "utilisateurs/verificationRedirect?token=" . urlencode($token) . "&amp;type=confirmation";
 
+        $separator = rawurlencode('&');
+        $lienConfirmation = $urlBase . "utilisateurs/verificationRedirect?token=" . urlencode($token) . $separator . "type=confirmation";
 
         $mail = new PHPMailer(true);
         try {

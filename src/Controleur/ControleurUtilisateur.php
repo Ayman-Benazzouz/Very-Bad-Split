@@ -274,6 +274,14 @@ class ControleurUtilisateur extends ControleurGenerique
             return $this->redirection("afficherFormulaireRecuperationCompte");
         }
 
+
+        $utilisateur = $utilisateurTest[0];
+        if (!$utilisateur->getEmailVerifie()) {
+            MessageFlash::ajouter("error", "Vous devez d'abord confirmer votre adresse email avant de réinitialiser votre mot de passe.");
+            return $this->redirection("afficherFormulaireConnexion");
+        }
+
+
         try {
             $token = $this->utilisateurService->genererEtEnregistrerTokenReinitialisation($email);
             $this->phpMailerService->envoyerVerificationEmail($email, $token);

@@ -171,16 +171,4 @@ class EvenementRepository extends AbstractRepository implements EvenementReposit
         return (int)$pdoStatement->fetchColumn();
     }
 
-    /**
-     * Déconnecte l'utilisateur courant de l'événement actif
-     *
-     * @return void
-     */
-    public function unlog(): void
-    {
-        if ((new ConnexionUtilisateurSession)->estConnecte()) {
-            // TODO: Implémenter la déconnexion
-            echo "To-DO unlog";
-        }
-    }
 }

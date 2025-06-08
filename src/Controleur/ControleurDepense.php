@@ -2,9 +2,8 @@
 
 namespace App\VeryBadSplit\Controleur;
 
-use App\VeryBadSplit\Lib\ConnexionUtilisateur;
-use App\VeryBadSplit\Lib\ConnexionUtilisateurInterface;
 use App\VeryBadSplit\Lib\ConnexionUtilisateurSession;
+use App\VeryBadSplit\Lib\ConnexionUtilisateurInterface;
 use App\VeryBadSplit\Lib\MessageFlash;
 use App\VeryBadSplit\Service\DepenseServiceInterface;
 use App\VeryBadSplit\Service\EvenementServiceInterface;

@@ -206,30 +206,42 @@ async function mettreAJourDepense() {
 
     let URL = apiBase + "depenses/" + idDepense;
 
-    let response = await fetch(URL, {
-        method: "PATCH",
-        headers: {
-            'Accept': 'application/json',
-            'Content-type': 'application/json; charset=UTF-8'
-        },
-        body: JSON.stringify(depenseData)
-    });
-    if (response.status !== 200) {
-        // (traiter ça)
-        return;
-    }
-    let data = await response.json();
-    const dataDepense = data.depense;
-    const dataParticipants = data.participants;
+    try {
+        let response = await fetch(URL, {
+            method: "PATCH",
+            headers: {
+                'Accept': 'application/json',
+                'Content-type': 'application/json; charset=UTF-8'
+            },
+            body: JSON.stringify(depenseData)
+        });
+        
+        if (!response.ok) {
+            console.error('Erreur lors de la mise à jour de la dépense:', response.status);
+            return;
+        }
+        
+        let data = await response.json();
+        const dataDepense = data.depense;
+        const dataParticipants = data.participants;
 
-    const ancienneDiv = document.querySelector(`.box.media[data-depense-id="${dataDepense.id}"]`);
-    if (ancienneDiv) {
-        ancienneDiv.remove();
-    }
+        const ancienneDiv = document.querySelector(`.box.media[data-depense-id="${dataDepense.id}"]`);
+        if (ancienneDiv) {
+            ancienneDiv.remove();
+        }
 
-    templateDepense(dataDepense, dataParticipants);
-    closeModal('modal-modifier-depense');
-    document.getElementById('form-modifier-depense').reset();
+        templateDepense(dataDepense, dataParticipants);
+
+        // mettre à jour l'état réactif
+        if (window.eventState) {
+            window.eventState.mettreAJourDepense(dataDepense, dataParticipants);
+        }
+        
+        closeModal('modal-modifier-depense');
+        document.getElementById('form-modifier-depense').reset();
+    } catch (error) {
+        console.error('Erreur lors de la mise à jour de la dépense:', error);
+    }
 }
 
 document.getElementById('depense-modifier').addEventListener('click', function(event) {
@@ -255,6 +267,9 @@ function supprimerDepense(button) {
             if (response.status === 200) {
                 let divDepense = button.closest("div.box.media");
                 divDepense.remove();
+                if (window.eventState) {
+                    window.eventState.retirerDepense(parseInt(idDepense));
+                }
             }
         });
 }
@@ -340,6 +355,9 @@ function supprimerMembre(button) {
             if (response.status === 200) {
                 let divMembre = button.closest("div.box.media.membre");
                 divMembre.remove();
+                if (window.eventState) {
+                    window.eventState.retirerMembre(idMembre);
+                }
             }
         });
 }
@@ -404,7 +422,8 @@ document.addEventListener('DOMContentLoaded', () => {
     let loginOK = true;
     let emailOK = true;
 
-    if (loginInput) {
+    // Ne vérifier le login que si on est dans le formulaire d'inscription/modification
+    if (loginInput && !loginInput.closest('#form-ajout-membre')) {
         loginInput.addEventListener('input', () => {
             const login = loginInput.value.trim();
             if (login.length >= 3) {

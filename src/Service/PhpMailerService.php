@@ -13,9 +13,10 @@ class PhpMailerService implements PhpMailerServiceInterface
 
     public function __construct(private UtilisateurRepositoryInterface $utilisateurRepository) {}
 
-    public function envoyerVerificationEmail(string $email, string $token): void
+    public function envoyerVerificationEmail(string $email, string $token, string $urlBase): void
     {
-        $lienVerification = "http://localhost/very-bad-split/web/utilisateurs/verificationRedirect?token=" . urlencode($token) . "&type=reinitialisation";
+        $lienVerification = $urlBase . "utilisateurs/verificationRedirect?token=" . urlencode($token) . "&type=reinitialisation";
+
         $mail = new PHPMailer(true);
         try {
             $mail->isSMTP();
@@ -67,7 +68,9 @@ class PhpMailerService implements PhpMailerServiceInterface
 
     public function envoyerEmailConfirmationCompte(string $email, string $token, string $urlBase): void
     {
-        $lienConfirmation = $urlBase . "utilisateurs/verificationRedirect?token=" . urlencode($token) . "&type=confirmation";
+      //  $lienConfirmation = $urlBase . "utilisateurs/verificationRedirect?token=" . urlencode($token) . "&type=confirmation";
+        $lienConfirmation = $urlBase . "utilisateurs/verificationRedirect?token=" . urlencode($token) . "&amp;type=confirmation";
+
 
         $mail = new PHPMailer(true);
         try {

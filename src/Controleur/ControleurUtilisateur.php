@@ -283,7 +283,7 @@ class ControleurUtilisateur extends ControleurGenerique
 
         try {
             $token = $this->utilisateurService->genererEtEnregistrerTokenReinitialisation($email);
-            $this->phpMailerService->envoyerVerificationEmail($email, $token);
+            $this->phpMailerService->envoyerVerificationEmail($email, $token, $this->getUrlBase());
             MessageFlash::ajouter("success", "Veuillez consulter vos mails afin de finaliser la récupération du compte");
         } catch (ServiceException $e) {
             MessageFlash::ajouter("error", $e->getMessage());

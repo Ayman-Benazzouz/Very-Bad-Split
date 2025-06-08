@@ -13,6 +13,7 @@
 
                 <form action="{{ route('renvoyerLienConfirmation') }}" method="post" class="mt-4">
                     <input type="hidden" name="email" value="{{ email }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                     <button class="button is-link is-medium">Envoyer un nouveau lien</button>
                 </form>
             </div>

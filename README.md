@@ -90,4 +90,6 @@ Utilisation de la bibliothèque réactive développée en cours :
 
 ### Quentin Joly (10%)
 - Restructuration des repositories
+- Ajout de la documentation des méthodes
+- Refactor du code
 - Implémentation des tests unitaires (PHPUnit)

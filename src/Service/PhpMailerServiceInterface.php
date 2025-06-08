@@ -6,7 +6,31 @@ use App\VeryBadSplit\Modele\DataObject\Utilisateur;
 
 interface PhpMailerServiceInterface
 {
+    /**
+     * Envoie un email de vérification pour la réinitialisation de mot de passe
+     *
+     * @param string $email Adresse email du destinataire
+     * @param string $token Token unique de vérification
+     * @return void
+     */
     public function envoyerVerificationEmail(string $email, string $token): void;
 
+    /**
+     * Vérifie la validité d'un token de réinitialisation de mot de passe
+     *
+     * @param string $token Token de vérification à valider
+     * @return Utilisateur|null L'utilisateur associé au token s'il est valide
+     * @throws ServiceException Si le token est invalide ou expiré
+     */
     public function verifierEmail(string $token): ?Utilisateur;
+
+    /**
+     * Envoie un email de confirmation de compte à un nouvel utilisateur
+     *
+     * @param string $email Adresse email du destinataire
+     * @param string $token Token unique de vérification
+     * @return void
+     */
+    public function envoyerEmailConfirmationCompte(string $email, string $token): void;
+
 }

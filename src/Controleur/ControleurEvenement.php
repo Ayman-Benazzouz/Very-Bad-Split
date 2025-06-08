@@ -38,12 +38,26 @@ class ControleurEvenement extends ControleurGenerique
             return $this->redirection("accueil");
         }
         $csrf_token = $this->connexionUtilisateurSession->genererTokenCSRF();
+
+        $tousLesUtilisateurs = $this->utilisateurService->recupererUtilisateurs();
+        $membresActuels = $this->evenementService->recupererMembreParEvenements(array($evenement));
+
+        $loginsDesMembres = array_map(function($membre) {
+            return $membre->getLogin();
+        }, $membresActuels[$evenement->getId()]);
+
+        $utilisateursNonMembres = array_filter($tousLesUtilisateurs, function($utilisateur) use ($loginsDesMembres) {
+            return !in_array($utilisateur->getLogin(), $loginsDesMembres);
+        });
+
+        $utilisateursNonMembres = array_values($utilisateursNonMembres);
+
         return $this->afficherTwig('evenement/evenement.html.twig', [
             "evenement" => $evenement,
-            "membres" => $this->evenementService->recupererMembreParEvenements(array($evenement)),
+            "membres" => $membresActuels,
             "depenses" => $depenses,
             "participants" => $this->depenseService->recupererParticipantParDepenses($depenses),
-            "utilisateurs" => $this->utilisateurService->recupererUtilisateurs(),
+            "utilisateurs" => $utilisateursNonMembres,
             "coutTotal" => $donnees["coutTotal"],
             "dettes" => $donnees["dettes"],
             'soldes' => $donnees['soldes'],

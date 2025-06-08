@@ -12,8 +12,25 @@
 {% block page_content %}
     <script type="module">
         import { enableInlineEdit } from "{{ asset("../ressources/js/inline-edit.js") }}";
+        import { eventState, ajouterMembre, supprimerMembre } from "{{ asset("../ressources/js/evenementReactif.js") }}";
+        import { calculerDettesOptimisees } from "{{ asset("../ressources/js/calculDetteAlgo.js") }}";
+
         enableInlineEdit('event-title-container');
+
+        // Rendre les fonctions disponibles globalement pour les event listeners inline
+        window.ajouterMembre = ajouterMembre;
+        window.supprimerMembre = supprimerMembre;
+        window.eventState = eventState;
     </script>
+    <meta name="csrf-token" content="{{ csrf_token }}">
+
+    {# donnees reactif #}
+    <div id="membres-data" data-json="{{ membres[evenement.id]|json_encode|e('html_attr') }}"></div>
+    <div id="evenement-data" data-json="{{ evenement|json_encode|e('html_attr') }}"></div>
+    <div id="login-proprietaire" data-login="{{ connexionUtilisateur.loginUtilisateurConnecte }}"></div>
+    <div id="depenses-data" data-json="{{ depenses|json_encode|e('html_attr') }}"></div>
+    <div id="utilisateurs-data" data-json="{{ utilisateurs|json_encode|e('html_attr') }}"></div>
+
     <div class="hero-body pt-0 mt-5 is-align-items-stretch">
         <div class="container box has-background-black-ter">
             <div class="columns is-centered">
@@ -110,10 +127,7 @@
                                             </button>
                                         {% endif %}
                                     </div>
-                                    <div id="liste-membre" class="mt-5 has-background-black-ter is-overflow-y-auto scrollable-list pr-3">
-                                        {% for membre in membres[evenement.id] %}
-                                            {{ include('evenement/composants/composantMembre.html.twig', {'membre': membre}) }}
-                                        {% endfor %}
+                                    <div id="liste-membre" class="mt-5 has-background-black-ter is-overflow-y-auto scrollable-list pr-3" data-htmlfun="eventState.renderMembres()">
                                     </div>
                                     <template id="template-membre">
                                         <div class="box media membre">

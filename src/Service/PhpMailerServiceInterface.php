@@ -11,9 +11,10 @@ interface PhpMailerServiceInterface
      *
      * @param string $email Adresse email du destinataire
      * @param string $token Token unique de vérification
+     * @param string $urlBase Url de base du site
      * @return void
      */
-    public function envoyerVerificationEmail(string $email, string $token): void;
+    public function envoyerVerificationEmail(string $email, string $token, string $urlBase): void;
 
     /**
      * Vérifie la validité d'un token de réinitialisation de mot de passe
@@ -29,8 +30,9 @@ interface PhpMailerServiceInterface
      *
      * @param string $email Adresse email du destinataire
      * @param string $token Token unique de vérification
+     *
      * @return void
      */
-    public function envoyerEmailConfirmationCompte(string $email, string $token): void;
+    public function envoyerEmailConfirmationCompte(string $email, string $token, string $urlBase): void;
 
 }

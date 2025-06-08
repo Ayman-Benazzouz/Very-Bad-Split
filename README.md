@@ -1,9 +1,7 @@
 # 🚀 Améliorations Apportées
 
 ## 🌐 Site Déployé
-L'application est accessible à l'adresse suivante : **[Insérer l'URL de déploiement ici]**
-
-> *Remplacez cette ligne par votre URL de déploiement*
+L'application est accessible à l'adresse suivante : https://webinfo.iutmontp.univ-montp2.fr/~dupinn/very-bad-split/web/
 
 ## 📊 Restructuration de la Base de Données
 - **Migration complète** vers le nouveau schéma de base de données issu de la phase d'analyse

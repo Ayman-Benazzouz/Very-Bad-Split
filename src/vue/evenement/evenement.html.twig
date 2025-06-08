@@ -7,7 +7,6 @@
         import { enableInlineEdit } from "{{ asset("../ressources/js/inline-edit.js") }}";
         enableInlineEdit('event-title-container');
     </script>
-    <meta name="csrf-token" content="{{ csrf_token }}">
     <div class="hero-body pt-0 mt-5 is-align-items-stretch">
         <div class="container box has-background-black-ter">
             <div class="columns is-centered">
@@ -42,6 +41,7 @@
                                         </button>
                                     {% else %}
                                         <form action="{{ route('quitterEvenement', {'idEvenement': evenement.id}) }}" method="post" style="display: inline;">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                                             <button class="button is-danger" type="submit">
                                                 <span class="icon is-left"><ion-icon name="person-remove"></ion-icon></span>
                                                 <span>Quitter</span>
@@ -141,6 +141,7 @@
                 <p class="is-size-2 has-text-centered has-text-white">Ajout d'une dépense</p>
                 <form id="form-depense">
                     <div class="field">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                         <label class="label is-size-4 has-text-white" for="titre">Titre de la dépense</label>
                         <div class="control has-icons-left">
                             <input id="titre" name="titre" class="input is-large" type="text"
@@ -214,6 +215,7 @@
             <div class="box has-background-black-ter">
                 <p class="is-size-2 has-text-centered has-text-white mb-5">Modification d'une dépense</p>
                 <form id="form-modifier-depense" method="post">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                     <div class="field is-horizontal">
                         <div class="field-body">
                             <div class="field">
@@ -292,6 +294,7 @@
             <div class="box has-background-black-ter">
                 <p class="is-size-2 has-text-centered has-text-white">Ajout d'un membre à l'événement</p>
                 <form id="form-ajout-membre">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                     <div class="field">
                         <label class="label is-size-4 has-text-white" for="login">Utilisateur à ajouter</label>
                         <div class="select is-size-4 is-fullwidth">

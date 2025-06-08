@@ -20,7 +20,7 @@ interface EvenementRepositoryInterface extends AbstractRepositoryInterface
      * @param string $login Le login de l'utilisateur
      * @return Evenement[] Tableau d'objets Evenement
      */
-    public function recupererEvenementsParLogin($login): array;
+    public function recupererEvenementsParLogin(string $login): array;
 
     /**
      * Récupère le prochain identifiant disponible pour un événement
@@ -35,12 +35,5 @@ interface EvenementRepositoryInterface extends AbstractRepositoryInterface
      * @param string $loginProprietaire Le login du propriétaire
      * @return int Le nombre d'événements
      */
-    public function compterNombreEvenementProprietaire($loginProprietaire): int;
-
-    /**
-     * Déconnecte l'utilisateur courant de l'événement actif
-     *
-     * @return void
-     */
-    public function unlog(): void;
+    public function compterNombreEvenementProprietaire(string $loginProprietaire): int;
 }

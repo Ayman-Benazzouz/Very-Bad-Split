@@ -66,6 +66,108 @@ class DepenseService implements DepenseServiceInterface
     }
 
     /**
+     * Crée les objets ParticipantDepense et les ajoute à la base de données
+     *
+     * @param Depense $depense La dépense concernée
+     * @param array $loginsParticipants Tableau contenant les logins des participants
+     * @return Utilisateur[] Les utilisateurs participants créés
+     * @throws ServiceException Si un participant n'existe pas ou n'est pas membre de l'événement
+     */
+    private function creerParticipantsDepense(Depense $depense, array $loginsParticipants): array
+    {
+        $idEvenement = $depense->getEvenement()->getId();
+        $participants = [];
+
+        foreach ($loginsParticipants as $loginParticipant) {
+            /** @var Utilisateur $utilisateur */
+            $utilisateur = $this->utilisateurRepository->recupererParClePrimaire($loginParticipant);
+
+            if ($utilisateur === null) {
+                throw new ServiceException("Un des participants affecté à la dépense n'existe pas", Response::HTTP_NOT_FOUND);
+            }
+
+            if ($this->membreEvenementRepository->recupererParClePrimaire($idEvenement . "," . $loginParticipant) === null) {
+                throw new ServiceException("Un des participants n'est pas membre de l'événement", Response::HTTP_BAD_REQUEST);
+            }
+
+            $participants[] = $utilisateur;
+        }
+
+        // Création des objets ParticipantDepense
+        foreach ($participants as $participant) {
+            $participantDepense = new ParticipantDepense($depense, $participant);
+            $this->participantDepenseRepository->ajouter($participantDepense);
+        }
+
+        return $participants;
+    }
+
+    /**
+     * Valide les données des participants pour une dépense dans un événement
+     *
+     * @param array $loginsParticipants Tableau contenant les logins des participants
+     * @param int $idEvenement Identifiant de l'événement
+     * @return Utilisateur[] Les utilisateurs correspondant aux logins validés
+     * @throws ServiceException Si un participant n'existe pas ou n'est pas membre de l'événement
+     */
+    private function validerParticipants(array $loginsParticipants, int $idEvenement): array
+    {
+        if (empty($loginsParticipants)) {
+            throw new ServiceException("Il faut au moins un participant", Response::HTTP_BAD_REQUEST);
+        }
+
+        $membresEvenement = $this->membreEvenementRepository->recupererUtilisateursParEvenement($idEvenement);
+        $membresParLogin = [];
+
+        // Création d'un tableau associatif pour accès rapide aux membres
+        foreach ($membresEvenement as $membre) {
+            $membresParLogin[$membre->getLogin()] = $membre;
+        }
+
+        $participants = [];
+        foreach ($loginsParticipants as $loginParticipant) {
+            if (!isset($membresParLogin[$loginParticipant])) {
+                // Vérification si l'utilisateur existe
+                $utilisateur = $this->utilisateurRepository->recupererParClePrimaire($loginParticipant);
+
+                if ($utilisateur === null) {
+                    throw new ServiceException("Le participant '$loginParticipant' n'existe pas", Response::HTTP_NOT_FOUND);
+                }
+
+                throw new ServiceException("Le participant '$loginParticipant' n'est pas membre de l'événement", Response::HTTP_CONFLICT);
+            }
+
+            $participants[] = $membresParLogin[$loginParticipant];
+        }
+
+        return $participants;
+    }
+
+    /**
+     * Valide le payeur d'une dépense dans un événement
+     *
+     * @param string $loginPayeur Login du payeur
+     * @param int $idEvenement Identifiant de l'événement
+     * @return Utilisateur L'utilisateur correspondant au login du payeur
+     * @throws ServiceException Si le payeur n'existe pas ou n'est pas membre de l'événement
+     */
+    private function validerPayeur(string $loginPayeur, int $idEvenement): Utilisateur
+    {
+        /** @var Utilisateur $utilisateurPayeur */
+        $utilisateurPayeur = $this->utilisateurRepository->recupererParClePrimaire($loginPayeur);
+
+        if ($utilisateurPayeur === null) {
+            throw new ServiceException("Le payeur n'existe pas", Response::HTTP_NOT_FOUND);
+        }
+
+        if ($this->membreEvenementRepository->recupererParClePrimaire($idEvenement . "," . $loginPayeur) === null) {
+            throw new ServiceException("Le payeur n'est pas membre de l'événement", Response::HTTP_BAD_REQUEST);
+        }
+
+        return $utilisateurPayeur;
+    }
+
+    /**
      * Crée une nouvelle dépense
      *
      * @param int $idEvenement Identifiant de l'événement associé
@@ -102,7 +204,7 @@ class DepenseService implements DepenseServiceInterface
         }
 
         /** @var Utilisateur $utilisateurPayeur */
-        $utilisateurPayeur = $this->utilisateurRepository->recupererParClePrimaire($payeur);
+        $utilisateurPayeur = $this->validerPayeur($payeur, $idEvenement);
         if(!isset($utilisateurPayeur)) {
             throw new ServiceException("Le payeur n'existe pas", Response::HTTP_NOT_FOUND);
         }
@@ -121,20 +223,9 @@ class DepenseService implements DepenseServiceInterface
             montantDevise: $montantDevise
         );
 
-        $nouveauParticipants = [];
-        foreach ($participants as $loginParticipant) {
-            /** @var Utilisateur $utilisateur */
-            $utilisateur = $this->utilisateurRepository->recupererParClePrimaire($loginParticipant);
-            if($utilisateur === null) {
-                throw new ServiceException("Un des membres affecté à la dépense n'existe pas", Response::HTTP_NOT_FOUND);
-            }
-            $nouveauParticipants[] = $utilisateur;
-        }
         $this->depenseRepository->ajouter($depense);
-        foreach ($nouveauParticipants as $nouveauParticipant) {
-            $participantDepense = new ParticipantDepense($depense, $nouveauParticipant);
-            $this->participantDepenseRepository->ajouter($participantDepense);
-        }
+        $nouveauParticipants = $this->creerParticipantsDepense($depense, $participants);
+
         return [
             "depense" => $depense,
             "participants" => $nouveauParticipants

@@ -10,31 +10,64 @@ use Cassandra\Date;
 use DateTime;
 use PDO;
 
+/**
+ * Repository pour la gestion des événements en base de données
+ */
 class EvenementRepository extends AbstractRepository implements EvenementRepositoryInterface
 {
-    public function __construct(ConnexionBaseDeDonneesInterface $connexionBaseDeDonnees,
-                                private readonly UtilisateurRepositoryInterface $utilisateurRepository) {
+    /**
+     * Constructeur du repository Evenement
+     * 
+     * @param ConnexionBaseDeDonneesInterface $connexionBaseDeDonnees Connexion à la base de données
+     * @param UtilisateurRepositoryInterface $utilisateurRepository Repository pour les utilisateurs
+     */
+    public function __construct(
+        ConnexionBaseDeDonneesInterface $connexionBaseDeDonnees,
+        private readonly UtilisateurRepositoryInterface $utilisateurRepository
+    ) {
         parent::__construct($connexionBaseDeDonnees);
     }
 
+    /**
+     * Retourne le nom de la table en base de données
+     * 
+     * @return string Nom de la table
+     */
     protected function getNomTable(): string
     {
         return "Evenement";
     }
 
+    /**
+     * Retourne le nom de la clé primaire de la table
+     * 
+     * @return string Nom de la clé primaire
+     */
     protected function getNomClePrimaire(): string
     {
         return "idEvenement";
     }
 
+    /**
+     * Retourne les noms des colonnes de la table
+     * 
+     * @return array Noms des colonnes
+     */
     protected function getNomsColonnes(): array
     {
         return ["idEvenement", "loginProprietaire", "codeSecretEvenement", "titreEvenement", "dateEvenement"];
     }
 
+    /**
+     * Construit un objet Evenement à partir d'un tableau de données SQL
+     * 
+     * @param array $objetTableau Données issues de la base de données
+     * @return AbstractDataObject Objet Evenement construit
+     */
     protected function construireDepuisTableauSQL(array $objetTableau): AbstractDataObject
     {
-        return new Evenement($objetTableau['idEvenement'],
+        return new Evenement(
+            $objetTableau['idEvenement'],
             $objetTableau['codeSecretEvenement'],
             $objetTableau['titreEvenement'],
             new DateTime($objetTableau['dateEvenement']),
@@ -42,6 +75,12 @@ class EvenementRepository extends AbstractRepository implements EvenementReposit
         );
     }
 
+    /**
+     * Formate un objet Evenement en tableau pour l'insertion SQL
+     * 
+     * @param AbstractDataObject $objet Objet à formater
+     * @return array Tableau formaté pour SQL
+     */
     protected function formatTableauSQL(AbstractDataObject $objet): array
     {
         /** @var Evenement $objet */
@@ -54,7 +93,13 @@ class EvenementRepository extends AbstractRepository implements EvenementReposit
         );
     }
 
-    public function recupererParCodeSecret($code) : ?Evenement
+    /**
+     * Récupère un événement par son code secret
+     *
+     * @param string $code Le code secret de l'événement
+     * @return Evenement|null L'événement correspondant ou null s'il n'existe pas
+     */
+    public function recupererParCodeSecret(string $code): ?Evenement
     {
         $pdoStatement = $this->connexionBaseDeDonnees->getPdo()->prepare(
             "SELECT * FROM Evenement WHERE codeSecretEvenement = :code"
@@ -62,7 +107,7 @@ class EvenementRepository extends AbstractRepository implements EvenementReposit
         $pdoStatement->execute(['code' => $code]);
 
         $data = $pdoStatement->fetchAll(PDO::FETCH_ASSOC);
-        if(!$data) {
+        if (!$data) {
             return null;
         }
 
@@ -73,9 +118,12 @@ class EvenementRepository extends AbstractRepository implements EvenementReposit
     }
 
     /**
-     * @return Evenement[]
+     * Récupère tous les événements associés à un utilisateur
+     *
+     * @param string $login Le login de l'utilisateur
+     * @return Evenement[] Tableau d'objets Evenement
      */
-    public function recupererEvenementsParLogin($login) : array
+    public function recupererEvenementsParLogin(string $login): array
     {
         $pdoStatement = $this->connexionBaseDeDonnees->getPdo()->prepare(
             "SELECT DISTINCT Evenement.idEvenement, loginProprietaire, codeSecretEvenement, titreEvenement, dateEvenement
@@ -86,7 +134,7 @@ class EvenementRepository extends AbstractRepository implements EvenementReposit
         );
         $pdoStatement->execute(['login' => $login]);
         $data = $pdoStatement->fetchAll(PDO::FETCH_ASSOC);
-        if(!$data) {
+        if (!$data) {
             return [];
         }
         $evenements = [];
@@ -96,8 +144,12 @@ class EvenementRepository extends AbstractRepository implements EvenementReposit
         return $evenements;
     }
 
-    //Implémenter sur la base de données?
-    public function getNextId() : int
+    /**
+     * Récupère le prochain identifiant disponible pour un événement
+     *
+     * @return int Le prochain identifiant d'événement
+     */
+    public function getNextId(): int
     {
         $query = $this->connexionBaseDeDonnees->getPdo()->query("SELECT MAX(idEvenement) FROM Evenement");
         $query->execute();
@@ -105,7 +157,13 @@ class EvenementRepository extends AbstractRepository implements EvenementReposit
         return $obj[0] === null ? 0 : $obj[0] + 1;
     }
 
-    public function compterNombreEvenementProprietaire($loginProprietaire): int
+    /**
+     * Compte le nombre d'événements dont l'utilisateur est propriétaire
+     *
+     * @param string $loginProprietaire Le login du propriétaire
+     * @return int Le nombre d'événements
+     */
+    public function compterNombreEvenementProprietaire(string $loginProprietaire): int
     {
         $sql = "SELECT COUNT(DISTINCT idEvenement) FROM Evenement WHERE loginProprietaire = :loginProprietaire";
         $pdoStatement = $this->connexionBaseDeDonnees->getPdo()->prepare($sql);
@@ -113,10 +171,4 @@ class EvenementRepository extends AbstractRepository implements EvenementReposit
         return (int)$pdoStatement->fetchColumn();
     }
 
-    public function unlog()
-    {
-        if((new ConnexionUtilisateurSession)->estConnecte()) {
-            echo "To-DO unlog";
-        }
-    }
 }

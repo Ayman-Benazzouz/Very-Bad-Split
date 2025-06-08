@@ -4,38 +4,66 @@ namespace App\VeryBadSplit\Modele\Repository;
 
 use App\VeryBadSplit\Modele\DataObject\AbstractDataObject;
 use App\VeryBadSplit\Modele\DataObject\Utilisateur;
+use DateTime;
+use DateTimeImmutable;
 use PDO;
 
 class UtilisateurRepository extends AbstractRepository implements UtilisateurRepositoryInterface
 {
+    /**
+     * Constructeur du repository Utilisateur
+     * 
+     * @param ConnexionBaseDeDonneesInterface $connexionBaseDeDonnees Connexion à la base de données
+     */
     public function __construct(ConnexionBaseDeDonneesInterface $connexionBaseDeDonnees) {
         parent::__construct($connexionBaseDeDonnees);
     }
 
+    /**
+     * Retourne le nom de la table en base de données
+     * 
+     * @return string Nom de la table
+     */
     protected function getNomTable(): string
     {
         return "Utilisateur";
     }
 
+    /**
+     * Retourne le nom de la clé primaire de la table
+     * 
+     * @return string Nom de la clé primaire
+     */
     protected function getNomClePrimaire(): string
     {
         return "loginUtilisateur";
     }
 
+    /**
+     * Retourne les noms des colonnes de la table
+     * 
+     * @return array Noms des colonnes
+     */
     protected function getNomsColonnes(): array
     {
-          return [
-        "loginUtilisateur",
-        "nomUtilisateur",
-        "prenomUtilisateur",
-        "emailUtilisateur",
-        "mdpHacheUtilisateur",
-        "email_verifie",
-        "token_verification",
-        "expirationTokenEmail"
-    ];
+        return [
+            "loginUtilisateur",
+            "nomUtilisateur",
+            "prenomUtilisateur",
+            "emailUtilisateur",
+            "mdpHacheUtilisateur",
+            "email_verifie",
+            "token_verification",
+            "expirationTokenEmail"
+        ];
     }
 
+    /**
+     * Construit un objet Utilisateur à partir d'un tableau de données SQL
+     * 
+     * @param array $objetTableau Données issues de la base de données
+     * @return AbstractDataObject Objet Utilisateur construit
+     */
     protected function construireDepuisTableauSQL(array $objetTableau): AbstractDataObject
     {
         return new Utilisateur(
@@ -52,7 +80,12 @@ class UtilisateurRepository extends AbstractRepository implements UtilisateurRep
         );
     }
 
-
+    /**
+     * Formate un objet Utilisateur en tableau pour l'insertion SQL
+     * 
+     * @param AbstractDataObject $objet Objet à formater
+     * @return array Tableau formaté pour SQL
+     */
     protected function formatTableauSQL(AbstractDataObject $objet): array
     {
         /** @var Utilisateur $objet */
@@ -69,9 +102,13 @@ class UtilisateurRepository extends AbstractRepository implements UtilisateurRep
     }
 
     /**
-     * @return Utilisateur[]
+     * Récupère les utilisateurs par adresse email
+     *
+     * @param string $email Adresse email à rechercher
+     * @return Utilisateur[] Tableau d'objets Utilisateur ayant cette adresse email
      */
-    public function recupererParEmail($email) : array {
+    public function recupererParEmail(string $email): array 
+    {
         $pdoStatement = $this->connexionBaseDeDonnees->getPdo()->prepare(
             "SELECT DISTINCT 
                         loginUtilisateur, nomUtilisateur, prenomUtilisateur, emailUtilisateur, mdpHacheUtilisateur, email_verifie, token_verification, expirationTokenEmail
@@ -98,7 +135,15 @@ class UtilisateurRepository extends AbstractRepository implements UtilisateurRep
         return $utilisateurs;
     }
 
-    public function enregistrerToken(string $email, string $token, \DateTimeImmutable $expiration): void
+    /**
+     * Enregistre un token de réinitialisation de mot de passe pour un email
+     *
+     * @param string $email Adresse email de l'utilisateur
+     * @param string $token Token de réinitialisation
+     * @param DateTimeImmutable $expiration Date d'expiration du token
+     * @return void
+     */
+    public function enregistrerToken(string $email, string $token, DateTimeImmutable $expiration): void
     {
         $pdo = $this->connexionBaseDeDonnees->getPdo();
 
@@ -126,7 +171,12 @@ class UtilisateurRepository extends AbstractRepository implements UtilisateurRep
         ]);
     }
 
-
+    /**
+     * Récupère un utilisateur à partir d'un token de réinitialisation
+     *
+     * @param string $token Token de réinitialisation
+     * @return Utilisateur|null L'utilisateur correspondant ou null si le token est invalide
+     */
     public function recupererParTokenReinitialisation(string $token): ?Utilisateur
     {
         $sql = "
@@ -159,7 +209,12 @@ class UtilisateurRepository extends AbstractRepository implements UtilisateurRep
         );
     }
 
-
+    /**
+     * Récupère un utilisateur à partir d'un token de confirmation d'email
+     *
+     * @param string $token Token de confirmation
+     * @return Utilisateur|null L'utilisateur correspondant ou null si le token est invalide
+     */
     public function recupererParTokenConfirmation(string $token): ?Utilisateur
     {
         $sql = "
@@ -168,7 +223,7 @@ class UtilisateurRepository extends AbstractRepository implements UtilisateurRep
         FROM Utilisateur
         WHERE token_verification = :token
         LIMIT 1
-    ";
+        ";
 
         $stmt = $this->connexionBaseDeDonnees->getPdo()->prepare($sql);
         $stmt->execute(['token' => $token]);
@@ -192,6 +247,12 @@ class UtilisateurRepository extends AbstractRepository implements UtilisateurRep
         );
     }
 
+    /**
+     * Vérifie si un token valide existe déjà pour un email
+     *
+     * @param string $email Adresse email à vérifier
+     * @return bool True si un token valide existe, false sinon
+     */
     public function existeTokenValidePourEmail(string $email): bool
     {
         $pdo = $this->connexionBaseDeDonnees->getPdo();
@@ -200,12 +261,17 @@ class UtilisateurRepository extends AbstractRepository implements UtilisateurRep
         SELECT COUNT(*) FROM reinitialisation_mdp
         WHERE email = :email
           AND date_expiration > NOW()
-    ");
+        ");
         $stmt->execute(['email' => $email]);
         return $stmt->fetchColumn() > 0;
     }
 
-
+    /**
+     * Vérifie si une adresse email existe déjà dans la base de données
+     *
+     * @param string $email Adresse email à vérifier
+     * @return bool True si l'email existe, false sinon
+     */
     public function recupererNbEmail(string $email): bool
     {
         $pdo = $this->connexionBaseDeDonnees->getPdo();
@@ -213,14 +279,15 @@ class UtilisateurRepository extends AbstractRepository implements UtilisateurRep
         $stmt = $pdo->prepare("
         SELECT COUNT(*) FROM Utilisateur
         WHERE emailUtilisateur = :email
-    ");
+        ");
         $stmt->execute(['email' => $email]);
         return $stmt->fetchColumn() > 0;
     }
 
-
     /**
-     * @return Utilisateur[]
+     * Récupère tous les utilisateurs ordonnés par prénom puis nom
+     *
+     * @return Utilisateur[] Tableau d'objets Utilisateur
      */
     public function recupererUtilisateursOrdonnesPrenomNom() : array {
         $pdoStatement = $this->connexionBaseDeDonnees->getPdo()->prepare(

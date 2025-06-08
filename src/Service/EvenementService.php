@@ -25,7 +25,15 @@ class EvenementService implements EvenementServiceInterface
                                 private readonly ParticipantDepenseRepositoryInterface   $participantDepenseRepository,
     ) {}
 
-    public function recupererEvenementParId($idEvenement, $autoriserNull = true) : ?Evenement {
+    /**
+     * Récupère un événement par son identifiant
+     *
+     * @param int $idEvenement Identifiant de l'événement
+     * @param bool $autoriserNull Si true, renvoie null si l'événement n'existe pas; si false, lance une exception
+     * @return Evenement|null L'événement correspondant ou null si non trouvé et $autoriserNull=true
+     * @throws ServiceException Si l'événement n'existe pas et $autoriserNull=false
+     */
+    public function recupererEvenementParId(int $idEvenement, bool $autoriserNull = true) : ?Evenement {
         /** @var Evenement $evenement */
         $evenement = $this->evenementRepository->recupererParClePrimaire($idEvenement);
         if(!$autoriserNull && $evenement == null) {
@@ -34,6 +42,14 @@ class EvenementService implements EvenementServiceInterface
         return $evenement;
     }
 
+    /**
+     * Récupère un événement par son code secret
+     *
+     * @param string $codeEvenement Code secret de l'événement
+     * @param bool $autoriserNull Si true, renvoie null si l'événement n'existe pas; si false, lance une exception
+     * @return Evenement|null L'événement correspondant ou null si non trouvé et $autoriserNull=true
+     * @throws ServiceException Si l'événement n'existe pas et $autoriserNull=false
+     */
     public function recupererEvenementParCode($codeEvenement, $autoriserNull = true) : ?Evenement {
         $evenement = $this->evenementRepository->recupererParCodeSecret($codeEvenement);
         if(!$autoriserNull && $evenement == null) {
@@ -42,6 +58,14 @@ class EvenementService implements EvenementServiceInterface
         return $evenement;
     }
 
+    /**
+     * Récupère les membres d'un événement par son identifiant
+     *
+     * @param int $idEvenement Identifiant de l'événement
+     * @param bool $autoriserNull Si true, renvoie un tableau vide si aucun membre n'est trouvé; si false, lance une exception
+     * @return Utilisateur[] Tableau des membres de l'événement
+     * @throws ServiceException Si aucun membre n'est trouvé et $autoriserNull=false
+     */
     public function recupererMembresEvenementParId(int $idEvenement, bool $autoriserNull = true): array
     {
         $membres = $this->membreEvenementRepository->recupererUtilisateursParEvenement($idEvenement);
@@ -54,6 +78,14 @@ class EvenementService implements EvenementServiceInterface
     }
 
 
+    /**
+     * Récupère les dépenses d'un événement par son identifiant
+     *
+     * @param int $idEvenement Identifiant de l'événement
+     * @param bool $autoriserNull Si true, renvoie un tableau vide si aucune dépense n'est trouvée; si false, lance une exception
+     * @return array Tableau des dépenses de l'événement
+     * @throws ServiceException Si aucune dépense n'est trouvée et $autoriserNull=false
+     */
     public function recupererDepensesEvenementParId(int $idEvenement, bool $autoriserNull = true): array
     {
         $depenses = $this->depenseRepository->recupererDepensesParEvenement($idEvenement);
@@ -65,6 +97,14 @@ class EvenementService implements EvenementServiceInterface
         return $depenses;
     }
 
+    /**
+     * Récupère les participants d'une dépense par son identifiant
+     *
+     * @param int $idDepense Identifiant de la dépense
+     * @param bool $autoriserNull Si true, renvoie un tableau vide si aucun participant n'est trouvé; si false, lance une exception
+     * @return Utilisateur[] Tableau des participants à la dépense
+     * @throws ServiceException Si aucun participant n'est trouvé et $autoriserNull=false
+     */
     public function recupererParticipantsDepenseParId(int $idDepense, bool $autoriserNull = true): array
     {
         $participants = $this->participantDepenseRepository->recupererUtilisateursParticipantsParDepense($idDepense);
@@ -77,21 +117,35 @@ class EvenementService implements EvenementServiceInterface
     }
 
 
-
-
-    // méthode temporaire ou pas
-    public function estMembre($idEvenement, $login): bool {
-        if ($this->membreEvenementRepository->recupererParClePrimaire($idEvenement . "," . $login) !== null) {
-            return true;
-        }
-        return false;
+    /**
+     * Vérifie si un utilisateur est membre d'un événement
+     *
+     * @param int $idEvenement Identifiant de l'événement
+     * @param string $login Login de l'utilisateur
+     * @return bool True si l'utilisateur est membre, false sinon
+     */
+    public function estMembre(int $idEvenement, string $login): bool 
+    {
+        return $this->membreEvenementRepository->recupererParClePrimaire($idEvenement . "," . $login) !== null;
     }
 
-    public function recupererEvenementParLogin($login) : array {
+    /**
+     * Récupère tous les événements associés à un utilisateur
+     *
+     * @param string $login Login de l'utilisateur
+     * @return Evenement[] Tableau d'événements
+     */
+    public function recupererEvenementParLogin(string $login) : array {
         return $this->membreEvenementRepository->recupererEvenementsParUtilisateur($login);
     }
 
-    public function recupererMembreParEvenements($evenements): array {
+    /**
+     * Récupère les membres pour un ensemble d'événements
+     *
+     * @param Evenement[] $evenements Tableau d'événements
+     * @return array Tableau associatif [idEvenement => [membres]]
+     */
+    public function recupererMembreParEvenements(array $evenements): array {
         $resultat = [];
         foreach ($evenements as $evenement) {
             $resultat[$evenement->getId()] = $this->membreEvenementRepository->recupererUtilisateursParEvenement($evenement->getId());
@@ -99,7 +153,15 @@ class EvenementService implements EvenementServiceInterface
         return $resultat;
     }
 
-    public function creerEvenement($nomEvenement, $login): ?Evenement {
+    /**
+     * Crée un nouvel événement
+     *
+     * @param string $nomEvenement Nom de l'événement
+     * @param string $login Login du créateur de l'événement
+     * @return Evenement|null L'événement créé ou null en cas d'échec
+     * @throws ServiceException Si les données sont invalides ou si l'utilisateur n'a pas les droits
+     */
+    public function creerEvenement(string $nomEvenement, string $login): ?Evenement {
         if(!isset($nomEvenement)) {
             throw new ServiceException("Le nom de l'événement est manquant");
         }
@@ -127,46 +189,108 @@ class EvenementService implements EvenementServiceInterface
         return $evenement;
     }
 
-    public function recupererDonneesEvenement($codeEvenement): array
+    /**
+     * Récupère toutes les données liées à un événement (membres, dépenses, dettes)
+     *
+     * @param string $codeEvenement Code secret de l'événement
+     * @return array Tableau contenant l'événement, les membres, les dépenses, les dettes et les soldes
+     * @throws ServiceException Si l'événement n'existe pas
+     */
+    public function recupererDonneesEvenement(string $codeEvenement): array
     {
         $evenement = $this->recupererEvenementParCode($codeEvenement);
         $id = $evenement->getId();
         $membres = $this->recupererMembresEvenementParId($id);
         $depenses = $this->recupererDepensesEvenementParId($id);
 
+        $dettes = $this->calculerDettes($membres, $depenses);
+        $soldes = $this->calculerSoldes($membres, $dettes);
+        $coutTotal = $this->calculerCoutTotal($depenses);
 
-        if (!isset($evenement)) {
-            throw new ServiceException("Evenement inexistant");
+
+        return [
+            "evenement" => $evenement,
+            "coutTotal" => $coutTotal,
+            "dettes" => $dettes,
+            "soldes" => $soldes
+        ];
+    }
+
+    /**
+     * Calcule le coût total des dépenses
+     *
+     * @param array $depenses Liste des dépenses
+     * @return float Le montant total des dépenses
+     */
+    private function calculerCoutTotal(array $depenses): float
+    {
+        $coutTotal = 0;
+        foreach ($depenses as $depense) {
+            $coutTotal += $depense->getMontant();
+        }
+        return $coutTotal;
+    }
+
+    /**
+     * Calcule les dettes entre membres pour un ensemble de dépenses
+     *
+     * @param array $membres Liste des membres
+     * @param array $depenses Liste des dépenses
+     * @return array Tableau des dettes entre membres
+     */
+    private function calculerDettes(array $membres, array $depenses): array
+    {
+        $dettes = $this->initialiserTableauDettes($membres);
+
+        foreach ($depenses as $depense) {
+            $payeur = $depense->getPayeur();
+            $participants = $this->participantDepenseRepository->recupererUtilisateursParticipantsParDepense($depense->getId());
+
+            if (empty($participants)) {
+                continue;
+            }
+
+            $montantAPayerParPersonne = $depense->getMontant() / count($participants);
+
+            foreach ($participants as $participant) {
+                if ($participant->getLogin() !== $payeur->getLogin()) {
+                    $dettes[$participant->getLogin()][$payeur->getLogin()]["montant"] += $montantAPayerParPersonne;
+                }
+            }
         }
 
-        $dettes = [];
-        $coutTotal = 0;
+        return $dettes;
+    }
 
-        // Initialiser les dettes entre chaque couple de membres
+    /**
+     * Initialise le tableau des dettes entre membres
+     *
+     * @param array $membres Liste des membres
+     * @return array Tableau initialisé des dettes
+     */
+    private function initialiserTableauDettes(array $membres): array
+    {
+        $dettes = [];
         foreach ($membres as $membre) {
-            $dettes[$membre->getLogin()] = []; // calcul des dettes vide entre member
+            $dettes[$membre->getLogin()] = [];
             foreach ($membres as $membreBis) {
                 if ($membre->getLogin() !== $membreBis->getLogin()) {
                     $dettes[$membre->getLogin()][$membreBis->getLogin()] = ["membre" => $membreBis, "montant" => 0];
                 }
             }
         }
+        return $dettes;
+    }
 
-        // Calculer les dettes brutes à partir des dépenses
-        foreach ($depenses as $depense) {
-            $coutTotal += $depense->getMontant();
-            $payeur = $depense->getPayeur();
-            $participants = $this->participantDepenseRepository->recupererUtilisateursParticipantsParDepense($depense->getId());
-            $montantAPayerParPersonne = $depense->getMontant() / count($participants);
-
-            foreach ($participants as $participant) {
-               if ($participant->getLogin() !== $payeur->getLogin()) {
-                    $dettes[$participant->getLogin()][$payeur->getLogin()]["montant"] += $montantAPayerParPersonne;
-                }
-            }
-        }
-
-        // calcul des soldes nets pour simplification JS
+    /**
+     * Calcule les soldes nets pour chaque membre
+     *
+     * @param array $membres Liste des membres
+     * @param array $dettes Tableau des dettes entre membres
+     * @return array Tableau des soldes par membre
+     */
+    private function calculerSoldes(array $membres, array $dettes): array
+    {
         $soldes = [];
         foreach ($membres as $membre) {
             $login = $membre->getLogin();
@@ -180,16 +304,19 @@ class EvenementService implements EvenementServiceInterface
                 $soldes[$creancier] += $montant;
             }
         }
-        return [
-            "evenement" => $evenement,
-            "coutTotal" => $coutTotal,
-            "dettes" => $dettes,
-            "soldes" => $soldes
-        ];
+
+        return $soldes;
     }
 
 
-
+    /**
+     * Met à jour les informations d'un événement
+     *
+     * @param int $idEvenement Identifiant de l'événement
+     * @param string|null $login Login de l'utilisateur effectuant la modification
+     * @param string|null $nomEvenement Nouveau nom de l'événement
+     * @throws ServiceException Si l'événement n'existe pas ou si l'utilisateur n'a pas les droits
+     */
     public function mettreAJourEvenement(int $idEvenement, ?string $login, ?string $nomEvenement): void {
         if ($login === null) {
             throw new ServiceException("Il faut être connecté pour mettre à jour un événement", Response::HTTP_UNAUTHORIZED);
@@ -212,6 +339,13 @@ class EvenementService implements EvenementServiceInterface
         $this->evenementRepository->mettreAJour($evenement);
     }
 
+    /**
+     * Supprime un événement
+     *
+     * @param int $idEvenement Identifiant de l'événement
+     * @param string|null $login Login de l'utilisateur effectuant la suppression
+     * @throws ServiceException Si l'événement n'existe pas ou si l'utilisateur n'a pas les droits
+     */
     public function supprimerEvenement(int $idEvenement, ?string $login): void {
         /** @var Evenement $evenement */
         $evenement = $this->evenementRepository->recupererParClePrimaire($idEvenement);
@@ -227,6 +361,15 @@ class EvenementService implements EvenementServiceInterface
         $this->evenementRepository->supprimer($idEvenement);
     }
 
+    /**
+     * Ajoute un utilisateur comme membre d'un événement
+     *
+     * @param int $idEvenement Identifiant de l'événement
+     * @param string $loginProprietaire Login du propriétaire de l'événement
+     * @param string|null $login Login de l'utilisateur à ajouter
+     * @return MembreEvenement L'objet MembreEvenement créé
+     * @throws ServiceException Si l'événement n'existe pas, si l'utilisateur n'existe pas ou si le propriétaire n'a pas les droits
+     */
     public function ajouterMembre(int $idEvenement, string $loginProprietaire, ?string $login): MembreEvenement {
         if (!isset($loginProprietaire)) {
             throw new ServiceException("Il faut être connecté pour ajouter un membre", Response::HTTP_UNAUTHORIZED);
@@ -262,6 +405,14 @@ class EvenementService implements EvenementServiceInterface
         return $membreEvenement;
     }
 
+    /**
+     * Supprime un utilisateur des membres d'un événement
+     *
+     * @param int $idEvenement Identifiant de l'événement
+     * @param string|null $loginProprietaire Login du propriétaire de l'événement
+     * @param string|null $login Login de l'utilisateur à supprimer
+     * @throws ServiceException Si l'événement n'existe pas, si l'utilisateur n'existe pas ou si le propriétaire n'a pas les droits
+     */
     public function supprimerMembre(int $idEvenement, ?string $loginProprietaire, ?string $login): void {
         /** @var Evenement $evenement */
         $evenement = $this->evenementRepository->recupererParClePrimaire($idEvenement);
@@ -294,6 +445,13 @@ class EvenementService implements EvenementServiceInterface
         $this->membreEvenementRepository->supprimer($idEvenement . "," . $login);
     }
 
+    /**
+     * Permet à un utilisateur de quitter un événement
+     *
+     * @param int $idEvenement Identifiant de l'événement
+     * @param string|null $login Login de l'utilisateur qui souhaite quitter l'événement
+     * @throws ServiceException Si l'événement n'existe pas, si l'utilisateur n'est pas membre ou s'il est propriétaire
+     */
     public function quitterEvenement(int $idEvenement, ?string $login): void {
         if (!isset($login)) {
             throw new ServiceException("Il faut être connecté pour supprimer un membre", Response::HTTP_UNAUTHORIZED);

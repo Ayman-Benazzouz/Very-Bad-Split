@@ -6,10 +6,7 @@
     <link rel="stylesheet" type="text/css" href="{{ asset("../ressources/css/bulma.min.css") }}">
     <link rel="stylesheet" type="text/css" href="{{ asset("../ressources/css/styles.css") }}">
     <script type="text/javascript" src="{{ asset("../ressources/js/bulma.js") }}" defer></script>
-    <script type="text/javascript" src="{{ asset("../ressources/js/main.js") }}" defer></script>
-    <script type="text/javascript" src="{{ asset("../ressources/js/calculDetteAlgo.js") }}" defer></script>
-    <script type="text/javascript" src="{{ asset("../ressources/js/conversionDevise.js") }}" defer></script>
-    <script type="text/javascript" src="{{ asset("../ressources/js/modales.js") }}" defer></script>
+    {% block script %}{% endblock %}
 </head>
 <body>
 <script>

@@ -71,7 +71,7 @@ Utilisation de la bibliothèque réactive développée en cours :
 
 ## 🐳 Lancement rapide du projet
 
-Pour exécuter l’application **VeryBadSplit** dans un environnement Dockerisé :
+Pour exécuter l’application **VeryBadSplit** dans l'environnement Dockerisé :
 
 
 ```bash

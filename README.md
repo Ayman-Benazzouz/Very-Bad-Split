@@ -82,7 +82,7 @@ docker compose up --build -d
 Cela démarre deux conteneurs : un serveur web **Apache+PHP** et une base de données **MariaDB**.  
 Le script SQL `init.sql` est automatiquement exécuté au premier démarrage pour créer et remplir la base `SAE4A_Q1B`.
 
-🔎 À noter : le fichier `init.sql` correspond au contenu du fichier `VeryBadSplit.sql`, mais pour **la création des tables**
+🔎 À noter : le fichier `init.sql` correspond au contenu du fichier `VeryBadSplit.sql`, mais pour **la création de la base de donnée**
 
 L’application est ensuite accessible à l’adresse suivante :
 http://localhost:8082

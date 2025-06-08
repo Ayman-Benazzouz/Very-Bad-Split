@@ -124,12 +124,9 @@ class EvenementService implements EvenementServiceInterface
      * @param string $login Login de l'utilisateur
      * @return bool True si l'utilisateur est membre, false sinon
      */
-    // méthode temporaire ou pas
-    public function estMembre($idEvenement, $login): bool {
-        if ($this->membreEvenementRepository->recupererParClePrimaire($idEvenement . "," . $login) !== null) {
-            return true;
-        }
-        return false;
+    public function estMembre(int $idEvenement, string $login): bool 
+    {
+        return $this->membreEvenementRepository->recupererParClePrimaire($idEvenement . "," . $login) !== null;
     }
 
     /**
@@ -206,39 +203,94 @@ class EvenementService implements EvenementServiceInterface
         $membres = $this->recupererMembresEvenementParId($id);
         $depenses = $this->recupererDepensesEvenementParId($id);
 
+        $dettes = $this->calculerDettes($membres, $depenses);
+        $soldes = $this->calculerSoldes($membres, $dettes);
+        $coutTotal = $this->calculerCoutTotal($depenses);
 
-        if (!isset($evenement)) {
-            throw new ServiceException("Evenement inexistant");
+
+        return [
+            "evenement" => $evenement,
+            "coutTotal" => $coutTotal,
+            "dettes" => $dettes,
+            "soldes" => $soldes
+        ];
+    }
+
+    /**
+     * Calcule le coût total des dépenses
+     *
+     * @param array $depenses Liste des dépenses
+     * @return float Le montant total des dépenses
+     */
+    private function calculerCoutTotal(array $depenses): float
+    {
+        $coutTotal = 0;
+        foreach ($depenses as $depense) {
+            $coutTotal += $depense->getMontant();
+        }
+        return $coutTotal;
+    }
+
+    /**
+     * Calcule les dettes entre membres pour un ensemble de dépenses
+     *
+     * @param array $membres Liste des membres
+     * @param array $depenses Liste des dépenses
+     * @return array Tableau des dettes entre membres
+     */
+    private function calculerDettes(array $membres, array $depenses): array
+    {
+        $dettes = $this->initialiserTableauDettes($membres);
+
+        foreach ($depenses as $depense) {
+            $payeur = $depense->getPayeur();
+            $participants = $this->participantDepenseRepository->recupererUtilisateursParticipantsParDepense($depense->getId());
+
+            if (empty($participants)) {
+                continue;
+            }
+
+            $montantAPayerParPersonne = $depense->getMontant() / count($participants);
+
+            foreach ($participants as $participant) {
+                if ($participant->getLogin() !== $payeur->getLogin()) {
+                    $dettes[$participant->getLogin()][$payeur->getLogin()]["montant"] += $montantAPayerParPersonne;
+                }
+            }
         }
 
-        $dettes = [];
-        $coutTotal = 0;
+        return $dettes;
+    }
 
-        // Initialiser les dettes entre chaque couple de membres
+    /**
+     * Initialise le tableau des dettes entre membres
+     *
+     * @param array $membres Liste des membres
+     * @return array Tableau initialisé des dettes
+     */
+    private function initialiserTableauDettes(array $membres): array
+    {
+        $dettes = [];
         foreach ($membres as $membre) {
-            $dettes[$membre->getLogin()] = []; // calcul des dettes vide entre member
+            $dettes[$membre->getLogin()] = [];
             foreach ($membres as $membreBis) {
                 if ($membre->getLogin() !== $membreBis->getLogin()) {
                     $dettes[$membre->getLogin()][$membreBis->getLogin()] = ["membre" => $membreBis, "montant" => 0];
                 }
             }
         }
+        return $dettes;
+    }
 
-        // Calculer les dettes brutes à partir des dépenses
-        foreach ($depenses as $depense) {
-            $coutTotal += $depense->getMontant();
-            $payeur = $depense->getPayeur();
-            $participants = $this->participantDepenseRepository->recupererUtilisateursParticipantsParDepense($depense->getId());
-            $montantAPayerParPersonne = $depense->getMontant() / count($participants);
-
-            foreach ($participants as $participant) {
-               if ($participant->getLogin() !== $payeur->getLogin()) {
-                    $dettes[$participant->getLogin()][$payeur->getLogin()]["montant"] += $montantAPayerParPersonne;
-                }
-            }
-        }
-
-        // calcul des soldes nets pour simplification JS
+    /**
+     * Calcule les soldes nets pour chaque membre
+     *
+     * @param array $membres Liste des membres
+     * @param array $dettes Tableau des dettes entre membres
+     * @return array Tableau des soldes par membre
+     */
+    private function calculerSoldes(array $membres, array $dettes): array
+    {
         $soldes = [];
         foreach ($membres as $membre) {
             $login = $membre->getLogin();
@@ -252,12 +304,8 @@ class EvenementService implements EvenementServiceInterface
                 $soldes[$creancier] += $montant;
             }
         }
-        return [
-            "evenement" => $evenement,
-            "coutTotal" => $coutTotal,
-            "dettes" => $dettes,
-            "soldes" => $soldes
-        ];
+
+        return $soldes;
     }
 
 

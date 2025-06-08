@@ -76,9 +76,8 @@ class ControleurUtilisateur extends ControleurGenerique
         $token = MotDePasse::genererChaineAleatoire();
         $expiration = new \DateTime('+24 hours');
 
-
         try {
-            $this->phpMailerService->envoyerEmailConfirmationCompte($email, $token);
+            $this->phpMailerService->envoyerEmailConfirmationCompte($email, $token, $this->getUrlBase());
             $this->utilisateurService->creerUtilisateur($login, $prenom, $nom, $mdp, $mdp2, $email, $token, $expiration);
         } catch (ServiceException $e) {
             MessageFlash::ajouter("error", $e->getMessage());
@@ -529,7 +528,7 @@ class ControleurUtilisateur extends ControleurGenerique
             $utilisateur->setExpirationTokenEmail($expiration);
             $this->utilisateurService->mettreAJourDepuisObjet($utilisateur);
 
-            $this->phpMailerService->envoyerEmailConfirmationCompte($email, $token);
+            $this->phpMailerService->envoyerEmailConfirmationCompte($email, $token, $this->getUrlBase());
             MessageFlash::ajouter('success', "Un nouveau lien de confirmation vous a été envoyé.");
         } catch (ServiceException $e) {
             MessageFlash::ajouter('danger', $e->getMessage());

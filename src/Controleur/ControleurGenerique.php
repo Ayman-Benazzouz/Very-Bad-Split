@@ -8,6 +8,7 @@ use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Response;
 use JetBrains\PhpStorm\NoReturn;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Twig\Environment;
 
 class ControleurGenerique {
@@ -43,6 +44,11 @@ class ControleurGenerique {
         header($header);
 
         return new RedirectResponse($url);
+    }
+
+    protected function getUrlBase(): string {
+        $generateurUrl = $this->container->get('Symfony\Component\Routing\Generator\UrlGenerator');
+        return $generateurUrl->generate("accueil", [], UrlGeneratorInterface::ABSOLUTE_URL);
     }
 
     public function afficherErreur($messageErreur = "", $statusCode = 400): Response

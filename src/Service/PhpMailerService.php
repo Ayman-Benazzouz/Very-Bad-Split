@@ -61,15 +61,13 @@ class PhpMailerService implements PhpMailerServiceInterface
             throw new ServiceException("Lien invalide/expiré ou utilisateur non trouvé.");
         }
 
-
-
         return $utilisateur;
     }
 
 
-    public function envoyerEmailConfirmationCompte(string $email, string $token): void
+    public function envoyerEmailConfirmationCompte(string $email, string $token, string $urlBase): void
     {
-        $lienConfirmation = "http://localhost/very-bad-split/web/utilisateurs/verificationRedirect?token=" . urlencode($token) . "&type=confirmation";
+        $lienConfirmation = $urlBase . "utilisateurs/verificationRedirect?token=" . urlencode($token) . "&type=confirmation";
 
         $mail = new PHPMailer(true);
         try {

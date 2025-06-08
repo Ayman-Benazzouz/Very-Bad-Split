@@ -147,8 +147,12 @@ async function mettreAJourDepense() {
     if (ancienneDiv) {
         ancienneDiv.remove();
     }
-
     templateDepense(dataDepense, dataParticipants);
+
+    if (window.eventState) {
+        window.eventState.mettreAJourDepense(dataDepense, dataParticipants);
+    }
+
     closeModal('modal-modifier-depense');
     document.getElementById('form-modifier-depense').reset();
 }
@@ -174,6 +178,9 @@ function supprimerDepense(button) {
             if (response.status === 200) {
                 let divDepense = button.closest("div.box.media");
                 divDepense.remove();
+                if (window.eventState) {
+                    window.eventState.retirerDepense(parseInt(idDepense));
+                }
             }
         });
 }

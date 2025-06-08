@@ -117,6 +117,9 @@ function supprimerMembre(button) {
             if (response.status === 200) {
                 let divMembre = button.closest("div.box.media.membre");
                 divMembre.remove();
+                if (window.eventState) {
+                    window.eventState.retirerMembre(idMembre);
+                }
             }
         });
 }

@@ -7,9 +7,6 @@
     <script type="text/javascript" src="{{ asset("../ressources/js/calculDetteAlgo.js") }}" defer></script>
     <script type="text/javascript" src="{{ asset("../ressources/js/conversionDevise.js") }}" defer></script>
     <script type="text/javascript" src="{{ asset("../ressources/js/modales.js") }}" defer></script>
-{% endblock %}
-
-{% block page_content %}
     <script type="module">
         import { enableInlineEdit } from "{{ asset("../ressources/js/inline-edit.js") }}";
         import { eventState, ajouterMembre, supprimerMembre } from "{{ asset("../ressources/js/evenementReactif.js") }}";
@@ -22,9 +19,11 @@
         window.supprimerMembre = supprimerMembre;
         window.eventState = eventState;
     </script>
+{% endblock %}
+
+{% block page_content %}
     <meta name="csrf-token" content="{{ csrf_token }}">
 
-    {# donnees reactif #}
     <div id="membres-data" data-json="{{ membres[evenement.id]|json_encode|e('html_attr') }}"></div>
     <div id="evenement-data" data-json="{{ evenement|json_encode|e('html_attr') }}"></div>
     <div id="login-proprietaire" data-login="{{ connexionUtilisateur.loginUtilisateurConnecte }}"></div>

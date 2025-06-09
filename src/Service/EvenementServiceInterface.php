@@ -7,9 +7,6 @@ use App\VeryBadSplit\Modele\DataObject\MembreEvenement;
 use App\VeryBadSplit\Modele\DataObject\Utilisateur;
 use App\VeryBadSplit\Service\Exception\ServiceException;
 
-/**
- * Interface définissant les services de gestion des événements
- */
 interface EvenementServiceInterface
 {
     /**
@@ -30,16 +27,46 @@ interface EvenementServiceInterface
      * @return Evenement|null L'événement correspondant ou null si non trouvé et $autoriserNull=true
      * @throws ServiceException Si l'événement n'existe pas et $autoriserNull=false
      */
-    public function recupererEvenementParCode(string $codeEvenement, bool $autoriserNull = true): ?Evenement;
+    public function recupererEvenementParCode($codeEvenement, $autoriserNull = true): ?Evenement;
+
+    /**
+     * Récupère les membres d'un événement par son identifiant
+     *
+     * @param int $idEvenement Identifiant de l'événement
+     * @param bool $autoriserNull Si true, renvoie un tableau vide si aucun membre n'est trouvé; si false, lance une exception
+     * @return Utilisateur[] Tableau des membres de l'événement
+     * @throws ServiceException Si aucun membre n'est trouvé et $autoriserNull=false
+     */
+    public function recupererMembresEvenementParId(int $idEvenement, bool $autoriserNull = true): array;
+
+    /**
+     * Récupère les dépenses d'un événement par son identifiant
+     *
+     * @param int $idEvenement Identifiant de l'événement
+     * @param bool $autoriserNull Si true, renvoie un tableau vide si aucune dépense n'est trouvée; si false, lance une exception
+     * @return array Tableau des dépenses de l'événement
+     * @throws ServiceException Si aucune dépense n'est trouvée et $autoriserNull=false
+     */
+    public function recupererDepensesEvenementParId(int $idEvenement, bool $autoriserNull = true): array;
+
+    /**
+     * Récupère les participants d'une dépense par son identifiant
+     *
+     * @param int $idDepense Identifiant de la dépense
+     * @param bool $autoriserNull Si true, renvoie un tableau vide si aucun participant n'est trouvé; si false, lance une exception
+     * @return Utilisateur[] Tableau des participants à la dépense
+     * @throws ServiceException Si aucun participant n'est trouvé et $autoriserNull=false
+     */
+    public function recupererParticipantsDepenseParId(int $idDepense, bool $autoriserNull = true): array;
 
     /**
      * Vérifie si un utilisateur est membre d'un événement
      *
      * @param int $idEvenement Identifiant de l'événement
-     * @param string $login Login de l'utilisateur
+     * @param ?string $login Login de l'utilisateur
      * @return bool True si l'utilisateur est membre, false sinon
      */
-    public function estMembre(int $idEvenement, string $login): bool;
+    public function estMembre(int $idEvenement, ?string $login, bool $autoriserFalse = true): bool;
 
     /**
      * Récupère tous les événements associés à un utilisateur
@@ -60,12 +87,12 @@ interface EvenementServiceInterface
     /**
      * Crée un nouvel événement
      *
-     * @param string $nomEvenement Nom de l'événement
-     * @param string $login Login du créateur de l'événement
+     * @param ?string $nomEvenement Nom de l'événement
+     * @param ?string $login Login du créateur de l'événement
      * @return Evenement|null L'événement créé ou null en cas d'échec
      * @throws ServiceException Si les données sont invalides ou si l'utilisateur n'a pas les droits
      */
-    public function creerEvenement(string $nomEvenement, string $login): ?Evenement;
+    public function creerEvenement(?string $nomEvenement, ?string $login): ?Evenement;
 
     /**
      * Récupère toutes les données liées à un événement (membres, dépenses, dettes)

@@ -3,10 +3,10 @@
 namespace App\VeryBadSplit\Service;
 
 use App\VeryBadSplit\Modele\DataObject\Depense;
+use App\VeryBadSplit\Service\Exception\ServiceException;
 
 interface DepenseServiceInterface
 {
-
     /**
      * Récupère une dépense par son identifiant
      *

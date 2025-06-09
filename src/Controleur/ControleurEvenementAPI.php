@@ -33,7 +33,7 @@ class ControleurEvenementAPI extends ControleurGenerique
             $login = $this->connexionUtilisateur->getLoginUtilisateurConnecte();
             $this->evenementService->mettreAJourEvenement($idEvenement, $login, $nomEvenement);
             return new JsonResponse('', Response::HTTP_OK);
-        } catch (\JsonException $e) {
+        } catch (\JsonException|ServiceException $e) {
             return new JsonResponse(["error" => $e->getMessage()], $e->getCode());
         }
     }
@@ -59,7 +59,7 @@ class ControleurEvenementAPI extends ControleurGenerique
                 'loginProprietaire' => $loginProprietaire,
             ];
             return new JsonResponse($response, Response::HTTP_CREATED);
-        } catch (\JsonException $e) {
+        } catch (\JsonException|ServiceException $e) {
             return new JsonResponse(["error" => $e->getMessage()], $e->getCode());
         }
     }
@@ -81,7 +81,7 @@ class ControleurEvenementAPI extends ControleurGenerique
             $login = $this->connexionUtilisateur->getLoginUtilisateurConnecte();
             $this->evenementService->quitterEvenement($idEvenement, $login);
             return new JsonResponse('', Response::HTTP_OK);
-        } catch (\JsonException $e) {
+        } catch (\JsonException|ServiceException $e) {
             return new JsonResponse(["error" => $e->getMessage()], $e->getCode());
         }
     }

@@ -14,7 +14,7 @@ use Symfony\Component\Routing\Attribute\Route;
 class ControleurUtilisateurAPI extends ControleurGenerique
 {
     public function __construct(ContainerInterface                             $container,
-                                private readonly ConnexionUtilisateurInterface $connexionUtilisateur,
+                                private readonly ConnexionUtilisateurInterface $connexionUtilisateurJWT,
                                 private readonly UtilisateurServiceInterface   $utilisateurService)
     {
         parent::__construct($container);
@@ -28,7 +28,7 @@ class ControleurUtilisateurAPI extends ControleurGenerique
             $login = $jsonObject['login'];
             $password = $jsonObject['mdp'];
             $loginVerifie = $this->utilisateurService->verifierConnexionUtilisateur($login, $password);
-            $this->connexionUtilisateur->connecter($loginVerifie);
+            $this->connexionUtilisateurJWT->connecter($loginVerifie);
             return new JsonResponse();
         } catch (ServiceException $exception) {
             return new JsonResponse(["error" => $exception->getMessage()], $exception->getCode());

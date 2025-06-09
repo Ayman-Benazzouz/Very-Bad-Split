@@ -3,6 +3,7 @@
 namespace App\VeryBadSplit\Service;
 
 use App\VeryBadSplit\Modele\DataObject\Utilisateur;
+use App\VeryBadSplit\Service\Exception\ServiceException;
 
 interface PhpMailerServiceInterface
 {
@@ -30,9 +31,8 @@ interface PhpMailerServiceInterface
      *
      * @param string $email Adresse email du destinataire
      * @param string $token Token unique de vérification
-     *
+     * @param string $urlBase Url de base du site
      * @return void
      */
     public function envoyerEmailConfirmationCompte(string $email, string $token, string $urlBase): void;
-
 }

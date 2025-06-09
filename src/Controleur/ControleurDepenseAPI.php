@@ -26,13 +26,11 @@ class ControleurDepenseAPI extends ControleurGenerique
     #[Route(path: '/api/depenses/{idDepense}', name:'recupererDepenseAPI', methods:["GET"])]
     public function recuperer($idDepense): Response {
         try {
+            $loginUtilisateurConnecte = $this->connexionUtilisateur->getLoginUtilisateurConnecte();
             $depense = $this->depenseService->recupererDepenseParId($idDepense, false);
             $evenement = $depense->getEvenement();
 
-            // Vérifier les droits
-            if($this->evenementService->estMembre($evenement->getId(), $this->connexionUtilisateur->getLoginUtilisateurConnecte()) === null) {
-                return new JsonResponse(["error" => "Accès refusé"], Response::HTTP_FORBIDDEN);
-            }
+            $this->evenementService->estMembre($evenement->getId(), $loginUtilisateurConnecte, false);
 
             /** @var Utilisateur[] $membres */
             $membres = $this->evenementService->recupererMembreParEvenements(array($evenement))[$evenement->getId()];
@@ -99,7 +97,7 @@ class ControleurDepenseAPI extends ControleurGenerique
             ];
 
             return new JsonResponse($response, Response::HTTP_CREATED);
-        } catch (\JsonException $e) {
+        } catch (\JsonException|ServiceException $e) {
             return new JsonResponse(["error" => $e->getMessage()], $e->getCode());
         }
     }
@@ -165,9 +163,7 @@ class ControleurDepenseAPI extends ControleurGenerique
             $evenement = $depense->getEvenement();
 
             // Vérifier les droits
-            if($this->evenementService->estMembre($evenement->getId(), $this->connexionUtilisateur->getLoginUtilisateurConnecte()) === null) {
-                return new JsonResponse(["error" => "Accès refusé"], Response::HTTP_FORBIDDEN);
-            }
+            $this->evenementService->estMembre($evenement->getId(), $this->connexionUtilisateur->getLoginUtilisateurConnecte(), false);
 
             /** @var Utilisateur[] $participants */
             $participants = $this->depenseService->recupererParticipantParDepenses(array($depense))[$depense->getId()];

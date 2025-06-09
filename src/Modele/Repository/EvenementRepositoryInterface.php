@@ -2,8 +2,12 @@
 
 namespace App\VeryBadSplit\Modele\Repository;
 
+
 use App\VeryBadSplit\Modele\DataObject\Evenement;
 
+/**
+ * Repository pour la gestion des événements en base de données
+ */
 interface EvenementRepositoryInterface extends AbstractRepositoryInterface
 {
     /**

@@ -34,6 +34,14 @@ interface UtilisateurRepositoryInterface extends AbstractRepositoryInterface
     public function recupererParTokenReinitialisation(string $token): ?Utilisateur;
 
     /**
+     * Récupère un utilisateur à partir d'un token de confirmation d'email
+     *
+     * @param string $token Token de confirmation
+     * @return Utilisateur|null L'utilisateur correspondant ou null si le token est invalide
+     */
+    public function recupererParTokenConfirmation(string $token): ?Utilisateur;
+
+    /**
      * Vérifie si un token valide existe déjà pour un email
      *
      * @param string $email Adresse email à vérifier
@@ -55,12 +63,4 @@ interface UtilisateurRepositoryInterface extends AbstractRepositoryInterface
      * @return Utilisateur[] Tableau d'objets Utilisateur
      */
     public function recupererUtilisateursOrdonnesPrenomNom(): array;
-
-    /**
-     * Récupère un utilisateur à partir d'un token de confirmation d'email
-     *
-     * @param string $token Token de confirmation
-     * @return Utilisateur|null L'utilisateur correspondant ou null si le token est invalide
-     */
-    public function recupererParTokenConfirmation(string $token): ?Utilisateur;
 }

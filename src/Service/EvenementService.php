@@ -121,12 +121,23 @@ class EvenementService implements EvenementServiceInterface
      * Vérifie si un utilisateur est membre d'un événement
      *
      * @param int $idEvenement Identifiant de l'événement
-     * @param string $login Login de l'utilisateur
+     * @param ?string $login Login de l'utilisateur
      * @return bool True si l'utilisateur est membre, false sinon
      */
-    public function estMembre(int $idEvenement, string $login): bool 
+    public function estMembre(int $idEvenement, ?string $login, bool $autoriserFalse = true): bool
     {
-        return $this->membreEvenementRepository->recupererParClePrimaire($idEvenement . "," . $login) !== null;
+        if (!isset($login) && !$autoriserFalse) {
+            throw new ServiceException("Vous devez être connecté pour effectuer cette action.", Response::HTTP_UNAUTHORIZED);
+        }
+        $estMembre = $this->membreEvenementRepository->recupererParClePrimaire($idEvenement . "," . $login) !== null;
+        if (!$estMembre) {
+            if ($autoriserFalse) {
+                return false;
+            } else {
+                throw new ServiceException("Vous devez être membre de cet événement pour effectuer cette action.", Response::HTTP_FORBIDDEN);
+            }
+        }
+        return true;
     }
 
     /**

@@ -7,7 +7,7 @@ use App\VeryBadSplit\Modele\DataObject\Depense;
 interface DepenseRepositoryInterface extends AbstractRepositoryInterface
 {
     /**
-     * Récupère toutes les dépenses associées à un événement
+     * Compte le nombre de dépenses associées à un événement
      *
      * @param int $idEvenement L'identifiant de l'événement
      * @return Depense[] Tableau d'objets Depense
@@ -21,7 +21,6 @@ interface DepenseRepositoryInterface extends AbstractRepositoryInterface
      * @return Depense[] Tableau d'objets Depense
      */
     public function recupererDepensesPayeesOuParticipeUtilisateur(string $login): array;
-
 
     /**
      * Récupère le prochain identifiant disponible pour une dépense

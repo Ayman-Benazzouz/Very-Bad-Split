@@ -2,6 +2,7 @@
 
 namespace App\VeryBadSplit\Controleur;
 
+use App\VeryBadSplit\Modele\DataObject\Depense;
 use App\VeryBadSplit\Modele\DataObject\Utilisateur;
 use App\VeryBadSplit\Service\ConnexionUtilisateurJWTServiceInterface;
 use App\VeryBadSplit\Service\DepenseServiceInterface;

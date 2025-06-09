@@ -32,7 +32,7 @@ class MessageFlashService implements MessageFlashServiceInterface
     public function lireMessages(string $type): array
     {
         $session = Session::getInstance();
-        if (!MessageFlashService::contientMessage($type))
+        if (!$this->contientMessage($type))
             return [];
 
         $messagesFlash = $session->lire($this->cleFlash);
@@ -47,7 +47,7 @@ class MessageFlashService implements MessageFlashServiceInterface
     {
         $tousMessages = [];
         foreach(["success", "info", "warning", "danger"] as $type) {
-            $tousMessages[$type] = MessageFlashService::lireMessages($type);
+            $tousMessages[$type] = $this->lireMessages($type);
         }
         return $tousMessages;
     }

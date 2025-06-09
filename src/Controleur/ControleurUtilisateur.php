@@ -75,8 +75,8 @@ class ControleurUtilisateur extends ControleurGenerique
         $expiration = new \DateTime('+24 hours');
 
         try {
-            $this->phpMailerService->envoyerEmailConfirmationCompte($email, $token, $this->getUrlBase());
             $this->utilisateurService->creerUtilisateur($login, $prenom, $nom, $mdp, $mdp2, $email, $token, $expiration);
+            $this->phpMailerService->envoyerEmailConfirmationCompte($email, $token, $this->getUrlBase());
         } catch (ServiceException $e) {
             $this->ajouterMessageFlash("error", $e->getMessage());
             return $this->redirection("afficherFormulaireCreation");

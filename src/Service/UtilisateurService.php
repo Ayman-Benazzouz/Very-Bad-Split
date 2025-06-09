@@ -2,15 +2,16 @@
 
 namespace App\VeryBadSplit\Service;
 
-use App\VeryBadSplit\Lib\MotDePasse;
 use App\VeryBadSplit\Modele\DataObject\Utilisateur;
 use App\VeryBadSplit\Modele\Repository\UtilisateurRepositoryInterface;
 use App\VeryBadSplit\Service\Exception\ServiceException;
+use DateTime;
 use Symfony\Component\HttpFoundation\Response;
 
 class UtilisateurService implements UtilisateurServiceInterface
 {
-    public function __construct(private readonly UtilisateurRepositoryInterface $utilisateurRepository) {}
+    public function __construct(private readonly UtilisateurRepositoryInterface $utilisateurRepository,
+                                private readonly MotDePasseServiceInterface $motDePasseService) {}
 
     /**
      * Récupère tous les utilisateurs
@@ -57,7 +58,9 @@ class UtilisateurService implements UtilisateurServiceInterface
     /**
      * Récupère tous les utilisateurs
      *
-     * @return Utilisateur[] Tableau d'objets Utilisateur
+     * @param string $token
+     * @return Utilisateur|null Tableau d'objets Utilisateur
+     * @throws ServiceException
      */
     public function recupererUtilisateurParTokenConfirmation(string $token): ?Utilisateur {
         $utilisateur = $this->utilisateurRepository->recupererParTokenConfirmation($token);
@@ -78,11 +81,11 @@ class UtilisateurService implements UtilisateurServiceInterface
      * @param ?string $mdp2 Confirmation du mot de passe
      * @param ?string $email Email de l'utilisateur
      * @param ?string $token_verification Token de vérification d'email
-     * @param ?\DateTime $expirationTokenEmail Date d'expiration du token
+     * @param ?DateTime $expirationTokenEmail Date d'expiration du token
      * @return void
      * @throws ServiceException Si les données sont invalides ou si le login/email existe déjà
      */
-    public function creerUtilisateur(?string $login, ?string $prenom, ?string $nom, ?string $mdp, ?string $mdp2, ?string $email, ?string $token_verification, ?\DateTime $expirationTokenEmail): void {
+    public function creerUtilisateur(?string $login, ?string $prenom, ?string $nom, ?string $mdp, ?string $mdp2, ?string $email, ?string $token_verification, ?DateTime $expirationTokenEmail): void {
         if (!isset($login, $prenom, $nom, $mdp, $mdp2, $email)) {
             throw new ServiceException("Login, prenom, nom, email ou mot de passe manquant.");
         }
@@ -112,7 +115,7 @@ class UtilisateurService implements UtilisateurServiceInterface
             nom: $nom,
             prenom: $prenom,
             email: $email,
-            mdpHache: MotDePasse::hacher($mdp),
+            mdpHache: $this->motDePasseService->hacher($mdp),
             email_verifie: false,
             token_verification: $token_verification,
             expirationTokenEmail: $expirationTokenEmail
@@ -162,7 +165,7 @@ class UtilisateurService implements UtilisateurServiceInterface
         if(!$utilisateur) {
             throw new ServiceException("L'utilisateur n'existe pas");
         }
-        if (!MotDePasse::verifier($mdpActuel, $utilisateur->getMdpHache())) {
+        if (!$this->motDePasseService->verifier($mdpActuel, $utilisateur->getMdpHache())) {
             throw new ServiceException("Mot de passe incorrect.");
         }
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
@@ -178,7 +181,7 @@ class UtilisateurService implements UtilisateurServiceInterface
                 throw new ServiceException("Mots de passe distincts.");
             }
             if ($mdp !== null && $mdp !== "") {
-                $utilisateur->setMdpHache(MotDePasse::hacher($mdp));
+                $utilisateur->setMdpHache($this->motDePasseService->hacher($mdp));
             }
         }
 
@@ -191,15 +194,18 @@ class UtilisateurService implements UtilisateurServiceInterface
 
     /**
      * Supprime un utilisateur
-     *
+     * @param ?string $loginUtilisateurConnecte Login de l'utilisateur connecte
      * @param ?string $login Login de l'utilisateur à supprimer
      * @return void
      * @throws ServiceException Si le login est manquant
      */
-    public function supprimer(?string $login): void
+    public function supprimer(?string $loginUtilisateurConnecte, ?string $login): void
     {
         if (!isset($login)) {
             throw new ServiceException("Login manquant");
+        }
+        if ($loginUtilisateurConnecte !== $login) {
+            throw new ServiceException("Vous n'avez pas les droits pour effectuer cette action.");
         }
 
         $this->utilisateurRepository->supprimer($login);
@@ -222,7 +228,7 @@ class UtilisateurService implements UtilisateurServiceInterface
         /** @var Utilisateur $utilisateur */
         $utilisateur = $this->utilisateurRepository->recupererParClePrimaire($login);
 
-        if ($utilisateur == null || !MotDePasse::verifier($mdp, $utilisateur->getMdpHache())) {
+        if ($utilisateur == null || !$this->motDePasseService->verifier($mdp, $utilisateur->getMdpHache())) {
             throw new ServiceException("Login ou mot de passe incorrect.");
         }
 
@@ -230,7 +236,7 @@ class UtilisateurService implements UtilisateurServiceInterface
         if (!$utilisateur->getEmailVerifie()) {
             $expiration = $utilisateur->getExpirationTokenEmail();
 
-            if ($expiration === null || $expiration < new \DateTime()) {
+            if ($expiration === null || $expiration < new DateTime()) {
                 throw new ServiceException("Votre lien de confirmation a expiré. Veuillez en demander un nouveau.");
             }
 
@@ -253,7 +259,7 @@ class UtilisateurService implements UtilisateurServiceInterface
         if ($this->utilisateurRepository->existeTokenValidePourEmail($email)) {
             throw new ServiceException("Un lien de récupération vous a déjà été envoyé récemment. Si vous ne l'avez pas reçu, veuillez réessayer ultérieurement.");
         }
-        $token = MotDePasse::genererChaineAleatoire();
+        $token = $this->motDePasseService->genererChaineAleatoire();
         $expiration = new \DateTimeImmutable('+15 minutes');
         if (!$expiration) {
             throw new ServiceException("Erreur lors de la génération de la date d'expiration.");
@@ -295,11 +301,11 @@ class UtilisateurService implements UtilisateurServiceInterface
             throw new ServiceException("Utilisateur introuvable.");
         }
 
-        if (MotDePasse::verifier($mdp, $utilisateur->getMdpHache())) {
+        if ($this->motDePasseService->verifier($mdp, $utilisateur->getMdpHache())) {
             throw new ServiceException("Veuillez renseigner un mot de passe différent du votre.");
         }
 
-        $mdpHache = MotDePasse::hacher($mdp);
+        $mdpHache = $this->motDePasseService->hacher($mdp);
         $utilisateur->setMdpHache($mdpHache);
 
         $this->utilisateurRepository->mettreAJour($utilisateur);

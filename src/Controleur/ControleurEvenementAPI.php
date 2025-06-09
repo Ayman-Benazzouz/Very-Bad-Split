@@ -2,7 +2,7 @@
 
 namespace App\VeryBadSplit\Controleur;
 
-use App\VeryBadSplit\Lib\ConnexionUtilisateurInterface;
+use App\VeryBadSplit\Service\ConnexionUtilisateurJWTServiceInterface;
 use App\VeryBadSplit\Service\EvenementServiceInterface;
 use App\VeryBadSplit\Service\Exception\ServiceException;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -14,7 +14,7 @@ use Symfony\Component\Routing\Attribute\Route;
 class ControleurEvenementAPI extends ControleurGenerique
 {
     public function __construct(ContainerInterface $container,
-                                private readonly ConnexionUtilisateurInterface $connexionUtilisateur,
+                                private readonly ConnexionUtilisateurJWTServiceInterface $connexionUtilisateurJWTService,
                                 private readonly EvenementServiceInterface $evenementService)
     {
         parent::__construct($container);
@@ -30,7 +30,7 @@ class ControleurEvenementAPI extends ControleurGenerique
             if (!empty($contenu)) {
                 $nomEvenement = $data['titre'];
             }
-            $login = $this->connexionUtilisateur->getLoginUtilisateurConnecte();
+            $login = $this->connexionUtilisateurJWTService->getLoginUtilisateurConnecte();
             $this->evenementService->mettreAJourEvenement($idEvenement, $login, $nomEvenement);
             return new JsonResponse('', Response::HTTP_OK);
         } catch (\JsonException|ServiceException $e) {
@@ -41,7 +41,7 @@ class ControleurEvenementAPI extends ControleurGenerique
     #[Route(path: '/api/evenements/{idEvenement}', name:'supprimerEvenementAPI', methods:["DELETE"])]
     public function supprimer(Request $request, $idEvenement): Response {
         try {
-            $login = $this->connexionUtilisateur->getLoginUtilisateurConnecte();
+            $login = $this->connexionUtilisateurJWTService->getLoginUtilisateurConnecte();
             $this->evenementService->supprimerEvenement($idEvenement, $login);
             return new JsonResponse('', Response::HTTP_OK);
         } catch (ServiceException $e) {
@@ -52,7 +52,7 @@ class ControleurEvenementAPI extends ControleurGenerique
     #[Route(path: '/api/evenements/{idEvenement}/utilisateurs/{login}', name:'ajouterMembreAPI', methods:["POST"])]
     public function ajouterMembre(Request $request, $idEvenement, $login): Response {
         try {
-            $loginProprietaire = $this->connexionUtilisateur->getLoginUtilisateurConnecte();
+            $loginProprietaire = $this->connexionUtilisateurJWTService->getLoginUtilisateurConnecte();
             $membreEvenement = $this->evenementService->ajouterMembre($idEvenement, $loginProprietaire, $login);
             $response = [
                 'membreEvenement' => $membreEvenement->jsonSerialize(),
@@ -67,7 +67,7 @@ class ControleurEvenementAPI extends ControleurGenerique
     #[Route(path: '/api/evenements/{idEvenement}/utilisateurs/{login}', name:'supprimerMembreAPI', methods:["DELETE"])]
     public function supprimerMembre(Request $request, $idEvenement, $login): Response {
         try {
-            $loginProprietaire = $this->connexionUtilisateur->getLoginUtilisateurConnecte();
+            $loginProprietaire = $this->connexionUtilisateurJWTService->getLoginUtilisateurConnecte();
             $this->evenementService->supprimerMembre($idEvenement, $loginProprietaire, $login);
             return new JsonResponse('', Response::HTTP_OK);
         } catch (ServiceException $e) {
@@ -78,7 +78,7 @@ class ControleurEvenementAPI extends ControleurGenerique
     #[Route(path: '/api/evenements/{idEvenement}/quitter', name:'quitterEvenementAPI', methods:["DELETE"])]
     public function quitterEvenement(Request $request, $idEvenement): Response {
         try {
-            $login = $this->connexionUtilisateur->getLoginUtilisateurConnecte();
+            $login = $this->connexionUtilisateurJWTService->getLoginUtilisateurConnecte();
             $this->evenementService->quitterEvenement($idEvenement, $login);
             return new JsonResponse('', Response::HTTP_OK);
         } catch (\JsonException|ServiceException $e) {

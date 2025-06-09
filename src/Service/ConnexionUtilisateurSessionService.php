@@ -1,10 +1,10 @@
 <?php
 
-namespace App\VeryBadSplit\Lib;
+namespace App\VeryBadSplit\Service;
 
 use App\VeryBadSplit\Modele\HTTP\Session;
 
-class ConnexionUtilisateurSession implements ConnexionUtilisateurInterface
+class ConnexionUtilisateurSessionService implements ConnexionUtilisateurSessionServiceInterface
 {
     private string $cleConnexion = "_utilisateurConnecte";
     private ?string $loginUtilisateurConnecte = null;
@@ -15,6 +15,8 @@ class ConnexionUtilisateurSession implements ConnexionUtilisateurInterface
     private const int DUREE_BLOCAGE = 100; // 2 sec
 
     private const string CLE_CSRF = '_tokenCSRF';
+
+    public function __construct(private readonly MotDePasseServiceInterface $motDePasseService) {}
 
     public function connecter(string $login): void
     {
@@ -51,14 +53,6 @@ class ConnexionUtilisateurSession implements ConnexionUtilisateurInterface
             $this->getLoginUtilisateurConnecte() == $login
         );
     }
-
-    public static function tel() : int
-    {
-        //TO-DO
-        return 5;
-    }
-
-
 
     public function verifierTentatives(): void
     {
@@ -123,7 +117,7 @@ class ConnexionUtilisateurSession implements ConnexionUtilisateurInterface
     public function genererTokenCSRF(): string
     {
         $session = Session::getInstance();
-        $token = MotDePasse::genererChaineAleatoire();
+        $token = $this->motDePasseService->genererChaineAleatoire();
         $session->enregistrer(self::CLE_CSRF, $token);
         return $token;
     }

@@ -38,9 +38,7 @@ export function supprimerEvenement(button) {
         });
 }
 
-/**
- * @param {HTMLElement} button La balise <button> cliquée
- */
+
 export function templateMembre(membre, evenement, loginProprietaire) {
     const template = document.getElementById('template-membre');
     const clone = template.content.cloneNode(true);

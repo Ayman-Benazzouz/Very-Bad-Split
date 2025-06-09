@@ -2,8 +2,6 @@
 
 namespace App\VeryBadSplit\Controleur;
 
-use App\VeryBadSplit\Lib\ConnexionUtilisateurSession;
-use App\VeryBadSplit\Lib\MessageFlash;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
@@ -53,8 +51,8 @@ class RouteurURL
         $callable = $assistantUrl->getAbsoluteUrl(...);
         $twig->addFunction(new TwigFunction("asset", $callable));
 
-        $twig->addGlobal('connexionUtilisateur', new ConnexionUtilisateurSession());
-        $twig->addGlobal('messagesFlash', new MessageFlash());
+        $twig->addGlobal('connexionUtilisateur', $conteneur->get('App\VeryBadSplit\Service\ConnexionUtilisateurSessionService'));
+        $twig->addGlobal('messagesFlash', $conteneur->get('App\VeryBadSplit\Service\MessageFlashService'));
 
         try {
             $associateurUrl = new UrlMatcher($routes, $contexteRequete);

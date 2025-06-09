@@ -83,11 +83,12 @@ interface UtilisateurServiceInterface
     /**
      * Supprime un utilisateur
      *
+     * @param ?string $loginUtilisateurConnecte Login de l'utilisateur connecte
      * @param ?string $login Login de l'utilisateur à supprimer
      * @return void
      * @throws ServiceException Si le login est manquant
      */
-    public function supprimer(?string $login): void;
+    public function supprimer(?string $loginUtilisateurConnecte, ?string $login): void;
 
     /**
      * Vérifie les identifiants de connexion d'un utilisateur

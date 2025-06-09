@@ -2,9 +2,10 @@
 
 namespace Tests\Unit;
 
-use App\VeryBadSplit\Lib\MotDePasse;
 use App\VeryBadSplit\Modele\DataObject\Utilisateur;
 use App\VeryBadSplit\Service\Exception\ServiceException;
+use App\VeryBadSplit\Service\MotDePasseService;
+use App\VeryBadSplit\Service\MotDePasseServiceInterface;
 use App\VeryBadSplit\Service\UtilisateurService;
 use App\VeryBadSplit\Modele\Repository\UtilisateurRepositoryInterface;
 use PHPUnit\Framework\TestCase;
@@ -22,8 +23,13 @@ class UtilisateurServiceTest extends TestCase
             ->disableOriginalConstructor()
             ->getMock();
 
+        $this->motDePasseServiceMock = $this->getMockBuilder(MotDePasseServiceInterface::class)
+            ->disableOriginalConstructor()
+            ->getMock();
+
         $this->serviceU = new UtilisateurService(
-            $this->utilisateurRepositoryMock
+            $this->utilisateurRepositoryMock,
+            $this->motDePasseServiceMock
         );
     }
 
@@ -175,7 +181,7 @@ class UtilisateurServiceTest extends TestCase
         $utilisateurMock = $this->createMock(Utilisateur::class);
         $utilisateurMock
             ->method("getMdpHache")
-            ->willReturn(MotDePasse::hacher("motdepasse_correct"));
+            ->willReturn((new MotDePasseService())->hacher("motdepasse_correct"));
         $utilisateurMock
             ->method("getEmailVerifie")
             ->willReturn(true);
@@ -196,7 +202,7 @@ class UtilisateurServiceTest extends TestCase
         $utilisateurMock = $this->createMock(Utilisateur::class);
         $utilisateurMock
             ->method("getMdpHache")
-            ->willReturn(MotDePasse::hacher("motdepasse"));
+            ->willReturn((new MotDePasseService())->hacher("motdepasse"));
         $utilisateurMock
             ->method("getEmailVerifie")
             ->willReturn(false);
@@ -220,7 +226,7 @@ class UtilisateurServiceTest extends TestCase
         $utilisateurMock = $this->createMock(Utilisateur::class);
         $utilisateurMock
             ->method("getMdpHache")
-            ->willReturn(MotDePasse::hacher("motdepasse"));
+            ->willReturn((new MotDePasseService())->hacher("motdepasse"));
         $utilisateurMock
             ->method("getEmailVerifie")
             ->willReturn(false);
@@ -243,7 +249,7 @@ class UtilisateurServiceTest extends TestCase
         $utilisateurMock = $this->createMock(Utilisateur::class);
         $utilisateurMock
             ->method("getMdpHache")
-            ->willReturn(MotDePasse::hacher("motdepasse"));
+            ->willReturn((new MotDePasseService())->hacher("motdepasse"));
         $utilisateurMock
             ->method("getLogin")
             ->willReturn("login");
@@ -266,16 +272,16 @@ class UtilisateurServiceTest extends TestCase
         $this->expectException(ServiceException::class);
         $this->expectExceptionMessage("Login manquant");
 
-        $this->serviceU->supprimer(null);
+        $this->serviceU->supprimer(null,null);
     }
 
     public function testSupprimerSucces()
     {
         $this->utilisateurRepositoryMock
             ->method("supprimer")
-            ->with("login");
+            ->with("login,login");
 
-        $this->serviceU->supprimer("login");
+        $this->serviceU->supprimer("login", "login");
         $this->assertTrue(true);
     }
 
@@ -540,7 +546,7 @@ class UtilisateurServiceTest extends TestCase
         $utilisateurMock = $this->createMock(Utilisateur::class);
         $utilisateurMock
             ->method("getMdpHache")
-            ->willReturn(MotDePasse::hacher("Ancien1@mdp"));
+            ->willReturn((new MotDePasseService())->hacher("Ancien1@mdp"));
         
         $this->utilisateurRepositoryMock
             ->method("recupererParClePrimaire")
@@ -558,7 +564,7 @@ class UtilisateurServiceTest extends TestCase
         $utilisateurMock = $this->createMock(Utilisateur::class);
         $utilisateurMock
             ->method("getMdpHache")
-            ->willReturn(MotDePasse::hacher("Ancien1@mdp"));
+            ->willReturn((new MotDePasseService())->hacher("Ancien1@mdp"));
         
         $utilisateurMock->expects($this->once())->method("setMdpHache");
         

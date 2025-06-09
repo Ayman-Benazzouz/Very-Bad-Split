@@ -2,7 +2,6 @@
 
 namespace App\VeryBadSplit\Controleur;
 
-use App\VeryBadSplit\Lib\MessageFlash;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Response;
@@ -14,16 +13,6 @@ use Twig\Environment;
 class ControleurGenerique {
 
     public function __construct(private ContainerInterface $container) {}
-
-    protected function afficherVue(string $cheminVue, array $parametres = []): Response
-    {
-        extract($parametres);
-        $messagesFlash = MessageFlash::lireTousMessages();
-        ob_start();
-        require __DIR__ . "/../vue/$cheminVue";
-        $corpsReponse = ob_get_clean();
-        return new Response($corpsReponse);
-    }
 
     protected function afficherTwig(string $cheminVue, array $parametres = []): Response
     {
@@ -61,8 +50,27 @@ class ControleurGenerique {
         return $reponse;
     }
 
+    public function ajouterMessageFlash(string $type, string $message): void {
+        $this->container->get('App\VeryBadSplit\Service\MessageFlashService')->ajouter($type, $message);
+    }
+
     #[Route(path: '/', name:'accueil', methods:["GET"])]
     public function accueil() : Response {
         return $this->afficherTwig('base/accueil.html.twig');
+    }
+
+
+
+    protected function verifierTokenOuRediriger(string $cheminRedirection): ?Response
+    {
+        try {
+            $connexionUtilisateurSession = $this->container->get('App\VeryBadSplit\Service\ConnexionUtilisateurSessionService');
+            $connexionUtilisateurSession->verifierTokenCSRF($_POST['csrf_token'] ?? null);
+        } catch (\Exception $e) {
+            $this->ajouterMessageFlash("error", $e->getMessage());
+            return $this->redirection($cheminRedirection);
+        }
+
+        return null;
     }
 }

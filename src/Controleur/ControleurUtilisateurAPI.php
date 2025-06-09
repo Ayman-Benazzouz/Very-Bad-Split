@@ -2,7 +2,7 @@
 
 namespace App\VeryBadSplit\Controleur;
 
-use App\VeryBadSplit\Lib\ConnexionUtilisateurInterface;
+use App\VeryBadSplit\Service\ConnexionUtilisateurJWTServiceInterface;
 use App\VeryBadSplit\Service\Exception\ServiceException;
 use App\VeryBadSplit\Service\UtilisateurServiceInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -13,9 +13,9 @@ use Symfony\Component\Routing\Attribute\Route;
 
 class ControleurUtilisateurAPI extends ControleurGenerique
 {
-    public function __construct(ContainerInterface                             $container,
-                                private readonly ConnexionUtilisateurInterface $connexionUtilisateurJWT,
-                                private readonly UtilisateurServiceInterface   $utilisateurService)
+    public function __construct(ContainerInterface                                          $container,
+                                private readonly ConnexionUtilisateurJWTServiceInterface    $connexionUtilisateurJWTService,
+                                private readonly UtilisateurServiceInterface                $utilisateurService)
     {
         parent::__construct($container);
     }
@@ -28,7 +28,7 @@ class ControleurUtilisateurAPI extends ControleurGenerique
             $login = $jsonObject['login'];
             $password = $jsonObject['mdp'];
             $loginVerifie = $this->utilisateurService->verifierConnexionUtilisateur($login, $password);
-            $this->connexionUtilisateurJWT->connecter($loginVerifie);
+            $this->connexionUtilisateurJWTService->connecter($loginVerifie);
             return new JsonResponse();
         } catch (ServiceException $exception) {
             return new JsonResponse(["error" => $exception->getMessage()], $exception->getCode());

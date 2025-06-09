@@ -2,10 +2,10 @@
 -- version 5.1.4
 -- https://www.phpmyadmin.net/
 --
--- Host: localhost
--- Generation Time: Jun 08, 2025 at 12:59 PM
--- Server version: 10.5.15-MariaDB-0+deb11u1
--- PHP Version: 8.3.8
+-- Hôte : localhost
+-- Généré le : dim. 08 juin 2025 à 14:50
+-- Version du serveur : 10.5.15-MariaDB-0+deb11u1
+-- Version de PHP : 8.3.8
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
@@ -18,10 +18,12 @@ SET time_zone = "+00:00";
 /*!40101 SET NAMES utf8mb4 */;
 
 --
--- Database: `SAE4A_Q1B`
+-- Base de données : `SAE4A_Q1B`
 --
+CREATE DATABASE IF NOT EXISTS `SAE4A_Q1B` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+USE `SAE4A_Q1B`;
 
--- --------------------------------------------------------
+-----------------------------------------------------------
 
 --
 -- Table structure for table `Depense`

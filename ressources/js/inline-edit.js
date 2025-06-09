@@ -1,3 +1,5 @@
+import { mettreAJourEvenement } from './evenement.js';
+
 export function enableInlineEdit(containerId) {
     const container = document.getElementById(containerId);
     if (!container) return;

@@ -141,58 +141,76 @@ html {
     margin-bottom: 1.5rem;
 }
 
-/* Style personnalisé pour la modale de modification de dépense */
+/* Style personnalisé pour les modales de dépense */
 #modal-modifier-depense .modal-content,
 #modal-depense .modal-content {
-    width: 80vw;
-    max-width: 1200px;
-    max-height: 85vh;
+    width: 90vw;
+    max-width: 1400px;
+    min-height: 600px;
+    max-height: 90vh;
     display: flex;
     flex-direction: column;
 }
 
-/* Style spécifique pour la modale d'ajout de membre */
-#modal-membre .modal-content {
-    min-height: 400px;
-    display: flex;
-    flex-direction: column;
-}
-
-#modal-membre .box {
+#modal-modifier-depense .box,
+#modal-depense .box {
     flex: 1;
     display: flex;
     flex-direction: column;
 }
 
-#modal-membre form {
+#modal-modifier-depense form,
+#modal-depense form {
     flex: 1;
     display: flex;
     flex-direction: column;
 }
 
-#modal-membre .field {
+#modal-modifier-depense .form-content,
+#modal-depense .form-content {
     flex: 1;
+    display: flex;
+    gap: 2rem;
+    margin-bottom: 2rem;
 }
 
-#modal-membre .autocompletion-results {
-    max-height: 250px;
-}
-
-/* Amélioration de la disposition des champs dans la modale */
-#modal-modifier-depense .field-body,
-#modal-depense .field-body {
+#modal-modifier-depense .form-left,
+#modal-depense .form-left {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
     gap: 1.5rem;
 }
 
-#modal-modifier-depense .field,
-#modal-depense .field {
+#modal-modifier-depense .form-right,
+#modal-depense .form-right {
     flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+#modal-modifier-depense .form-right .field,
+#modal-depense .form-right .field {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+#modal-modifier-depense .form-right .select.is-multiple,
+#modal-depense .form-right .select.is-multiple {
+    height: 100%;
 }
 
 /* Style pour la liste des participants dans les modales */
 #modal-depense .select.is-multiple select,
 #modal-modifier-depense .select.is-multiple select {
-    min-height: 200px;
+    min-height: 400px;
+    height: 100%;
+}
+
+.select.is-multiple select option {
+    padding: 8px;
+    font-size: 1rem;
 }
 
 /* Styles pour l'autocomplétion */

@@ -157,9 +157,9 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    document.querySelectorAll('button.is-danger.quitter').forEach(button => {
-        button.addEventListener('click', function () {
-            quitterEvenement(this);
+document.querySelectorAll('button.is-danger.quitter').forEach(button => {
+    button.addEventListener('click', function () {
+        quitterEvenement(this);
         });
     });
 });

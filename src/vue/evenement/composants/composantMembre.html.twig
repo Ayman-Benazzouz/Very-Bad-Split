@@ -1,15 +1,15 @@
 <div id="liste-membre">
-    <div class="box media membre" data-login="{{ membre.login | e('html_attr') }}">
-        <div class="media-content">
-            <div class="is-size-4 is-wrapped">
-                <span><strong>{{ membre.prenom|e }} {{ membre.nom|e }}</strong></span>
-            </div>
-            <div class="dettes-membre" data-htmlfun="eventState.renderDettes('{{ membre.login | e('html_attr') }}')"></div>
+<div class="box media membre" data-login="{{ membre.login | e('html_attr') }}">
+    <div class="media-content">
+        <div class="is-size-4 is-wrapped">
+            <span><strong>{{ membre.prenom|e }} {{ membre.nom|e }}</strong></span>
         </div>
-        <div class="media-right">
-            {% if evenement.estProprietaire(connexionUtilisateur.loginUtilisateurConnecte) and evenement.proprietaire.login != membre.login %}
-                <button class="delete membre" data-id-evenement="{{ evenement.id }}" data-id-membre="{{ membre.login |e('html_attr') }}"></button>
-            {% endif %}
+            <div class="dettes-membre" data-htmlfun="eventState.renderDettes('{{ membre.login | e('html_attr') }}')"></div>
+    </div>
+    <div class="media-right">
+        {% if evenement.estProprietaire(connexionUtilisateur.loginUtilisateurConnecte) and evenement.proprietaire.login != membre.login %}
+            <button class="delete membre" data-id-evenement="{{ evenement.id }}" data-id-membre="{{ membre.login |e('html_attr') }}"></button>
+        {% endif %}
         </div>
     </div>
 </div>

@@ -125,11 +125,30 @@ class ControleurUtilisateur extends ControleurGenerique
         $mdpActuel = $_REQUEST["mdpActuel"] ?? null;
         $mdp = $_REQUEST["mdp"] ?? null;
         $mdp2 = $_REQUEST["mdp2"] ?? null;
-        $email = $_REQUEST["email"] ?? null;
+        $nouvelEmail = $_REQUEST["email"] ?? null;
+
+
 
 
         try {
-            $this->utilisateurService->mettreAJour($login, $prenom, $nom, $mdpActuel, $mdp, $mdp2, $email);
+            $utilisateur = $this->utilisateurService->recupererUtilisateurParLogin($login);
+            $ancienEmail = $utilisateur->getEmail();
+
+            $this->utilisateurService->mettreAJour($login, $prenom, $nom, $mdpActuel, $mdp, $mdp2, $nouvelEmail);
+
+            $utilisateur = $this->utilisateurService->recupererUtilisateurParLogin($login);
+
+            if ($nouvelEmail !== $ancienEmail) {
+                $utilisateur->setEmailVerifie(false);
+                $token = MotDePasse::genererChaineAleatoire();
+                $expiration = new \DateTime('+24 hours');
+                $utilisateur->setTokenVerification($token);
+                $utilisateur->setExpirationTokenEmail($expiration);
+
+                $this->utilisateurService->mettreAJourDepuisObjet($utilisateur);
+                $this->phpMailerService->envoyerEmailConfirmationCompte($nouvelEmail, $token, $this->getUrlBase());
+                MessageFlash::ajouter("info", "Votre email a été modifié. Veuillez le confirmer via le lien reçu.");
+            }
         } catch (ServiceException $e) {
             MessageFlash::ajouter("error", $e->getMessage());
             return $this->redirection("afficherFormulaireMiseAJour");

@@ -2,6 +2,10 @@
 
 {% block page_title %}Mise à jour du profil{% endblock %}
 
+{% block script %}
+    <script type="module" src="{{ asset("../ressources/js/validationModification.js") }}" defer></script>
+{% endblock %}
+
 {% block page_content %}
     <div class="hero-body pt-0 mt-0">
         <div class="container">
@@ -31,7 +35,7 @@
                                         <input id="email" name="email" class="input is-large" type="email" placeholder="rlebreton@yopmail.com" maxlength="255" value="{{ utilisateur.email()|e }}" data-ancien-email="{{ utilisateur.email()|e }}" required>
                                         <span class="icon is-small is-left"><ion-icon name="mail"></ion-icon></span>
                                     </div>
-                                    <p id="message-email" class="help is-danger"></p>
+                                    <p id="message-email" class="help"></p>
                                 </div>
                             </div>
                         </div>

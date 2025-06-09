@@ -24,9 +24,9 @@ L'application est accessible à l'adresse suivante : https://webinfo.iutmontp.un
 - Introduction d'une **couche service** pour une meilleure organisation du code
 - Séparation claire des responsabilités entre les différentes couches
 
-### ❌ Tests Unitaires
+### ✅ Tests Unitaires
 - Implémentation de **tests unitaires** avec **PHPUnit**
-- Couverture de test de **100%** pour la partie métier (services)
+- Couverture de test de **98%** pour la partie métier (services)
 - Tests indépendants de l'état de production de l'application
 
 ### ✅ API REST avec Authentification JWT

@@ -1,8 +1,7 @@
 services:
   _defaults:
-    autowire: true  # Active le branchement automatique pour tous les services
+    autowire: true
 
-  # Chargement automatique de toutes les classes dans App\VeryBadSplit\
   App\VeryBadSplit\:
     resource: '%project_root%/src/'
 
@@ -14,7 +13,7 @@ services:
   App\VeryBadSplit\Lib\ConnexionUtilisateurInterface: '@App\VeryBadSplit\Lib\ConnexionUtilisateurSession'
   App\VeryBadSplit\Lib\ConnexionUtilisateurInterface $connexionUtilisateurJWT: '@App\VeryBadSplit\Lib\ConnexionUtilisateurJWT'
 
-  # Services publics (accessibles via $container->get())
+  # Services publics
   App\VeryBadSplit\Controleur\ControleurGenerique:
     public: true
 

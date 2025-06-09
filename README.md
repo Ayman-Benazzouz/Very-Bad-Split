@@ -37,7 +37,7 @@ L'application est accessible à l'adresse suivante : https://webinfo.iutmontp.un
 ## ⚙️ Dynamisation JavaScript et AJAX
 
 ### Formulaires Dynamiques
-- ❌ **Inscription** : Vérification en temps réel de la disponibilité du login et de l'email
+- ✅ **Inscription** : Vérification en temps réel de la disponibilité du login et de l'email
 - ❌ **Édition de compte** : Validation dynamique de l'adresse email
 - ✅ **Ajout de membres** : Système d'auto-complétion intelligent
 

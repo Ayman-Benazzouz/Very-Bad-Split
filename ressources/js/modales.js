@@ -24,10 +24,11 @@ document.addEventListener('keydown', function(e) {
 document.addEventListener('DOMContentLoaded', function() {
     const formDepense = document.getElementById('form-depense');
     if (formDepense) {
-        formDepense.addEventListener('submit', function(e) {
-            // Ici vous pourrez ajouter votre logique AJAX plus tard
-            // Pour l'instant, on laisse le comportement par défaut (rechargement de page)
-            console.log('Formulaire de dépense soumis');
+        formDepense.addEventListener('submit', async function (event) {
+            event.preventDefault();
+            if (await convertirMontantEnEur("creer")) {
+                ajouterDepense();
+            }
         });
     }
 });

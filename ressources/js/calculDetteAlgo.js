@@ -5,32 +5,20 @@
  * @returns {Array} liste des transactions a effectuer
  */
 export function calculerDettesOptimisees(depenses, loginDebiteur = null) {
-    console.log('calculerDettesOptimisees appele avec depenses:', depenses, 'pour debiteur:', loginDebiteur);
-
     const epsilon = 0.01;
     let transactions = new Map(); // utiliser une map pour agreger les dettes par paire (debiteur, creancier)
 
     // convertir l'objet en iterable si necessaire
     const depensesArray = depenses instanceof Map ? Array.from(depenses.values()) : Object.values(depenses);
-    console.log('depenses converties en tableau:', depensesArray);
 
     // pour chaque depense, calculer qui doit combien a qui
     for (const depense of depensesArray) {
         if (!depense.participants || !Array.isArray(depense.participants)) {
-            console.warn('depense sans participants:', depense);
             continue;
         }
 
-        console.log('traitement de la depense:', {
-            id: depense.id,
-            montant: depense.montant,
-            payeur: depense.payeur,
-            participants: depense.participants
-        });
-
         // calculer la part par participant
         const montantParParticipant = depense.montant / depense.participants.length;
-        console.log('montant par participant:', montantParParticipant);
 
         // pour chaque participant, calculer sa dette envers le payeur
         depense.participants.forEach(participant => {
@@ -39,12 +27,9 @@ export function calculerDettesOptimisees(depenses, loginDebiteur = null) {
                 const key = `${participant.login}-${depense.payeur.login}`;
                 const dette = transactions.get(key) || 0;
                 transactions.set(key, dette + montantParParticipant);
-                console.log(`dette ajoutee: ${participant.login} doit ${montantParParticipant}€ a ${depense.payeur.login}`);
             }
         });
     }
-
-    console.log('transactions avant simplification:', Array.from(transactions.entries()));
 
     // annuler les dettes reciproques
     let dettesFinales = new Map();
@@ -58,7 +43,6 @@ export function calculerDettesOptimisees(depenses, loginDebiteur = null) {
             const detteNette = montant - detteInverse;
             if (detteNette > epsilon) {
                 dettesFinales.set(key, detteNette);
-                console.log(`dette nette: ${debiteur} doit ${detteNette}€ a ${creancier}`);
             }
         }
     });
@@ -90,6 +74,5 @@ export function calculerDettesOptimisees(depenses, loginDebiteur = null) {
         });
     }
 
-    console.log('resultat final des transactions:', resultat);
     return resultat;
 }

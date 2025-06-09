@@ -7,6 +7,7 @@
     <script type="module" src="{{ asset("../ressources/js/calculDetteAlgo.js") }}" defer></script>
     <script type="text/javascript" src="{{ asset("../ressources/js/conversionDevise.js") }}" defer></script>
     <script type="text/javascript" src="{{ asset("../ressources/js/modales.js") }}" defer></script>
+    <script type="module" src="{{ asset("../ressources/js/autocompletionMembre.js") }}" defer></script>
     <script type="module">
         import { enableInlineEdit } from "{{ asset("../ressources/js/inline-edit.js") }}";
         import { eventState, ajouterMembre, supprimerMembre } from "{{ asset("../ressources/js/evenementReactif.js") }}";
@@ -153,9 +154,9 @@
     <!-- Modale pour l'ajout de dépense -->
     <div id="modal-depense" class="modal">
         <div class="modal-background" onclick="closeModal('modal-depense')"></div>
-        <div class="modal-content">
+        <div class="modal-content is-large">
             <div class="box has-background-black-ter">
-                <p class="is-size-2 has-text-centered has-text-white">Ajout d'une dépense</p>
+                <p class="is-size-2 has-text-centered has-text-white mb-5">Ajout d'une dépense</p>
                 <form id="form-depense">
                     <div class="field">
                         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
@@ -323,8 +324,15 @@
                     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                     <div class="field">
                         <label class="label is-size-4 has-text-white" for="login">Utilisateur à ajouter</label>
-                        <div class="select is-size-4 is-fullwidth">
-                            <select required id="login" name="login">
+                        <div class="autocompletion-container">
+                            <div class="control">
+                                <input type="text" id="searchMembre" class="input is-size-4" 
+                                       placeholder="Rechercher un utilisateur..." 
+                                       autocomplete="off">
+                                <img src="{{ asset("../ressources/img/loading.gif") }}" alt="Chargement..." class="loading-indicator">
+                            </div>
+                            <div class="autocompletion-results"></div>
+                            <select required id="login" name="login" style="display: none;">
                                 {% for utilisateur in utilisateurs %}
                                     <option value="{{ utilisateur.login|e }}">
                                         {{ utilisateur.prenom|e }} {{ utilisateur.nom|e }} ({{ utilisateur.login|e }})

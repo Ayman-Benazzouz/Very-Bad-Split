@@ -87,6 +87,10 @@ Le script SQL `init.sql` est automatiquement exécuté au premier démarrage pou
 L’application est ensuite accessible à l’adresse suivante :
 http://localhost:8082
 
+Il y a un compte pour vous qui a pour identifiants (en local et sur la base de données de l'IUT) :
+- login : lebretonr
+- mot de passe : Lebreton1234!
+
 ## 👥 Répartition du Travail
 
 ### Ayman Benazzouz (30%)

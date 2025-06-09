@@ -2,7 +2,7 @@ import './evenementListe.js';
 import './evenement.js';
 import './depense.js';
 
-function afficherFlash(message, type = "is-success") {
+export function afficherFlash(message, type = "is-success") {
     const flash = document.getElementById("flash-message");
     if (!flash) return;
 

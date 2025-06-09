@@ -1,4 +1,3 @@
-// Fonctions pour gérer les modales (version Bulma)
 function openModal(modalId) {
     const modal = document.getElementById(modalId);
     modal.classList.add('is-active');
@@ -11,7 +10,6 @@ function closeModal(modalId) {
     document.documentElement.classList.remove('is-clipped'); // Remet le scroll avec Bulma
 }
 
-// Fermeture de la modale avec la touche Échap
 document.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') {
         document.querySelectorAll('.modal.is-active').forEach(modal => {
@@ -20,7 +18,6 @@ document.addEventListener('keydown', function(e) {
     }
 });
 
-// Optionnel : gestion des formulaires (pour préparer l'AJAX futur)
 document.addEventListener('DOMContentLoaded', function() {
     const formDepense = document.getElementById('form-depense');
     if (formDepense) {
@@ -35,11 +32,9 @@ document.addEventListener('DOMContentLoaded', function() {
 
 async function ouvrirModaleModifierDepense(depenseId) {
     try {
-        // Récupérer les données de la dépense
         let URL = apiBase + "depenses/" + depenseId;
         const response = await fetch(URL, {method: "GET"});
         if (response.status !== 200) {
-            // traiter ça
             return;
         }
 
@@ -48,17 +43,14 @@ async function ouvrirModaleModifierDepense(depenseId) {
         const participants = data.participants;
         const membres = data.membres;
 
-        // Définir l'action du formulaire
         const form = document.getElementById('form-modifier-depense');
         form.action = siteBase + "/depenses/" + depenseId + "/miseAJour";
 
-        // Remplir le formulaire
         document.getElementById('titre-modifier').value = depense.titre;
         document.getElementById('montant-modifier').value = depense.montantDevise;
         document.getElementById('devise-modifier').value = depense.devise;
         document.getElementById('idDepense-modifier').value = depense.id;
 
-        // Remplir les selects des membres
         const payeurSelect = document.getElementById('payeur-modifier');
         const participantsSelect = document.getElementById('participants-modifier');
 
@@ -66,7 +58,6 @@ async function ouvrirModaleModifierDepense(depenseId) {
         participantsSelect.innerHTML = '';
 
         membres.forEach(membre => {
-            // Option pour payeur
             const optionPayeur = document.createElement('option');
             optionPayeur.value = membre.login;
             optionPayeur.textContent = `${membre.prenom} ${membre.nom} (${membre.login})`;
@@ -75,7 +66,6 @@ async function ouvrirModaleModifierDepense(depenseId) {
             }
             payeurSelect.appendChild(optionPayeur);
 
-            // Option pour participants
             const optionParticipant = document.createElement('option');
             optionParticipant.value = membre.login;
             optionParticipant.textContent = `${membre.prenom} ${membre.nom} (${membre.login})`;
@@ -85,7 +75,6 @@ async function ouvrirModaleModifierDepense(depenseId) {
             participantsSelect.appendChild(optionParticipant);
         });
 
-        // Ouvrir la modale
         openModal('modal-modifier-depense');
 
     } catch (error) {
@@ -94,6 +83,5 @@ async function ouvrirModaleModifierDepense(depenseId) {
     }
 }
 
-// Rendre les fonctions globales pour qu'elles soient accessibles depuis onclick
 window.openModal = openModal;
 window.closeModal = closeModal;

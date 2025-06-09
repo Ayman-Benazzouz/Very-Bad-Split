@@ -18,7 +18,6 @@ async function convertirMontantEnEur(contexte = null) {
     const devise = deviseElement.value;
 
     if (!montant || montant <= 0) {
-        afficherFlash("Montant invalide", "is-danger");
         return false;
     }
 
@@ -27,7 +26,6 @@ async function convertirMontantEnEur(contexte = null) {
         const data = await res.json();
 
         if (!data.success) {
-            afficherFlash("Erreur lors de la conversion.", "is-danger");
             return false;
         }
 
@@ -37,7 +35,6 @@ async function convertirMontantEnEur(contexte = null) {
         return true;
 
     } catch (error) {
-        afficherFlash("Erreur réseau lors de la conversion.", "is-danger");
         console.error(error);
         return false;
     }

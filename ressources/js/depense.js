@@ -139,7 +139,6 @@ export async function mettreAJourDepense() {
         body: JSON.stringify(depenseData)
     });
     if (response.status !== 200) {
-        // (traiter ça)
         return;
     }
     let data = await response.json();

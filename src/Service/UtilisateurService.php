@@ -194,15 +194,18 @@ class UtilisateurService implements UtilisateurServiceInterface
 
     /**
      * Supprime un utilisateur
-     *
+     * @param ?string $loginUtilisateurConnecte Login de l'utilisateur connecte
      * @param ?string $login Login de l'utilisateur à supprimer
      * @return void
      * @throws ServiceException Si le login est manquant
      */
-    public function supprimer(?string $login): void
+    public function supprimer(?string $loginUtilisateurConnecte, ?string $login): void
     {
         if (!isset($login)) {
             throw new ServiceException("Login manquant");
+        }
+        if ($loginUtilisateurConnecte !== $login) {
+            throw new ServiceException("Vous n'avez pas les droits pour effectuer cette action.");
         }
 
         $this->utilisateurRepository->supprimer($login);

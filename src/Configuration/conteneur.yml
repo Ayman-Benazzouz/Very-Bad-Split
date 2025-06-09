@@ -9,10 +9,6 @@ services:
   App\VeryBadSplit\Configuration\ConfigurationBDDInterface: '@App\VeryBadSplit\Configuration\ConfigurationBDD'
   Symfony\Component\DependencyInjection\ContainerInterface: '@service_container'
 
-  # Gestion des deux implémentations de ConnexionUtilisateurInterface
-  App\VeryBadSplit\Lib\ConnexionUtilisateurInterface: '@App\VeryBadSplit\Lib\ConnexionUtilisateurSession'
-  App\VeryBadSplit\Lib\ConnexionUtilisateurInterface $connexionUtilisateurJWT: '@App\VeryBadSplit\Lib\ConnexionUtilisateurJWT'
-
   # Services publics
   App\VeryBadSplit\Controleur\ControleurGenerique:
     public: true
@@ -36,6 +32,9 @@ services:
     public: true
 
   # Services
+  App\VeryBadSplit\Service\ConnexionUtilisateurSessionService:
+    public: true
+
   App\VeryBadSplit\Service\MessageFlashService:
     public: true
 

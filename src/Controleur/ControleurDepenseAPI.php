@@ -3,8 +3,8 @@
 namespace App\VeryBadSplit\Controleur;
 
 use App\VeryBadSplit\Modele\DataObject\Utilisateur;
+use App\VeryBadSplit\Service\ConnexionUtilisateurJWTServiceInterface;
 use App\VeryBadSplit\Service\DepenseServiceInterface;
-use App\VeryBadSplit\Lib\ConnexionUtilisateurInterface;
 use App\VeryBadSplit\Service\EvenementServiceInterface;
 use App\VeryBadSplit\Service\Exception\ServiceException;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -16,7 +16,7 @@ use Symfony\Component\Routing\Attribute\Route;
 class ControleurDepenseAPI extends ControleurGenerique
 {
     public function __construct(ContainerInterface $container,
-                                private readonly ConnexionUtilisateurInterface $connexionUtilisateur,
+                                private readonly ConnexionUtilisateurJWTServiceInterface $connexionUtilisateurJWTService,
                                 private readonly DepenseServiceInterface $depenseService,
                                 private readonly EvenementServiceInterface $evenementService)
     {
@@ -26,7 +26,7 @@ class ControleurDepenseAPI extends ControleurGenerique
     #[Route(path: '/api/depenses/{idDepense}', name:'recupererDepenseAPI', methods:["GET"])]
     public function recuperer($idDepense): Response {
         try {
-            $loginUtilisateurConnecte = $this->connexionUtilisateur->getLoginUtilisateurConnecte();
+            $loginUtilisateurConnecte = $this->connexionUtilisateurJWTService->getLoginUtilisateurConnecte();
             $depense = $this->depenseService->recupererDepenseParId($idDepense, false);
             $evenement = $depense->getEvenement();
 
@@ -65,7 +65,7 @@ class ControleurDepenseAPI extends ControleurGenerique
             $data = json_decode($request->getContent(), true, 512, JSON_THROW_ON_ERROR);
 
             $idEvenement = $data['idEvenement'];
-            $login = $this->connexionUtilisateur->getLoginUtilisateurConnecte();
+            $login = $this->connexionUtilisateurJWTService->getLoginUtilisateurConnecte();
             $titre = $data['titre'];
             $montantDevise = $data['montant'];
             $devise = $data['devise'];
@@ -107,7 +107,7 @@ class ControleurDepenseAPI extends ControleurGenerique
         try {
             $data = json_decode($request->getContent(), true, 512, JSON_THROW_ON_ERROR);
 
-            $login = $this->connexionUtilisateur->getLoginUtilisateurConnecte();
+            $login = $this->connexionUtilisateurJWTService->getLoginUtilisateurConnecte();
             $titre = $data['titre'];
             $montant = $data['montantEur'];
             $payeur = $data['payeur'];
@@ -148,7 +148,7 @@ class ControleurDepenseAPI extends ControleurGenerique
     #[Route(path: '/api/depenses/{idDepense}', name:'supprimerDepenseAPI', methods:["DELETE"])]
     public function supprimer(Request $request, $idDepense): Response {
         try {
-            $login = $this->connexionUtilisateur->getLoginUtilisateurConnecte();
+            $login = $this->connexionUtilisateurJWTService->getLoginUtilisateurConnecte();
             $this->depenseService->supprimerDepense($idDepense, $login);
             return new JsonResponse('', Response::HTTP_OK);
         } catch (ServiceException $e) {
@@ -163,7 +163,7 @@ class ControleurDepenseAPI extends ControleurGenerique
             $evenement = $depense->getEvenement();
 
             // Vérifier les droits
-            $this->evenementService->estMembre($evenement->getId(), $this->connexionUtilisateur->getLoginUtilisateurConnecte(), false);
+            $this->evenementService->estMembre($evenement->getId(), $this->connexionUtilisateurJWTService->getLoginUtilisateurConnecte(), false);
 
             /** @var Utilisateur[] $participants */
             $participants = $this->depenseService->recupererParticipantParDepenses(array($depense))[$depense->getId()];

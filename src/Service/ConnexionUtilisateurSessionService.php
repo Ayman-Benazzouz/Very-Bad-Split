@@ -1,10 +1,11 @@
 <?php
 
-namespace App\VeryBadSplit\Lib;
+namespace App\VeryBadSplit\Service;
 
+use App\VeryBadSplit\Lib\MotDePasse;
 use App\VeryBadSplit\Modele\HTTP\Session;
 
-class ConnexionUtilisateurSession implements ConnexionUtilisateurInterface
+class ConnexionUtilisateurSessionService implements ConnexionUtilisateurSessionServiceInterface
 {
     private string $cleConnexion = "_utilisateurConnecte";
     private ?string $loginUtilisateurConnecte = null;
@@ -51,14 +52,6 @@ class ConnexionUtilisateurSession implements ConnexionUtilisateurInterface
             $this->getLoginUtilisateurConnecte() == $login
         );
     }
-
-    public static function tel() : int
-    {
-        //TO-DO
-        return 5;
-    }
-
-
 
     public function verifierTentatives(): void
     {

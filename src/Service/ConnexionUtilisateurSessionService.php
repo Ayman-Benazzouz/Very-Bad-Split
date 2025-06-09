@@ -2,7 +2,6 @@
 
 namespace App\VeryBadSplit\Service;
 
-use App\VeryBadSplit\Lib\MotDePasse;
 use App\VeryBadSplit\Modele\HTTP\Session;
 
 class ConnexionUtilisateurSessionService implements ConnexionUtilisateurSessionServiceInterface
@@ -16,6 +15,8 @@ class ConnexionUtilisateurSessionService implements ConnexionUtilisateurSessionS
     private const int DUREE_BLOCAGE = 100; // 2 sec
 
     private const string CLE_CSRF = '_tokenCSRF';
+
+    public function __construct(private readonly MotDePasseServiceInterface $motDePasseService) {}
 
     public function connecter(string $login): void
     {
@@ -116,7 +117,7 @@ class ConnexionUtilisateurSessionService implements ConnexionUtilisateurSessionS
     public function genererTokenCSRF(): string
     {
         $session = Session::getInstance();
-        $token = MotDePasse::genererChaineAleatoire();
+        $token = $this->motDePasseService->genererChaineAleatoire();
         $session->enregistrer(self::CLE_CSRF, $token);
         return $token;
     }

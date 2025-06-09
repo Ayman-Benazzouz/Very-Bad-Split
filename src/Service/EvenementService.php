@@ -2,15 +2,12 @@
 
 namespace App\VeryBadSplit\Service;
 
-use App\VeryBadSplit\Lib\MotDePasse;
 use App\VeryBadSplit\Modele\DataObject\Evenement;
 use App\VeryBadSplit\Modele\DataObject\MembreEvenement;
 use App\VeryBadSplit\Modele\DataObject\Utilisateur;
-use App\VeryBadSplit\Modele\Repository\DepenseRepository;
 use App\VeryBadSplit\Modele\Repository\DepenseRepositoryInterface;
 use App\VeryBadSplit\Modele\Repository\EvenementRepositoryInterface;
 use App\VeryBadSplit\Modele\Repository\MembreEvenementRepositoryInterface;
-use App\VeryBadSplit\Modele\Repository\ParticipantDepenseRepository;
 use App\VeryBadSplit\Modele\Repository\ParticipantDepenseRepositoryInterface;
 use App\VeryBadSplit\Modele\Repository\UtilisateurRepositoryInterface;
 use App\VeryBadSplit\Service\Exception\ServiceException;
@@ -18,11 +15,12 @@ use Symfony\Component\HttpFoundation\Response;
 
 class EvenementService implements EvenementServiceInterface
 {
-    public function __construct(private readonly EvenementRepositoryInterface            $evenementRepository,
-                                private readonly UtilisateurRepositoryInterface          $utilisateurRepository,
-                                private readonly MembreEvenementRepositoryInterface      $membreEvenementRepository,
-                                private readonly DepenseRepositoryInterface              $depenseRepository,
-                                private readonly ParticipantDepenseRepositoryInterface   $participantDepenseRepository,
+    public function __construct(private readonly EvenementRepositoryInterface               $evenementRepository,
+                                private readonly UtilisateurRepositoryInterface             $utilisateurRepository,
+                                private readonly MembreEvenementRepositoryInterface         $membreEvenementRepository,
+                                private readonly DepenseRepositoryInterface                 $depenseRepository,
+                                private readonly ParticipantDepenseRepositoryInterface      $participantDepenseRepository,
+                                private readonly MotDePasseServiceInterface                 $motDePasseService
     ) {}
 
     /**
@@ -185,7 +183,7 @@ class EvenementService implements EvenementServiceInterface
         $idEvenement = $this->evenementRepository->getNextId();
         $evenement = new Evenement(
             id: $idEvenement,
-            codeSecret: MotDePasse::genererChaineAleatoire(32),
+            codeSecret: $this->motDePasseService->genererChaineAleatoire(32),
             titre: $nomEvenement,
             date: new \DateTime(),
             proprietaire: $utilisateur

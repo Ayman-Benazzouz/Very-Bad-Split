@@ -2,7 +2,6 @@
 
 namespace Tests\Unit;
 
-use App\VeryBadSplit\Lib\MotDePasse;
 use App\VeryBadSplit\Modele\DataObject\Evenement;
 use App\VeryBadSplit\Modele\DataObject\MembreEvenement;
 use App\VeryBadSplit\Modele\DataObject\Utilisateur;
@@ -13,6 +12,7 @@ use App\VeryBadSplit\Modele\Repository\ParticipantDepenseRepositoryInterface;
 use App\VeryBadSplit\Modele\Repository\UtilisateurRepositoryInterface;
 use App\VeryBadSplit\Service\EvenementService;
 use App\VeryBadSplit\Service\Exception\ServiceException;
+use App\VeryBadSplit\Service\MotDePasseServiceInterface;
 use Error;
 use PHPUnit\Framework\TestCase;
 
@@ -49,12 +49,17 @@ class EvenementServiceTest extends TestCase
             ->disableOriginalConstructor()
             ->getMock();
 
+        $this->motDePasseServiceMock = $this->getMockBuilder(MotDePasseServiceInterface::class)
+            ->disableOriginalConstructor()
+            ->getMock();
+
         $this->serviceE = new EvenementService(
             $this->evenementRepositoryMock,
             $this->utilisateurRepositoryMock,
             $this->membreEvenementRepositoryMock,
             $this->depenseRepositoryMock,
-            $this->participantDepenseRepositoryMock
+            $this->participantDepenseRepositoryMock,
+            $this->motDePasseServiceMock
         );
     }
 

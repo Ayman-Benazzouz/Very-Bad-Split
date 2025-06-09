@@ -2,11 +2,11 @@
 
 namespace App\VeryBadSplit\Controleur;
 
-use App\VeryBadSplit\Lib\MotDePasse;
 use App\VeryBadSplit\Modele\DataObject\Utilisateur;
 use App\VeryBadSplit\Service\ConnexionUtilisateurJWTServiceInterface;
 use App\VeryBadSplit\Service\ConnexionUtilisateurSessionServiceInterface;
 use App\VeryBadSplit\Service\Exception\ServiceException;
+use App\VeryBadSplit\Service\MotDePasseServiceInterface;
 use App\VeryBadSplit\Service\PhpMailerServiceInterface;
 use App\VeryBadSplit\Service\UtilisateurServiceInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -20,7 +20,8 @@ class ControleurUtilisateur extends ControleurGenerique
                                 private readonly ConnexionUtilisateurSessionServiceInterface    $connexionUtilisateurSessionService,
                                 private readonly ConnexionUtilisateurJWTServiceInterface        $connexionUtilisateurJWTService,
                                 private readonly UtilisateurServiceInterface                    $utilisateurService,
-                                private readonly PhpMailerServiceInterface                      $phpMailerService)
+                                private readonly PhpMailerServiceInterface                      $phpMailerService,
+                                private readonly MotDePasseServiceInterface                     $motDePasseService)
     {
         parent::__construct($container);
     }
@@ -73,7 +74,7 @@ class ControleurUtilisateur extends ControleurGenerique
         $mdp2 = $_REQUEST["mdp2"] ?? null;
         $email = $_REQUEST["email"] ?? null;
 
-        $token = MotDePasse::genererChaineAleatoire();
+        $token = $this->motDePasseService->genererChaineAleatoire();
         $expiration = new \DateTime('+24 hours');
 
         try {
@@ -522,7 +523,7 @@ class ControleurUtilisateur extends ControleurGenerique
             /** @var Utilisateur $utilisateur */
             $utilisateur = $utilisateurs[0];
 
-            $token = MotDePasse::genererChaineAleatoire();
+            $token = $this->motDePasseService->genererChaineAleatoire();
             $expiration = new \DateTime('+24 hours');
 
             $utilisateur->setTokenVerification($token);

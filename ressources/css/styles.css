@@ -140,3 +140,59 @@ html {
 .modal-content .field:not(:last-child) {
     margin-bottom: 1.5rem;
 }
+
+/* Style personnalisé pour la modale de modification de dépense */
+#modal-modifier-depense .modal-content,
+#modal-depense .modal-content {
+    width: 80vw;
+    max-width: 1200px;
+    max-height: 85vh;
+    display: flex;
+    flex-direction: column;
+}
+
+#modal-modifier-depense .field-body,
+#modal-depense .field-body {
+    gap: 1.5rem;
+}
+
+#modal-modifier-depense .field,
+#modal-depense .field {
+    flex: 1;
+}
+
+/* Style pour la liste des participants dans les modales */
+#modal-depense .select.is-multiple select,
+#modal-modifier-depense .select.is-multiple select {
+    min-height: 200px;
+}
+
+/* Ajustement de la hauteur maximale de la modale pour éviter le scroll */
+#modal-depense .modal-content,
+#modal-modifier-depense .modal-content {
+    width: 80vw;
+    max-width: 1200px;
+    max-height: 85vh;
+    display: flex;
+    flex-direction: column;
+}
+
+#modal-depense form,
+#modal-modifier-depense form {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+/* Ajustement des marges pour optimiser l'espace */
+#modal-depense .field:not(:last-child),
+#modal-modifier-depense .field:not(:last-child) {
+    margin-bottom: 1rem;
+}
+
+/* Amélioration de la lisibilité des options */
+#modal-depense select option,
+#modal-modifier-depense select option {
+    padding: 8px;
+    font-size: 1rem;
+}

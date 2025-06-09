@@ -156,12 +156,12 @@ class EvenementService implements EvenementServiceInterface
     /**
      * Crée un nouvel événement
      *
-     * @param string $nomEvenement Nom de l'événement
-     * @param string $login Login du créateur de l'événement
+     * @param ?string $nomEvenement Nom de l'événement
+     * @param ?string $login Login du créateur de l'événement
      * @return Evenement|null L'événement créé ou null en cas d'échec
      * @throws ServiceException Si les données sont invalides ou si l'utilisateur n'a pas les droits
      */
-    public function creerEvenement(string $nomEvenement, string $login): ?Evenement {
+    public function creerEvenement(?string $nomEvenement, ?string $login): ?Evenement {
         if(!isset($nomEvenement)) {
             throw new ServiceException("Le nom de l'événement est manquant");
         }

@@ -71,18 +71,18 @@ class UtilisateurService implements UtilisateurServiceInterface
     /**
      * Crée un nouvel utilisateur
      *
-     * @param string $login Login de l'utilisateur
-     * @param string $prenom Prénom de l'utilisateur
-     * @param string $nom Nom de l'utilisateur
-     * @param string $mdp Mot de passe
-     * @param string $mdp2 Confirmation du mot de passe
-     * @param string $email Email de l'utilisateur
-     * @param string $token_verification Token de vérification d'email
-     * @param \DateTime $expirationTokenEmail Date d'expiration du token
+     * @param ?string $login Login de l'utilisateur
+     * @param ?string $prenom Prénom de l'utilisateur
+     * @param ?string $nom Nom de l'utilisateur
+     * @param ?string $mdp Mot de passe
+     * @param ?string $mdp2 Confirmation du mot de passe
+     * @param ?string $email Email de l'utilisateur
+     * @param ?string $token_verification Token de vérification d'email
+     * @param ?\DateTime $expirationTokenEmail Date d'expiration du token
      * @return void
      * @throws ServiceException Si les données sont invalides ou si le login/email existe déjà
      */
-    public function creerUtilisateur(string $login, string $prenom, string $nom, string $mdp, string $mdp2, string $email, string $token_verification, \DateTime $expirationTokenEmail): void {
+    public function creerUtilisateur(?string $login, ?string $prenom, ?string $nom, ?string $mdp, ?string $mdp2, ?string $email, ?string $token_verification, ?\DateTime $expirationTokenEmail): void {
         if (!isset($login, $prenom, $nom, $mdp, $mdp2, $email)) {
             throw new ServiceException("Login, prenom, nom, email ou mot de passe manquant.");
         }
@@ -140,17 +140,17 @@ class UtilisateurService implements UtilisateurServiceInterface
     /**
      * Met à jour les informations d'un utilisateur
      *
-     * @param string $login Login de l'utilisateur
-     * @param string $prenom Nouveau prénom
-     * @param string $nom Nouveau nom
-     * @param string $mdpActuel Mot de passe actuel
-     * @param string $mdp Nouveau mot de passe
-     * @param string $mdp2 Confirmation du nouveau mot de passe
-     * @param string $email Nouvel email
+     * @param ?string $login Login de l'utilisateur
+     * @param ?string $prenom Nouveau prénom
+     * @param ?string $nom Nouveau nom
+     * @param ?string $mdpActuel Mot de passe actuel
+     * @param ?string $mdp Nouveau mot de passe
+     * @param ?string $mdp2 Confirmation du nouveau mot de passe
+     * @param ?string $email Nouvel email
      * @return void
      * @throws ServiceException Si les données sont invalides ou si l'utilisateur n'existe pas
      */
-    public function mettreAJour(string $login, string $prenom, string $nom, string $mdpActuel, string $mdp, string $mdp2, string $email): void
+    public function mettreAJour(?string $login, ?string $prenom, ?string $nom, ?string $mdpActuel, ?string $mdp, ?string $mdp2, ?string $email): void
     {
         if (!isset($login, $nom, $prenom, $mdpActuel, $mdp, $mdp2, $email)) {
             throw new ServiceException("Login, nom, prenom, email, mot de passe actuel ou nouveaux mots de passes manquants.");
@@ -183,11 +183,11 @@ class UtilisateurService implements UtilisateurServiceInterface
     /**
      * Supprime un utilisateur
      *
-     * @param string $login Login de l'utilisateur à supprimer
+     * @param ?string $login Login de l'utilisateur à supprimer
      * @return void
      * @throws ServiceException Si le login est manquant
      */
-    public function supprimer(string $login): void
+    public function supprimer(?string $login): void
     {
         if (!isset($login)) {
             throw new ServiceException("Login manquant");
@@ -199,12 +199,12 @@ class UtilisateurService implements UtilisateurServiceInterface
     /**
      * Vérifie les identifiants de connexion d'un utilisateur
      *
-     * @param string $login Login de l'utilisateur
-     * @param string $mdp Mot de passe
+     * @param ?string $login Login de l'utilisateur
+     * @param ?string $mdp Mot de passe
      * @return string Le login de l'utilisateur connecté
      * @throws ServiceException Si les identifiants sont incorrects ou si l'email n'est pas vérifié
      */
-    public function verifierConnexionUtilisateur(string $login, string $mdp): string
+    public function verifierConnexionUtilisateur(?string $login, ?string $mdp): string
     {
         if (!isset($login, $mdp)) {
             throw new ServiceException("Login ou mot de passe manquant.");

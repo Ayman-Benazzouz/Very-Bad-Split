@@ -85,6 +85,14 @@ export async function ajouterDepense() {
     const dataParticipants = data.participants;
 
     templateDepense(dataDepense, dataParticipants);
+    
+    if (window.eventState) {
+        window.eventState.ajouterDepense({
+            ...dataDepense,
+            participants: dataParticipants
+        });
+    }
+    
     closeModal('modal-depense')
     document.getElementById('form-depense').reset();
 }

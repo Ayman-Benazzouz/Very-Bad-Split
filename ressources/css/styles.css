@@ -151,6 +151,34 @@ html {
     flex-direction: column;
 }
 
+/* Style spécifique pour la modale d'ajout de membre */
+#modal-membre .modal-content {
+    min-height: 400px;
+    display: flex;
+    flex-direction: column;
+}
+
+#modal-membre .box {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+#modal-membre form {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+#modal-membre .field {
+    flex: 1;
+}
+
+#modal-membre .autocompletion-results {
+    max-height: 250px;
+}
+
+/* Amélioration de la disposition des champs dans la modale */
 #modal-modifier-depense .field-body,
 #modal-depense .field-body {
     gap: 1.5rem;
@@ -167,32 +195,49 @@ html {
     min-height: 200px;
 }
 
-/* Ajustement de la hauteur maximale de la modale pour éviter le scroll */
-#modal-depense .modal-content,
-#modal-modifier-depense .modal-content {
-    width: 80vw;
-    max-width: 1200px;
-    max-height: 85vh;
-    display: flex;
-    flex-direction: column;
+/* Styles pour l'autocomplétion */
+.autocompletion-container {
+    position: relative;
+    width: 100%;
 }
 
-#modal-depense form,
-#modal-modifier-depense form {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
+.autocompletion-results {
+    position: absolute;
+    width: 100%;
+    max-height: 200px;
+    overflow-y: auto;
+    background-color: hsl(0, 0%, 14%);
+    border: 1px solid hsl(0, 0%, 21%);
+    border-top: none;
+    z-index: 1000;
+    display: none;
 }
 
-/* Ajustement des marges pour optimiser l'espace */
-#modal-depense .field:not(:last-child),
-#modal-modifier-depense .field:not(:last-child) {
-    margin-bottom: 1rem;
+.autocompletion-results.active {
+    display: block;
 }
 
-/* Amélioration de la lisibilité des options */
-#modal-depense select option,
-#modal-modifier-depense select option {
-    padding: 8px;
-    font-size: 1rem;
+.autocompletion-item {
+    padding: 8px 12px;
+    cursor: pointer;
+    color: white;
+}
+
+.autocompletion-item:hover,
+.autocompletion-item.selected {
+    background-color: hsl(0, 0%, 21%);
+}
+
+.loading-indicator {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 20px;
+    height: 20px;
+    display: none;
+}
+
+.loading-indicator.active {
+    display: block;
 }

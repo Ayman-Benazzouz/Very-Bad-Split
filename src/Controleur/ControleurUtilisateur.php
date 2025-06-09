@@ -147,7 +147,10 @@ class ControleurUtilisateur extends ControleurGenerique
 
                 $this->utilisateurService->mettreAJourDepuisObjet($utilisateur);
                 $this->phpMailerService->envoyerEmailConfirmationCompte($nouvelEmail, $token, $this->getUrlBase());
+                $this->connexionUtilisateurSession->deconnecter();
+                $this->connexionUtilisateurJWT->deconnecter();
                 MessageFlash::ajouter("info", "Votre email a été modifié. Veuillez le confirmer via le lien reçu.");
+                return $this->redirection("afficherFormulaireConnexion");
             }
         } catch (ServiceException $e) {
             MessageFlash::ajouter("error", $e->getMessage());

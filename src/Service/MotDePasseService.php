@@ -15,7 +15,7 @@ class MotDePasseService implements MotDePasseServiceInterface
 
     public function verifier(string $mdpClair, string $mdpHache): bool
     {
-        return MotDePasseService::hacher($mdpClair) === $mdpHache;
+        return $this->hacher($mdpClair) === $mdpHache;
     }
 
     /**

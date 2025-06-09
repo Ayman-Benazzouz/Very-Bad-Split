@@ -38,7 +38,7 @@ L'application est accessible à l'adresse suivante : https://webinfo.iutmontp.un
 
 ### Formulaires Dynamiques
 - ✅ **Inscription** : Vérification en temps réel de la disponibilité du login et de l'email
-- ❌ **Édition de compte** : Validation dynamique de l'adresse email
+- ✅ **Édition de compte** : Validation dynamique de l'adresse email
 - ✅ **Ajout de membres** : Système d'auto-complétion intelligent
 
 ### Page Événement Dynamique
@@ -101,12 +101,12 @@ http://localhost:8082
 - Migration vers le moteur de templates Twig
 - Implémentation du système réactif
 
-### Nathan Dupin (35%)
+### Nathan Dupin (30%)
 - Développement de l'API REST et authentification JWT
 - Développement des fonctionnalités JavaScript/AJAX
 - Développement de la couche service
 
-### Quentin Joly (10%)
+### Quentin Joly (15%)
 - Restructuration des repositories
 - Ajout de la documentation des méthodes
 - Refactor du code

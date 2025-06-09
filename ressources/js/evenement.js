@@ -38,29 +38,6 @@ export function supprimerEvenement(button) {
         });
 }
 
-
-export function templateMembre(membre, evenement, loginProprietaire) {
-    const template = document.getElementById('template-membre');
-    const clone = template.content.cloneNode(true);
-
-    clone.querySelector('.membre-nom').textContent = `${membre.prenom} ${membre.nom}`;
-    clone.querySelector('.box').setAttribute('data-login', membre.login);
-
-    const boutonSuppr = clone.querySelector('.delete');
-    if (loginProprietaire === evenement.proprietaire.login &&
-        evenement.proprietaire.login !== membre.login) {
-        boutonSuppr.style.display = 'block';
-        boutonSuppr.setAttribute('data-id-evenement', evenement.idEvenement);
-        boutonSuppr.setAttribute('data-id-membre', membre.login);
-
-        boutonSuppr.addEventListener('click', function() {
-            supprimerMembre(this);
-        });
-    }
-
-    document.getElementById('liste-membre').appendChild(clone);
-}
-
 export async function ajouterMembre() {
     const loginElement = document.getElementById('login')
     const idEvenementElement = document.querySelector('input[name="idEvenement"]');

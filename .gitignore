@@ -1,6 +1,5 @@
 .idea/
 *.Identifier
-src/Configuration/ConfigurationBDD.php
 /.vscode/
 /vendor/
 /composer.lock

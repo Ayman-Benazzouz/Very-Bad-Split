@@ -15,16 +15,6 @@ class ControleurGenerique {
 
     public function __construct(private ContainerInterface $container) {}
 
-    protected function afficherVue(string $cheminVue, array $parametres = []): Response
-    {
-        extract($parametres);
-        $messagesFlash = MessageFlash::lireTousMessages();
-        ob_start();
-        require __DIR__ . "/../vue/$cheminVue";
-        $corpsReponse = ob_get_clean();
-        return new Response($corpsReponse);
-    }
-
     protected function afficherTwig(string $cheminVue, array $parametres = []): Response
     {
         /** @var Environment $twig */
@@ -59,6 +49,10 @@ class ControleurGenerique {
 
         $reponse->setStatusCode($statusCode);
         return $reponse;
+    }
+
+    public function ajouterMessageFlash(string $type, string $message): void {
+        $this->container->get('App\VeryBadSplit\Service\MessageFlashService')->ajouter($type, $message);
     }
 
     #[Route(path: '/', name:'accueil', methods:["GET"])]

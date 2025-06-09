@@ -6,6 +6,7 @@ use App\VeryBadSplit\Lib\MotDePasse;
 use App\VeryBadSplit\Modele\DataObject\Utilisateur;
 use App\VeryBadSplit\Modele\Repository\UtilisateurRepositoryInterface;
 use App\VeryBadSplit\Service\Exception\ServiceException;
+use DateTime;
 use Symfony\Component\HttpFoundation\Response;
 
 class UtilisateurService implements UtilisateurServiceInterface
@@ -57,7 +58,9 @@ class UtilisateurService implements UtilisateurServiceInterface
     /**
      * Récupère tous les utilisateurs
      *
-     * @return Utilisateur[] Tableau d'objets Utilisateur
+     * @param string $token
+     * @return Utilisateur|null Tableau d'objets Utilisateur
+     * @throws ServiceException
      */
     public function recupererUtilisateurParTokenConfirmation(string $token): ?Utilisateur {
         $utilisateur = $this->utilisateurRepository->recupererParTokenConfirmation($token);
@@ -78,11 +81,11 @@ class UtilisateurService implements UtilisateurServiceInterface
      * @param ?string $mdp2 Confirmation du mot de passe
      * @param ?string $email Email de l'utilisateur
      * @param ?string $token_verification Token de vérification d'email
-     * @param ?\DateTime $expirationTokenEmail Date d'expiration du token
+     * @param ?DateTime $expirationTokenEmail Date d'expiration du token
      * @return void
      * @throws ServiceException Si les données sont invalides ou si le login/email existe déjà
      */
-    public function creerUtilisateur(?string $login, ?string $prenom, ?string $nom, ?string $mdp, ?string $mdp2, ?string $email, ?string $token_verification, ?\DateTime $expirationTokenEmail): void {
+    public function creerUtilisateur(?string $login, ?string $prenom, ?string $nom, ?string $mdp, ?string $mdp2, ?string $email, ?string $token_verification, ?DateTime $expirationTokenEmail): void {
         if (!isset($login, $prenom, $nom, $mdp, $mdp2, $email)) {
             throw new ServiceException("Login, prenom, nom, email ou mot de passe manquant.");
         }
@@ -230,7 +233,7 @@ class UtilisateurService implements UtilisateurServiceInterface
         if (!$utilisateur->getEmailVerifie()) {
             $expiration = $utilisateur->getExpirationTokenEmail();
 
-            if ($expiration === null || $expiration < new \DateTime()) {
+            if ($expiration === null || $expiration < new DateTime()) {
                 throw new ServiceException("Votre lien de confirmation a expiré. Veuillez en demander un nouveau.");
             }
 

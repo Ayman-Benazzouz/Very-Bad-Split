@@ -35,6 +35,10 @@ services:
   App\VeryBadSplit\Controleur\ControleurDepenseAPI:
     public: true
 
+  # Services
+  App\VeryBadSplit\Service\MessageFlashService:
+    public: true
+
   # Twig
   Twig\Loader\FilesystemLoader:
     class: Twig\Loader\FilesystemLoader

@@ -54,7 +54,7 @@ class RouteurURL
         $twig->addFunction(new TwigFunction("asset", $callable));
 
         $twig->addGlobal('connexionUtilisateur', new ConnexionUtilisateurSession());
-        $twig->addGlobal('messagesFlash', new MessageFlash());
+        $twig->addGlobal('messagesFlash', $conteneur->get('App\VeryBadSplit\Service\MessageFlashService'));
 
         try {
             $associateurUrl = new UrlMatcher($routes, $contexteRequete);

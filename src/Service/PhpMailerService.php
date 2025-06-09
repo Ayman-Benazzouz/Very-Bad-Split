@@ -51,8 +51,7 @@ class PhpMailerService implements PhpMailerServiceInterface
 
             $mail->send();
         } catch (\Exception $e) {
-            MessageFlash::ajouter('danger', "Erreur lors de l'envoi de l'email. Veuillez réessayer plus tard.");
-
+            throw new ServiceException("Erreur lors de l'envoi de l'email. Veuillez réessayer plus tard.", $e->getCode());
         }
     }
 
@@ -114,7 +113,7 @@ class PhpMailerService implements PhpMailerServiceInterface
 
             $mail->send();
         } catch (\Exception $e) {
-            MessageFlash::ajouter('danger', "Erreur lors de l'envoi de l'email de confirmation. Veuillez réessayer plus tard.");
+            throw new ServiceException("Erreur lors de l'envoi de l'email. Veuillez réessayer plus tard.", $e->getCode());
         }
     }
 

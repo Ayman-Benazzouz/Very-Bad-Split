@@ -34,7 +34,7 @@ class ControleurEvenement extends ControleurGenerique
             $evenement = $donnees["evenement"];
             $depenses = $this->depenseService->recupererDepenseParEvenement($evenement->getId());
         } catch (ServiceException $e) {
-            MessageFlash::ajouter("error", $e->getMessage());
+            $this->ajouterMessageFlash("error", $e->getMessage());
             return $this->redirection("accueil");
         }
         $csrf_token = $this->connexionUtilisateurSession->genererTokenCSRF();
@@ -100,18 +100,18 @@ class ControleurEvenement extends ControleurGenerique
         try {
             $this->connexionUtilisateurSession->verifierTokenCSRF($_POST['csrf_token'] ?? null);
         } catch (\Exception $e) {
-            MessageFlash::ajouter("error", $e->getMessage());
+            $this->ajouterMessageFlash("error", $e->getMessage());
             return $this->redirection("accueil");
         }
 
         try {
             $evenement = $this->evenementService->creerEvenement($nomEvenement, $login);
         } catch (ServiceException $e) {
-            MessageFlash::ajouter("error", $e->getMessage());
+            $this->ajouterMessageFlash("error", $e->getMessage());
             return $this->redirection("afficherFormulaireCreationEvenement");
         }
 
-        MessageFlash::ajouter("success", "L'événement a bien été crée !");
+        $this->ajouterMessageFlash("success", "L'événement a bien été crée !");
         return $this->redirection("afficherEvenement", [
             "codeEvenement" => $evenement->getCodeSecret()
         ]);

@@ -62,7 +62,7 @@ class ControleurUtilisateur extends ControleurGenerique
         try {
             $this->connexionUtilisateurSession->verifierTokenCSRF($_POST['csrf_token'] ?? null);
         } catch (\Exception $e) {
-            MessageFlash::ajouter("error", $e->getMessage());
+            $this->ajouterMessageFlash("error", $e->getMessage());
             return $this->redirection("accueil");
         }
 
@@ -80,11 +80,11 @@ class ControleurUtilisateur extends ControleurGenerique
             $this->phpMailerService->envoyerEmailConfirmationCompte($email, $token, $this->getUrlBase());
             $this->utilisateurService->creerUtilisateur($login, $prenom, $nom, $mdp, $mdp2, $email, $token, $expiration);
         } catch (ServiceException $e) {
-            MessageFlash::ajouter("error", $e->getMessage());
+            $this->ajouterMessageFlash("error", $e->getMessage());
             return $this->redirection("afficherFormulaireCreation");
         }
 
-        MessageFlash::ajouter("success", "L'utilisateur a bien été créé ! Veuillez consulter vos mails pour confirmer votre compte.");
+        $this->ajouterMessageFlash("success", "L'utilisateur a bien été créé ! Veuillez consulter vos mails pour confirmer votre compte.");
         return $this->redirection("afficherFormulaireConnexion");
     }
 
@@ -115,7 +115,7 @@ class ControleurUtilisateur extends ControleurGenerique
         try {
             $this->connexionUtilisateurSession->verifierTokenCSRF($_POST['csrf_token'] ?? null);
         } catch (\Exception $e) {
-            MessageFlash::ajouter("error", $e->getMessage());
+            $this->ajouterMessageFlash("error", $e->getMessage());
             return $this->redirection("afficherFormulaireMiseAJour");
         }
 
@@ -131,10 +131,10 @@ class ControleurUtilisateur extends ControleurGenerique
         try {
             $this->utilisateurService->mettreAJour($login, $prenom, $nom, $mdpActuel, $mdp, $mdp2, $email);
         } catch (ServiceException $e) {
-            MessageFlash::ajouter("error", $e->getMessage());
+            $this->ajouterMessageFlash("error", $e->getMessage());
             return $this->redirection("afficherFormulaireMiseAJour");
         }
-        MessageFlash::ajouter("success", "L'utilisateur a bien été mis à jour");
+        $this->ajouterMessageFlash("success", "L'utilisateur a bien été mis à jour");
         return $this->redirection("afficherDetail");
     }
 
@@ -149,7 +149,7 @@ class ControleurUtilisateur extends ControleurGenerique
         try {
             $this->connexionUtilisateurSession->verifierTokenCSRF($_POST['csrf_token'] ?? null);
         } catch (\Exception $e) {
-            MessageFlash::ajouter("error", $e->getMessage());
+            $this->ajouterMessageFlash("error", $e->getMessage());
             return $this->redirection("afficherDetail");
         }
 
@@ -157,12 +157,12 @@ class ControleurUtilisateur extends ControleurGenerique
         try {
             $this->utilisateurService->supprimer($login);
         } catch (ServiceException $e) {
-            MessageFlash::ajouter("error", $e->getMessage());
+            $this->ajouterMessageFlash("error", $e->getMessage());
             return $this->redirection("afficherDetail");
         }
 
         $this->connexionUtilisateurSession->deconnecter();
-        MessageFlash::ajouter("success", "Votre compte a bien été supprimé!");
+        $this->ajouterMessageFlash("success", "Votre compte a bien été supprimé!");
         return $this->redirection("accueil");
     }
 
@@ -186,7 +186,7 @@ class ControleurUtilisateur extends ControleurGenerique
         try {
             $this->connexionUtilisateurSession->verifierTokenCSRF($_POST['csrf_token'] ?? null);
         } catch (\Exception $e) {
-            MessageFlash::ajouter("error", $e->getMessage());
+            $this->ajouterMessageFlash("error", $e->getMessage());
             return $this->redirection("afficherFormulaireConnexion");
         }
 
@@ -208,18 +208,18 @@ class ControleurUtilisateur extends ControleurGenerique
             $this->connexionUtilisateurSession->echecConnexion();
 
             if (str_contains($e->getMessage(), "confirmation") || str_contains($e->getMessage(), "expiré")) {
-                MessageFlash::ajouter("error", $e->getMessage());
+                $this->ajouterMessageFlash("error", $e->getMessage());
                 $utilisateur = $this->utilisateurService->recupererUtilisateurParLogin($login);
 
                 return $this->redirection('afficherLienExpire', [
                     'email' => $utilisateur->getEmail()
                 ]);
             }
-            MessageFlash::ajouter("error", $e->getMessage());
+            $this->ajouterMessageFlash("error", $e->getMessage());
             return $this->redirection("afficherFormulaireConnexion");
         }
 
-        MessageFlash::ajouter("success", "L'utilisateur a bien été connecté");
+        $this->ajouterMessageFlash("success", "L'utilisateur a bien été connecté");
         return $this->redirection("afficherListeMesEvenements");
     }
 
@@ -227,12 +227,12 @@ class ControleurUtilisateur extends ControleurGenerique
     public function deconnecter(): Response
     {
         if (!$this->connexionUtilisateurSession->estConnecte() && !$this->connexionUtilisateurJWT->estConnecte()) {
-            MessageFlash::ajouter("danger", "Utilisateur non connecté.");
+            $this->ajouterMessageFlash("danger", "Utilisateur non connecté.");
             return $this->redirection("accueil");
         }
         $this->connexionUtilisateurSession->deconnecter();
         $this->connexionUtilisateurJWT->deconnecter();
-        MessageFlash::ajouter("success", "Vous avez bien été deconnecté");
+        $this->ajouterMessageFlash("success", "Vous avez bien été deconnecté");
         return $this->redirection("accueil");
     }
 
@@ -256,27 +256,27 @@ class ControleurUtilisateur extends ControleurGenerique
         try {
             $this->connexionUtilisateurSession->verifierTokenCSRF($_POST['csrf_token'] ?? null);
         } catch (\Exception $e) {
-            MessageFlash::ajouter("error", $e->getMessage());
+            $this->ajouterMessageFlash("error", $e->getMessage());
             return $this->redirection("accueil");
         }
 
         $email = $_REQUEST["email"] ?? null;
 
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            MessageFlash::ajouter("error", "Adresse email invalide.");
+            $this->ajouterMessageFlash("error", "Adresse email invalide.");
             return $this->redirection("afficherFormulaireRecuperationCompte");
         }
 
         $utilisateurTest = $this->utilisateurService->recupererUtilisateursParEmail($email);
         if (!$utilisateurTest) {
-            MessageFlash::ajouter("error", "Aucun utilisateur trouvé avec cette adresse email.");
+            $this->ajouterMessageFlash("error", "Aucun utilisateur trouvé avec cette adresse email.");
             return $this->redirection("afficherFormulaireRecuperationCompte");
         }
 
 
         $utilisateur = $utilisateurTest[0];
         if (!$utilisateur->getEmailVerifie()) {
-            MessageFlash::ajouter("error", "Vous devez d'abord confirmer votre adresse email avant de réinitialiser votre mot de passe.");
+            $this->ajouterMessageFlash("error", "Vous devez d'abord confirmer votre adresse email avant de réinitialiser votre mot de passe.");
             return $this->redirection("afficherFormulaireConnexion");
         }
 
@@ -284,9 +284,9 @@ class ControleurUtilisateur extends ControleurGenerique
         try {
             $token = $this->utilisateurService->genererEtEnregistrerTokenReinitialisation($email);
             $this->phpMailerService->envoyerVerificationEmail($email, $token, $this->getUrlBase());
-            MessageFlash::ajouter("success", "Veuillez consulter vos mails afin de finaliser la récupération du compte");
+            $this->ajouterMessageFlash("success", "Veuillez consulter vos mails afin de finaliser la récupération du compte");
         } catch (ServiceException $e) {
-            MessageFlash::ajouter("error", $e->getMessage());
+            $this->ajouterMessageFlash("error", $e->getMessage());
         }
 
         return $this->redirection('accueil');
@@ -301,7 +301,7 @@ class ControleurUtilisateur extends ControleurGenerique
         $type = $_GET['type'] ?? null;
 
         if (!$token || !$type) {
-            MessageFlash::ajouter("error", "Lien invalide ou expiré.");
+            $this->ajouterMessageFlash("error", "Lien invalide ou expiré.");
             return $this->redirection("accueil");
         }
 
@@ -313,7 +313,7 @@ class ControleurUtilisateur extends ControleurGenerique
             $this->connexionUtilisateurSession->enregistrementToken($token);
             return $this->redirection('verificationEmail');
         } else {
-            MessageFlash::ajouter("error", "Type de lien inconnu.");
+            $this->ajouterMessageFlash("error", "Type de lien inconnu.");
             return $this->redirection("accueil");
         }
     }
@@ -328,7 +328,7 @@ class ControleurUtilisateur extends ControleurGenerique
         $token = $this->connexionUtilisateurSession->getEnregistrementToken();
 
         if (!$token) {
-            MessageFlash::ajouter("error", "Lien invalide ou incomplet.");
+            $this->ajouterMessageFlash("error", "Lien invalide ou incomplet.");
             return $this->redirection("accueil");
         }
 
@@ -337,14 +337,14 @@ class ControleurUtilisateur extends ControleurGenerique
         try {
             $utilisateur = $this->phpMailerService->verifierEmail($token);
 
-            MessageFlash::ajouter('success', "Votre email a bien été vérifié.");
+            $this->ajouterMessageFlash('success', "Votre email a bien été vérifié.");
             return $this->afficherTwig('utilisateur/resultatRecuperationCompte.html.twig', [
                 "utilisateurs" => [$utilisateur],
                 "token" => $token,
                 'csrf_token' => $csrf_token
             ]);
         } catch (ServiceException $e) {
-            MessageFlash::ajouter("error", $e->getMessage());
+            $this->ajouterMessageFlash("error", $e->getMessage());
             return $this->redirection("accueil");
         }
 
@@ -364,26 +364,26 @@ class ControleurUtilisateur extends ControleurGenerique
         try {
             $this->connexionUtilisateurSession->verifierTokenCSRF($_POST['csrf_token'] ?? null);
         } catch (\Exception $e) {
-            MessageFlash::ajouter("error", $e->getMessage());
+            $this->ajouterMessageFlash("error", $e->getMessage());
             return $this->redirection("accueil");
         }
 
         if (!$login || !$mdp || !$mdp2 || !$token) {
-            MessageFlash::ajouter("error", "Données du formulaire manquantes.");
+            $this->ajouterMessageFlash("error", "Données du formulaire manquantes.");
             return $this->redirection("accueil");
         }
 
         try {
             $this->phpMailerService->verifierEmail($token);
         } catch (ServiceException $e) {
-            MessageFlash::ajouter("error", $e->getMessage());
+            $this->ajouterMessageFlash("error", $e->getMessage());
             return $this->redirection("accueil");
         }
 
         try {
             $this->utilisateurService->reinitialiserMotDePasse($login, $mdp, $mdp2);
         } catch (ServiceException $e) {
-            MessageFlash::ajouter("error", $e->getMessage());
+            $this->ajouterMessageFlash("error", $e->getMessage());
 
             $this->connexionUtilisateurSession->enregistrerEnSession('recuperation_login',$login);
             return $this->redirection('afficherResultatRecuperationCompte');
@@ -391,7 +391,7 @@ class ControleurUtilisateur extends ControleurGenerique
 
         }
 
-        MessageFlash::ajouter("success", "Mot de passe réinitialisé avec succès.");
+        $this->ajouterMessageFlash("success", "Mot de passe réinitialisé avec succès.");
         return $this->redirection('afficherFormulaireConnexion');
     }
 
@@ -410,14 +410,14 @@ class ControleurUtilisateur extends ControleurGenerique
 
 
         if (!$login || !$token) {
-            MessageFlash::ajouter("error", "Une erreur est survenue lors du traitement de votre demande. Veuillez réessayer depuis le lien de récupération.");
+            $this->ajouterMessageFlash("error", "Une erreur est survenue lors du traitement de votre demande. Veuillez réessayer depuis le lien de récupération.");
             return $this->redirection("accueil");
         }
 
         try {
             $utilisateur = $this->utilisateurService->recupererUtilisateurParLogin($login);
         } catch (ServiceException $e) {
-            MessageFlash::ajouter("error", "Utilisateur introuvable.");
+            $this->ajouterMessageFlash("error", "Utilisateur introuvable.");
             return $this->redirection("accueil");
         }
 
@@ -438,20 +438,20 @@ class ControleurUtilisateur extends ControleurGenerique
         $token = $this->connexionUtilisateurSession->getEnregistrementToken();
 
         if (!$token) {
-            MessageFlash::ajouter('danger', "Lien de confirmation invalide ou manquant.");
+            $this->ajouterMessageFlash('danger', "Lien de confirmation invalide ou manquant.");
             return $this->redirection("accueil");
         }
 
         try {
             $utilisateur = $this->utilisateurService->recupererUtilisateurParTokenConfirmation($token);
         } catch (ServiceException $e) {
-            MessageFlash::ajouter('danger', "Email déjà vérifié.");
+            $this->ajouterMessageFlash('danger', "Email déjà vérifié.");
             return $this->redirection("accueil");
         }
 
         $expiration = $utilisateur->getExpirationTokenEmail();
         if ($expiration === null || $expiration < new \DateTime()) {
-            MessageFlash::ajouter('danger', "Ce lien a expiré. Veuillez demander un nouveau lien de confirmation.");
+            $this->ajouterMessageFlash('danger', "Ce lien a expiré. Veuillez demander un nouveau lien de confirmation.");
             $utilisateur->setTokenVerification(null);
             $utilisateur->setExpirationTokenEmail(null);
             $this->utilisateurService->mettreAJourDepuisObjet($utilisateur);
@@ -467,7 +467,7 @@ class ControleurUtilisateur extends ControleurGenerique
 
         $this->utilisateurService->mettreAJourDepuisObjet($utilisateur);
 
-        MessageFlash::ajouter('success', "Votre adresse email a bien été confirmée !");
+        $this->ajouterMessageFlash('success', "Votre adresse email a bien été confirmée !");
         return $this->redirection('afficherFormulaireConnexion');
     }
 
@@ -481,7 +481,7 @@ class ControleurUtilisateur extends ControleurGenerique
          $email =  $this->connexionUtilisateurSession->getDepuisSession('email_expire');
 
         if (!$email) {
-            MessageFlash::ajouter('error', 'Lien invalide ou expiré.');
+            $this->ajouterMessageFlash('error', 'Lien invalide ou expiré.');
             return $this->redirection('accueil');
         }
 
@@ -508,7 +508,7 @@ class ControleurUtilisateur extends ControleurGenerique
         try {
             $this->connexionUtilisateurSession->verifierTokenCSRF($_POST['csrf_token'] ?? null);
         } catch (\Exception $e) {
-            MessageFlash::ajouter("error", $e->getMessage());
+            $this->ajouterMessageFlash("error", $e->getMessage());
             return $this->redirection("accueil");
         }
 
@@ -529,9 +529,9 @@ class ControleurUtilisateur extends ControleurGenerique
             $this->utilisateurService->mettreAJourDepuisObjet($utilisateur);
 
             $this->phpMailerService->envoyerEmailConfirmationCompte($email, $token, $this->getUrlBase());
-            MessageFlash::ajouter('success', "Un nouveau lien de confirmation vous a été envoyé.");
+            $this->ajouterMessageFlash('success', "Un nouveau lien de confirmation vous a été envoyé.");
         } catch (ServiceException $e) {
-            MessageFlash::ajouter('danger', $e->getMessage());
+            $this->ajouterMessageFlash('danger', $e->getMessage());
         }
 
         return $this->redirection('afficherFormulaireConnexion');

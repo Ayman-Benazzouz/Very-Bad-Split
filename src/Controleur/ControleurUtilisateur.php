@@ -60,12 +60,9 @@ class ControleurUtilisateur extends ControleurGenerique
             return $this->redirection("afficherListeMesEvenements");
         }
 
-        try {
-            $this->connexionUtilisateurSessionService->verifierTokenCSRF($_POST['csrf_token'] ?? null);
-        } catch (\Exception $e) {
-            $this->ajouterMessageFlash("error", $e->getMessage());
-            return $this->redirection("accueil");
-        }
+        $response = $this->verifierTokenOuRediriger("accueil");
+        if ($response !== null) return $response;
+
 
         $login = $_REQUEST["login"] ?? null;
         $prenom = $_REQUEST["prenom"] ?? null;
@@ -111,13 +108,8 @@ class ControleurUtilisateur extends ControleurGenerique
             return $this->redirection("afficherFormulaireConnexion");
         }
 
-
-        try {
-            $this->connexionUtilisateurSessionService->verifierTokenCSRF($_POST['csrf_token'] ?? null);
-        } catch (\Exception $e) {
-            $this->ajouterMessageFlash("error", $e->getMessage());
-            return $this->redirection("afficherFormulaireMiseAJour");
-        }
+        $response = $this->verifierTokenOuRediriger("afficherFormulaireMiseAJour");
+        if ($response !== null) return $response;
 
         $login = $this->connexionUtilisateurSessionService->getLoginUtilisateurConnecte();
         $prenom = $_REQUEST["prenom"] ?? null;
@@ -168,12 +160,9 @@ class ControleurUtilisateur extends ControleurGenerique
             return $this->redirection("afficherFormulaireConnexion");
         }
 
-        try {
-            $this->connexionUtilisateurSessionService->verifierTokenCSRF($_POST['csrf_token'] ?? null);
-        } catch (\Exception $e) {
-            $this->ajouterMessageFlash("error", $e->getMessage());
-            return $this->redirection("afficherDetail");
-        }
+
+        $response = $this->verifierTokenOuRediriger("afficherDetail");
+        if ($response !== null) return $response;
 
         $login = $_REQUEST["login"] ?? null;
         $loginUtilisateurConnecte = $this->connexionUtilisateurSessionService->getLoginUtilisateurConnecte();
@@ -207,12 +196,10 @@ class ControleurUtilisateur extends ControleurGenerique
             return $this->redirection("afficherListeMesEvenements");
         }
 
-        try {
-            $this->connexionUtilisateurSessionService->verifierTokenCSRF($_POST['csrf_token'] ?? null);
-        } catch (\Exception $e) {
-            $this->ajouterMessageFlash("error", $e->getMessage());
-            return $this->redirection("afficherFormulaireConnexion");
-        }
+
+        $response = $this->verifierTokenOuRediriger("afficherFormulaireConnexion");
+        if ($response !== null) return $response;
+
 
         $login = $_REQUEST["login"] ?? null;
         $mdp = $_REQUEST["mdp"] ?? null;
@@ -235,9 +222,8 @@ class ControleurUtilisateur extends ControleurGenerique
                 $this->ajouterMessageFlash("error", $e->getMessage());
                 $utilisateur = $this->utilisateurService->recupererUtilisateurParLogin($login);
 
-                return $this->redirection('afficherLienExpire', [
-                    'email' => $utilisateur->getEmail()
-                ]);
+                $this->connexionUtilisateurSessionService->enregistrerEnSession('email_expire', $utilisateur->getEmail());
+                return $this->redirection('afficherLienExpire');
             }
             $this->ajouterMessageFlash("error", $e->getMessage());
             return $this->redirection("afficherFormulaireConnexion");
@@ -277,12 +263,12 @@ class ControleurUtilisateur extends ControleurGenerique
             return $this->redirection("afficherListeMesEvenements");
         }
 
-        try {
-            $this->connexionUtilisateurSessionService->verifierTokenCSRF($_POST['csrf_token'] ?? null);
-        } catch (\Exception $e) {
-            $this->ajouterMessageFlash("error", $e->getMessage());
-            return $this->redirection("accueil");
-        }
+
+
+        $response = $this->verifierTokenOuRediriger("accueil");
+        if ($response !== null) return $response;
+
+
 
         $email = $_REQUEST["email"] ?? null;
 
@@ -385,12 +371,11 @@ class ControleurUtilisateur extends ControleurGenerique
         $this->connexionUtilisateurSessionService->supprimerDeSession('recuperation_login');
 
 
-        try {
-            $this->connexionUtilisateurSessionService->verifierTokenCSRF($_POST['csrf_token'] ?? null);
-        } catch (\Exception $e) {
-            $this->ajouterMessageFlash("error", $e->getMessage());
-            return $this->redirection("accueil");
-        }
+
+        $response = $this->verifierTokenOuRediriger("accueil");
+        if ($response !== null) return $response;
+
+
 
         if (!$login || !$mdp || !$mdp2 || !$token) {
             $this->ajouterMessageFlash("error", "Données du formulaire manquantes.");
@@ -481,7 +466,6 @@ class ControleurUtilisateur extends ControleurGenerique
             $this->utilisateurService->mettreAJourDepuisObjet($utilisateur);
 
 
-            $this->connexionUtilisateurSessionService->enregistrerEnSession('email_expire', $utilisateur->getEmail());
             return $this->redirection('afficherLienExpire');
         }
 
@@ -529,12 +513,9 @@ class ControleurUtilisateur extends ControleurGenerique
         $this->connexionUtilisateurSessionService->supprimerDeSession('email_expire');
 
 
-        try {
-            $this->connexionUtilisateurSessionService->verifierTokenCSRF($_POST['csrf_token'] ?? null);
-        } catch (\Exception $e) {
-            $this->ajouterMessageFlash("error", $e->getMessage());
-            return $this->redirection("accueil");
-        }
+        $response = $this->verifierTokenOuRediriger("accueil");
+        if ($response !== null) return $response;
+
 
         try {
             $utilisateurs = $this->utilisateurService->recupererUtilisateursParEmail($email);

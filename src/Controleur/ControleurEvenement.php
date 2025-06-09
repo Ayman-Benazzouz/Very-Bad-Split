@@ -96,12 +96,9 @@ class ControleurEvenement extends ControleurGenerique
         $nomEvenement = $_REQUEST["nomEvenement"];
         $login = $this->connexionUtilisateurSessionService->getLoginUtilisateurConnecte();
 
-        try {
-            $this->connexionUtilisateurSessionService->verifierTokenCSRF($_POST['csrf_token'] ?? null);
-        } catch (\Exception $e) {
-            $this->ajouterMessageFlash("error", $e->getMessage());
-            return $this->redirection("accueil");
-        }
+        $response = $this->verifierTokenOuRediriger("accueil");
+        if ($response !== null) return $response;
+
 
         try {
             $evenement = $this->evenementService->creerEvenement($nomEvenement, $login);

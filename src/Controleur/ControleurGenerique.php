@@ -58,4 +58,19 @@ class ControleurGenerique {
     public function accueil() : Response {
         return $this->afficherTwig('base/accueil.html.twig');
     }
+
+
+
+    protected function verifierTokenOuRediriger(string $cheminRedirection): ?Response
+    {
+        try {
+            $connexionUtilisateurSession = $this->container->get('App\VeryBadSplit\Service\ConnexionUtilisateurSessionService');
+            $connexionUtilisateurSession->verifierTokenCSRF($_POST['csrf_token'] ?? null);
+        } catch (\Exception $e) {
+            $this->ajouterMessageFlash("error", $e->getMessage());
+            return $this->redirection($cheminRedirection);
+        }
+
+        return null;
+    }
 }

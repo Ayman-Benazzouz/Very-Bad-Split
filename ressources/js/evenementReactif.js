@@ -269,20 +269,17 @@ function supprimerMembre(button) {
 // surcharger les fonctions de gestion des depenses de main.js
 const originalTemplateDepense = window.templateDepense;
 window.templateDepense = function(depense, participants) {
-    console.log('templateDepense appele avec:', {depense, participants});
     originalTemplateDepense(depense, participants);
     // ajouter la depense avec ses participants
     const depenseComplete = {
         ...depense,
         participants: participants
     };
-    console.log('ajout de la depense complete:', depenseComplete);
     eventState.ajouterDepense(depenseComplete);
 };
 
 const originalSupprimerDepense = window.supprimerDepense;
 window.supprimerDepense = function(button) {
-    console.log('supprimerDepense appelé');
     const idDepense = button.dataset.idDepense;
     originalSupprimerDepense(button);
     eventState.retirerDepense(parseInt(idDepense));

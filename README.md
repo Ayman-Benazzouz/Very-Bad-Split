@@ -93,6 +93,7 @@ http://localhost:8082
 - Restructuration de la base de données
 - Intégration de l'API externe de conversion de devises
 - Correction des failles de sécurité
+- Mise en place de la virtualisation sous Docker
 
 ### Antoni Marzewski (25%)
 - Implémentation de l'algorithme d'optimisation des dettes

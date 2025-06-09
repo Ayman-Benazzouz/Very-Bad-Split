@@ -209,7 +209,7 @@ const eventState = reactive({
         
         const coutTotalElement = document.querySelector('.has-text-white-ter.has-text-centered span:last-child');
         if (coutTotalElement) {
-            coutTotalElement.textContent = `${coutTotal.toString().replace('.', ',')}€`;
+            coutTotalElement.textContent = `Coût total : ${coutTotal.toString().replace('.', ',')}€`;
         }
     }
 }, 'eventState');

@@ -3,16 +3,16 @@
 <head>
     <title>{% block page_title %}Very Bad Split{% endblock %}</title>
     <meta charset="utf-8">
+    <script>
+        let siteBase = "{{ asset('.') }}";
+        let apiBase = siteBase + "/api/";
+    </script>
     <link rel="stylesheet" type="text/css" href="{{ asset("../ressources/css/bulma.min.css") }}">
     <link rel="stylesheet" type="text/css" href="{{ asset("../ressources/css/styles.css") }}">
     <script type="text/javascript" src="{{ asset("../ressources/js/bulma.js") }}" defer></script>
     {% block script %}{% endblock %}
 </head>
 <body>
-<script>
-    let siteBase = "{{ asset('.') }}";
-    let apiBase = siteBase + "/api/";
-</script>
 <section class="hero is-fullheight">
     <div class="hero-head pb-0 mb-0">
         <nav class="navbar is-black has-background-black is-size-4" role="navigation" aria-label="main navigation">

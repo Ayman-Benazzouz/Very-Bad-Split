@@ -2,6 +2,10 @@
 
 {% block page_title %}Formulaire d'inscription{% endblock %}
 
+{% block script %}
+    <script type="module" src="{{ asset("../ressources/js/validationInscription.js") }}" defer></script>
+{% endblock %}
+
 {% block page_content %}
     <div class="hero-body pt-0 mt-0">
         <div class="container">
@@ -17,6 +21,7 @@
                                         <input id="login" name="login" class="input is-large" type="text" placeholder="rlebreton" minlength="3" maxlength="30" required>
                                         <span class="icon is-left"><ion-icon name="person"></ion-icon></span>
                                     </div>
+                                    <p id="message-login" class="help"></p>
                                 </div>
                                 <div class="field">
                                     <label class="label is-size-4" for="email">Email</label>
@@ -24,6 +29,7 @@
                                         <input id="email" name="email" class="input is-large" type="email" placeholder="rlebreton@yopmail.com" maxlength="255" required>
                                         <span class="icon is-small is-left"><ion-icon name="mail"></ion-icon></span>
                                     </div>
+                                    <p id="message-email" class="help"></p>
                                 </div>
                             </div>
                         </div>

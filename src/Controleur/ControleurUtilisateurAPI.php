@@ -39,4 +39,29 @@ class ControleurUtilisateurAPI extends ControleurGenerique
             );
         }
     }
+
+    #[Route(path: '/api/utilisateurs/verifier-login/{login}', name:'verifierLoginAPI', methods:["GET"], requirements: ["login" => ".+"])]
+    public function verifierLogin(string $login): Response {
+        try {
+            $utilisateur = $this->utilisateurService->recupererUtilisateurParLogin($login);
+            return new JsonResponse([
+                "disponible" => $utilisateur === null
+            ]);
+        } catch (ServiceException $e) {
+            return new JsonResponse(["error" => $e->getMessage()], $e->getCode());
+        }
+    }
+
+    #[Route(path: '/api/utilisateurs/verifier-email/{email}', name:'verifierEmailAPI', methods:["GET"], requirements: ["email" => ".+"])]
+    public function verifierEmail(string $email): Response {
+        try {
+            $email = urldecode($email); // Décoder l'email qui peut contenir des caractères spéciaux
+            $utilisateurs = $this->utilisateurService->recupererUtilisateursParEmail($email);
+            return new JsonResponse([
+                "disponible" => empty($utilisateurs)
+            ]);
+        } catch (ServiceException $e) {
+            return new JsonResponse(["error" => $e->getMessage()], $e->getCode());
+        }
+    }
 }

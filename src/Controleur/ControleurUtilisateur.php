@@ -127,9 +127,6 @@ class ControleurUtilisateur extends ControleurGenerique
         $mdp2 = $_REQUEST["mdp2"] ?? null;
         $nouvelEmail = $_REQUEST["email"] ?? null;
 
-
-
-
         try {
             $utilisateur = $this->utilisateurService->recupererUtilisateurParLogin($login);
             $ancienEmail = $utilisateur->getEmail();
@@ -140,16 +137,16 @@ class ControleurUtilisateur extends ControleurGenerique
 
             if ($nouvelEmail !== $ancienEmail) {
                 $utilisateur->setEmailVerifie(false);
-                $token = MotDePasse::genererChaineAleatoire();
+                $token = $this->motDePasseService->genererChaineAleatoire();
                 $expiration = new \DateTime('+24 hours');
                 $utilisateur->setTokenVerification($token);
                 $utilisateur->setExpirationTokenEmail($expiration);
 
                 $this->utilisateurService->mettreAJourDepuisObjet($utilisateur);
                 $this->phpMailerService->envoyerEmailConfirmationCompte($nouvelEmail, $token, $this->getUrlBase());
-                $this->connexionUtilisateurSession->deconnecter();
-                $this->connexionUtilisateurJWT->deconnecter();
-                MessageFlash::ajouter("info", "Votre email a été modifié. Veuillez le confirmer via le lien reçu.");
+                $this->connexionUtilisateurSessionService->deconnecter();
+                $this->connexionUtilisateurJWTService->deconnecter();
+                $this->ajouterMessageFlash("info", "Votre email a été modifié. Veuillez le confirmer via le lien reçu.");
                 return $this->redirection("afficherFormulaireConnexion");
             }
         } catch (ServiceException $e) {

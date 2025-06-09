@@ -1,0 +1,45 @@
+<?php
+
+namespace App\VeryBadSplit\Configuration;
+
+use PDO;
+
+class ConfigurationBDD implements ConfigurationBDDInterface
+{
+
+    private static string $login = "user";
+    private static string $motDePasse = "userpass";
+
+    /** À l'IUT, vous avez une base de données nommée comme votre login
+     * @var string
+     */
+    private static string $nomBDD = "SAE4A_Q1B"; // utiliser SAE4A_Q1B plus tard
+    private static string $hostname = "db";
+
+
+    /** À l'IUT, le port de MySQL est particulier : 3316
+     * Ailleurs, on utilise le port par défaut : 3306
+     * @var string
+     */
+    private static string  $port = '3306';
+
+    public static function getLogin() : string {
+        return ConfigurationBDD::$login;
+    }
+
+    public static function getMotDePasse() : string {
+        return ConfigurationBDD::$motDePasse;
+    }
+
+    public static function getDSN() : string{
+        return "mysql:host=" . ConfigurationBDD::$hostname . ";port=" . ConfigurationBDD::$port . ";dbname=" . ConfigurationBDD::$nomBDD;
+    }
+
+    public static function getOptions() : array {
+        // Option pour que toutes les chaines de caractères
+        // en entrée et sortie de MySql soit dans le codage UTF-8
+        return array(
+            PDO::MYSQL_ATTR_INIT_COMMAND => "SET NAMES utf8"
+        );
+    }
+}

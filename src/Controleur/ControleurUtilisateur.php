@@ -462,7 +462,7 @@ class ControleurUtilisateur extends ControleurGenerique
             $utilisateur->setExpirationTokenEmail(null);
             $this->utilisateurService->mettreAJourDepuisObjet($utilisateur);
 
-
+            $this->connexionUtilisateurSessionService->enregistrerEnSession('email_expire', $utilisateur->getEmail());
             return $this->redirection('afficherLienExpire');
         }
 

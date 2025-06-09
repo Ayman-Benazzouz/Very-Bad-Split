@@ -49,16 +49,20 @@ const eventState = reactive({
         this.updateParticipantsSelectors();
         this.updateUtilisateursDisponibles();
         this.updateListeMembres();
+        this.updateListeDepenses();
+        this.updateCoutTotal();
     },
 
     ajouterDepense(depense) {
         this.depenses.set(depense.id, depense);
         this.updateListeMembres();
+        this.updateCoutTotal();
     },
 
     retirerDepense(idDepense) {
         this.depenses.delete(idDepense);
         this.updateListeMembres();
+        this.updateCoutTotal();
     },
 
     mettreAJourDepense(depense, participants) {
@@ -67,6 +71,7 @@ const eventState = reactive({
             participants: participants
         });
         this.updateListeMembres();
+        this.updateCoutTotal();
     },
 
     // rendu des dettes pour un membre
@@ -174,6 +179,38 @@ const eventState = reactive({
         this.updateParticipantsSelectors();
         this.updateUtilisateursDisponibles();
         this.updateListeMembres();
+    },
+
+    // Nouvelle méthode pour mettre à jour l'affichage des dépenses
+    updateListeDepenses() {
+        const listeDepenses = document.getElementById('liste-depenses');
+        if (!listeDepenses) return;
+
+        for (const depenseElement of listeDepenses.children) {
+            const idDepense = depenseElement.dataset.depenseId;
+            const depense = this.depenses.get(parseInt(idDepense));
+            
+            if (depense) {
+                const participantsElement = depenseElement.querySelector('.depense-participants');
+                if (participantsElement) {
+                    participantsElement.innerHTML = depense.participants
+                        .map(p => `<span class="liste-membre-item">${p.prenom[0].toUpperCase()}${p.nom[0].toUpperCase()}</span>`)
+                        .join(' ');
+                }
+            }
+        }
+    },
+
+    // Nouvelle méthode pour mettre à jour le coût total
+    updateCoutTotal() {
+        const coutTotal = Array.from(this.depenses.values())
+            .reduce((total, depense) => total + parseFloat(depense.montant), 0)
+            .toFixed(2);
+        
+        const coutTotalElement = document.querySelector('.has-text-white-ter.has-text-centered span:last-child');
+        if (coutTotalElement) {
+            coutTotalElement.textContent = `${coutTotal.toString().replace('.', ',')}€`;
+        }
     }
 }, 'eventState');
 

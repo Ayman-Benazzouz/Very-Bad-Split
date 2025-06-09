@@ -152,8 +152,8 @@ class UtilisateurService implements UtilisateurServiceInterface
      */
     public function mettreAJour(?string $login, ?string $prenom, ?string $nom, ?string $mdpActuel, ?string $mdp, ?string $mdp2, ?string $email): void
     {
-        if (!isset($login, $nom, $prenom, $mdpActuel, $mdp, $mdp2, $email)) {
-            throw new ServiceException("Login, nom, prenom, email, mot de passe actuel ou nouveaux mots de passes manquants.");
+        if (!isset($login, $nom, $prenom, $mdpActuel, $email)) {
+            throw new ServiceException("Login, nom, prenom, email ou mot de passe actuel manquant.");
         }
 
         /** @var Utilisateur $utilisateur */
@@ -162,21 +162,30 @@ class UtilisateurService implements UtilisateurServiceInterface
         if(!$utilisateur) {
             throw new ServiceException("L'utilisateur n'existe pas");
         }
+        if (!MotDePasse::verifier($mdpActuel, $utilisateur->getMdpHache())) {
+            throw new ServiceException("Mot de passe incorrect.");
+        }
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
             throw new ServiceException("Email non valide");
-        }
-        if($mdp !== $mdp2) {
-            throw new ServiceException("Mots de passe distincts.");
         }
 
         if ($utilisateur->getEmail() !== $email && $this->utilisateurRepository->recupererNbEmail($email)) {
             throw new ServiceException("Cet email existe déjà.");
         }
 
+        if ($mdp !== null || $mdp2 !== null) {
+            if ($mdp !== $mdp2) {
+                throw new ServiceException("Mots de passe distincts.");
+            }
+            if ($mdp !== null && $mdp !== "") {
+                $utilisateur->setMdpHache(MotDePasse::hacher($mdp));
+            }
+        }
+
         $utilisateur->setNom($nom);
         $utilisateur->setPrenom($prenom);
         $utilisateur->setEmail($email);
-        $utilisateur->setMdpHache(MotDePasse::hacher($mdp));
+
         $this->utilisateurRepository->mettreAJour($utilisateur);
     }
 
